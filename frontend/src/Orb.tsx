@@ -5,44 +5,61 @@ attribute vec2 position;
 varying vec2 uv;
 void main(){ uv=position; gl_Position=vec4(position,0.,1.); }
 `;
-// Shade a breathing sphere and several refracted, interference-striped shells.
+// Moving folds around a translucent core. Each layer has its own tilt,
+// thickness, specular edge and fine interference lines.
 const fragment = `
 precision highp float;
 varying vec2 uv;
 uniform float time, energy;
 uniform vec2 gaze;
-mat2 rotate(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 void main(){
- vec2 p=uv*1.21-gaze*.045;
- float a=atan(p.y,p.x);
- float radius=1.+.034*sin(3.*a+time)+.025*cos(4.*a-time*.7)+.025*sin(time*1.6);
- float r=length(p)/radius;
- if(r>1.0)discard;
- float z=sqrt(max(0.,1.-r*r));
- vec3 n=vec3(p/radius,z);
- vec3 color=mix(vec3(.16,.20,.94),vec3(.33,.93,1.),smoothstep(-.4,1.1,n.y-n.x*.62));
- color=mix(color,vec3(.95,.43,.97),smoothstep(.05,1.25,n.x-n.y*.67));
- vec3 q=n;
- q.xz=rotate(.45*sin(time*.43)+gaze.x*.32)*q.xz;
- q.yz=rotate(.35*cos(time*.52)+gaze.y*.3)*q.yz;
- vec3 light=normalize(vec3(-.46,.78,.75));
- float rim=pow(1.-z,2.);
- vec3 c=color*(.58+.33*z)+vec3(.09,.07,.18);
- for(int i=0;i<4;i++){
-  float f=float(i);
-  q.xy=rotate(.6+f*.46)*q.xy;
-  float band=q.y+.29*sin(3.4*q.x+time+f)+.32*cos(q.z*4.+time*.6+f*.9);
-  float d=abs(band);
-  vec3 tint=mix(vec3(.35,.97,1.),vec3(1.,.51,.97),f/3.);
-  c=mix(c,tint,.52*exp(-5.*d));
-  c+=vec3(.38,.47,.55)*exp(-44.*d);
-  c+=.088*(1.+sin(band*134.+time*2.))*exp(-4.*d);
+ float t=time;
+ vec2 p=uv-gaze*.035;
+ float r=length(p);
+ if(r>.99) discard;
+ float a=atan(p.y,p.x+.00001);
+ float b=a+.28*sin(t*.64)+gaze.x*.28;
+ float outer=.759+.037*sin(3.*b+t)+.018*sin(5.*a-t)+.015*cos(2.*t);
+ float u=r/outer;
+ float z=sqrt(max(0.,1.-u*u));
+ float side=p.x*.72+p.y*.38;
+ vec3 violet=vec3(.33,.105,.94), rose=vec3(1.,.22,.59);
+ vec3 gold=vec3(1.,.61,.27), blue=vec3(.13,.47,1.);
+ vec3 base=mix(violet,rose,smoothstep(-.25,.72,side));
+ base=mix(base,blue,smoothstep(.0,.77,p.y*.55-p.x));
+ base=mix(base,gold,smoothstep(.18,.84,p.x+p.y*.5));
+ vec3 col=mix(base,vec3(.99,.88,1.),.63*z);
+ float opacity=(1.-smoothstep(.975,1.,u))*(.48+.42*u);
+ for(int i=0;i<5;i++){
+   float f=float(i);
+   float h=b+f*1.256637+.34*t+.19*sin(f*1.8+t*.45);
+   float twist=sin(2.*h+.77*t+.6*sin(3.*a-t));
+   float fold=cos(h-.9*t+gaze.y*.54);
+   float center=.52+.137*twist+.11*fold+.052*sin(3.*h-t);
+   float width=.135+.086*sin(h+.9*t)+.039*fold;
+   float v=(r-center)/max(.027,width);
+   float mask=1.-smoothstep(.94,1.04,abs(v));
+   float depth=.5+.5*sin(h+.6*t);
+   vec3 tint=mix(base,violet,.37+.33*sin(h+t*.61));
+   tint=mix(tint,rose,.33+.31*cos(h+1.3*t));
+   tint=mix(tint,gold,smoothstep(.35,.96,cos(h+t*.32))*smoothstep(-.25,.72,p.x));
+   tint=mix(tint,blue,smoothstep(.15,.76,-p.x+p.y*.4)*depth);
+   float shine=pow(.5+.5*cos(3.5*v+2.*fold+t*.7),4.);
+   float edge=pow(min(1.,abs(v)),10.);
+   float silk=.5+.5*sin(44.*v+6.*twist+t);
+   tint*=.75+.23*depth+.12*silk;
+   tint=mix(tint,vec3(1.,.96,1.),.40*shine+.46*edge+.10*silk);
+   float alpha=mask*(.53+.26*depth);
+   col=mix(col,tint,alpha);
+   opacity=mix(opacity,1.,alpha);
  }
- c+=.27*pow(max(0.,dot(n,light)),8.)+.38*rim;
- c+=.54*pow(max(0.,dot(n,normalize(vec3(-.42,.58,.72)))),65.);
- c+=.38*exp(-140.*abs(r-.955));
- c=mix(c,vec3(1.),energy*.13*(.5+.5*sin(time*5.+z*12.)));
- gl_FragColor=vec4(c,1.-smoothstep(.987,1.,r));
+ float rim=exp(-105.*abs(u-.998));
+ col+=.43*rim+.42*exp(-22.*abs(u-.943))*smoothstep(.0,.65,p.y-p.x);
+ col+=.52*exp(-11.*r*r)*(.91+energy*.22*sin(t*3.));
+ float reflection=exp(-60.*pow(abs(length(p-vec2(-.23,.23))-.37),2.))*smoothstep(.4,.85,p.y-p.x);
+ col+=.27*reflection;
+ opacity=mix(opacity,.96,exp(-18.*r*r));
+ gl_FragColor=vec4(col,opacity*(1.-smoothstep(.88,.964,r)));
 }`;
 
 function drawOrb(canvas: HTMLCanvasElement) {
@@ -112,7 +129,7 @@ function drawOrb(canvas: HTMLCanvasElement) {
               : state === "responding"
                 ? 0.68
                 : 0;
-      t += dt * (0.00067 + power * 0.0018);
+      t += dt * (0.00084 + power * 0.0011);
       x += (dx - x) * 0.06;
       y += (dy - y) * 0.06;
       gl.uniform1f(clock, t);
@@ -156,7 +173,7 @@ export const Orb = memo(function Orb({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => drawOrb(ref.current!), []);
-  const size = small ? 90 : innerWidth < 600 ? 310 : 480;
+  const size = small ? 90 : innerWidth < 600 ? 368 : 530;
   return (
     <span aria-hidden="true" className={"pearl" + (small ? " compact" : "")}>
       <canvas ref={ref} width={size} height={size} data-state={state} />

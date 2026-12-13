@@ -497,3 +497,118 @@ summary {
     width: 42px;
   }
 }
+
+/* Dawn light moves independently from the interface. */
+.app {
+  isolation: isolate;
+  position: relative;
+  background: linear-gradient(145deg, #faf9ff, #fffafb 60%, #fff9f4);
+  --accent: #7738cc;
+  --wash: #f3ebff;
+}
+.app.night {
+  background: #0d0a18;
+  --accent: #c5acff;
+  --wash: #291e3b;
+}
+.app::before,
+.app::after {
+  position: fixed;
+  content: "";
+  z-index: -1;
+  pointer-events: none;
+  inset: -9%;
+  background:
+    radial-gradient(ellipse 39% 54% at 34% 32%, #a680ff43, transparent),
+    radial-gradient(ellipse 35% 46% at 56% 38%, #ff83c83c, transparent);
+  animation: aurora 17s ease-in-out infinite alternate;
+}
+.app::after {
+  background:
+    radial-gradient(ellipse 35% 50% at 73% 37%, #ffa75236, transparent),
+    radial-gradient(ellipse 30% 39% at 47% 58%, #ffb6d722, transparent);
+  animation: aurora 13s -7s ease-in-out infinite alternate-reverse;
+}
+.night::before,
+.night::after {
+  opacity: 0.51;
+}
+@keyframes aurora {
+  0% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, 4%, 0) scale(1.09);
+  }
+  100% {
+    transform: translate3d(6%, -2%, 0) scale(1.03);
+  }
+}
+.hero h1 em {
+  background-image: linear-gradient(
+    107deg,
+    #6534df 5%,
+    #ae2dc5 48%,
+    #db3e78 78%,
+    #e66521
+  );
+}
+.night .hero h1 em {
+  background-image: linear-gradient(107deg, #af9fff, #ff95dc, #ffb079);
+}
+.brand b,
+.composer button.primary {
+  background: linear-gradient(125deg, #6750f7, #aa42de 60%, #fa7984);
+}
+.pearl:not(.compact) {
+  width: clamp(182px, 30vh, 300px);
+  margin-block: -10px -4px;
+  filter: drop-shadow(0 15px 20px #8723d433);
+}
+.pearl:not(.compact)::after {
+  content: "";
+  position: absolute;
+  inset: 84% 24% 5%;
+  z-index: -1;
+  background: linear-gradient(95deg, #6025ff70, #eb5299aa, #ff934455);
+  filter: blur(13px);
+  border-radius: 50%;
+}
+.pearl canvas:not(.painted) {
+  background:
+    radial-gradient(ellipse at 43% 46%, #fff, #ffcafa88 21%, transparent 47%),
+    conic-gradient(
+      from 35deg,
+      #ffab58,
+      #ff58aa,
+      #8635fb,
+      #416cff,
+      #aa66ff,
+      #ffab58
+    );
+  box-shadow: inset 0 0 16px 4px #fff8;
+}
+@media (max-height: 670px) {
+  .pearl:not(.compact) {
+    width: 156px;
+  }
+}
+@media (max-width: 600px) {
+  .pearl:not(.compact) {
+    width: clamp(158px, 26vh, 218px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app::before,
+  .app::after,
+  .pearl,
+  .pearl canvas:not(.painted) {
+    animation: none;
+  }
+}
+@media print {
+  .app::before,
+  .app::after {
+    display: none;
+  }
+}

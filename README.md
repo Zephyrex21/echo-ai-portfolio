@@ -21,7 +21,7 @@ A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, com
 
 ### Explore in a minute
 
-- Press **Ctrl K** or **⌘ K** to move between views. The WebGL orb responds to pointer movement and respects reduced motion.
+- Press **Ctrl K** or **⌘ K** to move between views. The WebGL orb layers iridescent ribbons over a luminous center. Both the orb and animated background respect reduced motion.
 - Open **Projects**, choose two cards and [compare their implementation](screenshots/compare.png). Try the architecture walkthroughs for AI Data Analyst Agent, Agentic RAG Assistant and Cryptex.
 - Paste one requirement per line in [Job Intelligence](screenshots/job.png). Use **Print / PDF** for a discussion guide with supporting links.
 - In [Interview Studio](screenshots/studio.png), pick a skill and follow its connections to a project. Switch between technical, systems and recruiter questions.
@@ -101,4 +101,4 @@ Use the same repository for both services. Keep the production URLs free of trai
 3. Set VITE_API_URL to the Render service origin in Vercel and redeploy the frontend. Add GROQ_API_KEY only in the Render environment for model-generated passages.
 4. Check /health for ready=true and review=false. In the deployed browser, open a comparison, stop a response and map a sample requirement. For a live Groq check, ask how Agentic RAG Assistant works and check for a sourced answer without a fallback notice. The health indicator only reports key configuration.
 
-Free services can take time to start. The API limits requests per client per process. Review proxy identity handling and shared throttling before scaling horizontally.
+Free services can take time to start. The client retries startup for about 90 seconds and switches to a Vercel proxy if direct health checks fail. When changing the backend host, update both VITE_API_URL and the rewrite destinations in frontend/vercel.json. The API limits requests per client per process. Review proxy identity handling and shared throttling before scaling horizontally.
