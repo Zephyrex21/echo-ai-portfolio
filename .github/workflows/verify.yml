@@ -1,0 +1,33 @@
+name: Verify ECHO
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check API and evidence
+        working-directory: backend
+        run: uv run --locked python -m pytest -q
+      - name: Install web dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Type check and build
+        working-directory: frontend
+        run: npm run build
+      - name: Check browser flows
+        run: |
+          uv run --with playwright python -m playwright install --with-deps chromium
+          (cd backend && .venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000) &
+          (cd frontend && npm run dev -- --host 127.0.0.1 --strictPort) &
+          curl --retry 12 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:5173/health
+          uv run --with playwright python smoke.py
