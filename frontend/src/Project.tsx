@@ -21,3 +21,19 @@ export function ProjectDetails({project,ask}:{project:Project;ask:(text:string)=
  </div>}
  </>
 }
+
+export function Comparison({projects}:{projects:Project[]}){
+ const [left,right]=projects
+ if(!left||!right)return null
+ const common=left.skills.filter(s=>right.skills.includes(s))
+ return <section className="comparison" aria-label="Comparison">
+ <h3>Side by side</h3>
+ <p>Shared technologies · {common.join(', ')||'None listed'}</p>
+ <div>{projects.map(p=><div key={p.id}>
+ <strong>{p.name}</strong><p>{p.value}</p>
+ <h4>Distinct technologies</h4>
+ <p>{p.skills.filter(t=>!common.includes(t)).join(', ')||'None listed'}</p>
+ {p.analysis&&<><h4>Trade-offs</h4><p>{p.analysis}</p></>}
+ <a href={p.links[0].url} target="_blank" rel="noreferrer">Read source <ExternalLink size={14}/></a>
+ </div>)}</div></section>
+}

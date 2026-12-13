@@ -1,4 +1,4 @@
-import {ProjectDetails,type Project as Card} from "./Project";
+import {Comparison,ProjectDetails,type Project as Card} from "./Project";
 import {lazy,Suspense} from "react";
 const Answer=lazy(()=>import("./Answer"));
 import { Palette } from "./Palette";
@@ -456,6 +456,7 @@ function App() {
               Clear selection · {pair.join(" + ")}
             </button>
           )}
+          {pair.length===2&&<Comparison projects={cards.filter(c=>pair.includes(c.name))}/>}
           <div className="grid">
             {filtered.map((c) => (
               <section key={c.id} className={c.featured ? "spotlight" : ""}>

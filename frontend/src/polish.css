@@ -60,3 +60,9 @@ dialog>button{justify-content:flex-start;width:100%}
 .deep li{padding:3px}
 .deep li::marker{color:var(--accent)}
 .deep a,.deep button{padding:8px 0;color:var(--accent)}
+.comparison,.reportCard,.practice{padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:23px;margin:20px 0;box-shadow:var(--shadow)}
+.comparison>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.comparison>div>div{border-top:1px solid var(--line);padding:16px 0 0;overflow-wrap:anywhere}
+.comparison h4{margin-bottom:3px}
+.comparison p{margin:8px 0 18px}
+@media(max-width:520px){.comparison{padding:15px}.comparison>div{font-size:13px;gap:12px}}
