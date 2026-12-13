@@ -643,4 +643,13 @@ button:active:not(:disabled) {
     transition: none;
   }
 }
-.retry { display:flex;align-items:center;justify-content:center;background:var(--wash);font-size:14px }.retry button{color:var(--accent)}
+.retry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--wash);
+  font-size: 14px;
+}
+.retry button {
+  color: var(--accent);
+}

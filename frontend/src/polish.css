@@ -1,89 +1,499 @@
 .app {
- --surface:color-mix(in srgb,var(--panel) 80%,transparent);
- --shadow:0 2px 4px #21254505,0 14px 38px -22px #393d8355;
- --line: #1820441c;
- --ink:#151727;
- --accent:#4649cb;
- --muted:#505972;
- background: radial-gradient(ellipse 40% 50% at 39% 34%,#65bafc21,transparent),radial-gradient(ellipse 36% 48% at 63% 32%,#bc8aff26,transparent),linear-gradient(165deg,#fff,#f7f8ff 60%,#fff);
+  --surface: color-mix(in srgb, var(--panel) 80%, transparent);
+  --shadow: 0 2px 4px #21254505, 0 14px 38px -22px #393d8355;
+  --line: #1820441c;
+  --ink: #151727;
+  --accent: #4649cb;
+  --muted: #505972;
+  background:
+    radial-gradient(ellipse 40% 50% at 39% 34%, #65bafc21, transparent),
+    radial-gradient(ellipse 36% 48% at 63% 32%, #bc8aff26, transparent),
+    linear-gradient(165deg, #fff, #f7f8ff 60%, #fff);
 }
 .app.night {
- --ink:#f4f4ff;--line:#ffffff24;--muted:#b1b5ce;--accent:#a8b8ff;
- background:radial-gradient(ellipse at 47% 30%,#18234d,transparent 45%),radial-gradient(ellipse at 65% 38%,#251943,transparent 45%),#090b13;
+  --ink: #f4f4ff;
+  --line: #ffffff24;
+  --muted: #b1b5ce;
+  --accent: #a8b8ff;
+  background:
+    radial-gradient(ellipse at 47% 30%, #18234d, transparent 45%),
+    radial-gradient(ellipse at 65% 38%, #251943, transparent 45%), #090b13;
 }
-nav,aside a,.composer,.suggest button,.grid section,.jobs section,.jobs textarea,.tools label {
- background:var(--surface);backdrop-filter:blur(22px);box-shadow:var(--shadow)
+nav,
+aside a,
+.composer,
+.suggest button,
+.grid section,
+.jobs section,
+.jobs textarea,
+.tools label {
+  background: var(--surface);
+  backdrop-filter: blur(22px);
+  box-shadow: var(--shadow);
 }
-.app .composer{box-shadow:0 14px 50px -18px #44468b40,0 1px 4px #29295b0a;transition:box-shadow .28s}
-.app .composer:focus-within {border-color:#8f94eb;box-shadow:0 0 0 4px #788aff1c,0 22px 60px -25px #615dd958}
-.chat .bar strong{gap:0.65rem}
-.composer textarea{max-height:160px;field-sizing:content}
-button:not(:disabled):hover {transform:translateY(-1px)}
-.suggest button:hover:not(:disabled){border-color:#8c93e1}
-.grid section:has(input:checked){outline:2px solid var(--accent)}
-.grid section {transition:transform .22s}
-@media(hover:hover){.grid section:hover{transform:translateY(-3px)}}
-h2{font-weight:570}
-header,footer{max-width:1640px;margin-inline:auto;width:100%}
-@media(prefers-reduced-motion:reduce){.app *, .app *::before,.app *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-.pearl{display:block;position:relative;width:clamp(165px,26vh,246px);aspect-ratio:1;margin:0 auto 4px;isolation:isolate;animation:float 9s ease-in-out infinite alternate;filter:drop-shadow(0 13px 20px #6152ff36)}
-.pearl canvas {width:100%;height:100%;display:block}
-.pearl canvas:not(.painted){border-radius:50%;scale:.81;background:radial-gradient(ellipse at 26% 17%,#fff,transparent 31%),radial-gradient(circle at 70% 69%,#ff98e2,transparent 54%),conic-gradient(from 40deg,#5590ff,#713bee,#78dcff,#5590ff);box-shadow:inset 0 0 10px #fff;animation:drift 7s ease-in-out infinite alternate}
-@keyframes drift{to{transform:rotate(65deg);border-radius:46% 55% 44% 57%}}
-.pearl.compact{width:40px;margin:0 8px 0 0;filter:none}
-.pearl canvas[data-state=thinking]{filter:saturate(1.4)}
-@media(max-height:780px){.pearl:not(.compact){width:165px}.home{padding-block:12px 32px}}
-dialog{color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:12px;width:min(490px,92vw);max-height:60dvh;border-radius:22px;box-shadow:0 34px 105px #0b113844}
-dialog::backdrop{background:#07123445;backdrop-filter:blur(8px)}
-dialog .bar{position:sticky;top:-12px;padding:8px;background:var(--panel);border-bottom:1px solid var(--line)}
-dialog input{flex:1}
-dialog>button{justify-content:flex-start;width:100%}
-.home,.chat,.explore,.jobs,.studio{animation:reveal .48s cubic-bezier(.22,.7,.18,1)}
-@keyframes reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media(max-width:460px){aside {gap:3px} aside a {padding:6px 8px}.brand{font-size:16px;gap:6px}.brand b{width:32px;height:32px}header{padding-inline:12px}}
-.chat>.bar {justify-content:flex-end;gap:2px}
-.chat>.bar strong {margin-right:auto}
-.history{max-height:23vh;overflow:auto;background:var(--panel);border-radius:15px;flex-shrink:0}
-.history button{overflow-wrap:anywhere;text-align:left}
-.latest,.question button{font-size:12px;margin-left:auto;padding:4px 8px}
-.answer p{color:inherit}
-.answer pre{overflow:auto;background:#0b1020;color:#eff1ff;padding:16px;border-radius:16px}
-.follow{display:flex;flex-wrap:wrap;gap:5px}
-.follow button{font-size:12px;border:1px solid var(--line);padding:5px 9px}
-.thread{min-height:100px}
-@media(max-width:540px){.chat>.bar button{font-size:12px;padding:7px 5px}.chat>.bar strong{font-size:0}.chat>.bar .compact{margin:0;width:32px}.chat>.bar svg{display:none}}
-.grid{align-items:start}
-.details{margin:14px 0 0;border:1px solid var(--line);font-size:13px;justify-content:space-between;color:var(--ink)}
-.deep {padding:18px 0 4px;font-size:14px}
-.deep h3{letter-spacing:-.03em}
-.deep ol{padding-left:21px}
-.deep li{padding:3px}
-.deep li::marker{color:var(--accent)}
-.deep a,.deep button{padding:8px 0;color:var(--accent)}
-.comparison,.reportCard,.practice{padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:23px;margin:20px 0;box-shadow:var(--shadow)}
-.comparison>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.comparison>div>div{border-top:1px solid var(--line);padding:16px 0 0;overflow-wrap:anywhere}
-.comparison h4{margin-bottom:3px}
-.comparison p{margin:8px 0 18px}
-@media(max-width:520px){.comparison{padding:15px}.comparison>div{font-size:13px;gap:12px}}
-.meter{display:flex;height:10px;background:var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
-.meter i{background:var(--accent)}.meter i+i{background:#d49232}
-@media print{header,footer,.jobs textarea,.jobs button,.jobs>.bar,.jobs>p,.retry{display:none}.app,.jobs section,.reportCard{background:white!important;box-shadow:none!important;color:#111!important;--muted:#333;--accent:#25288c}.jobs{width:100%;padding:0}.jobs section{break-inside:avoid}.jobs a:after{content:attr(href);overflow-wrap:anywhere;font-size:9pt}}
-.picker{margin-top:24px}
-.picker select{appearance:auto;padding:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.network{display:grid;grid-template-columns:minmax(80px,1fr) 2fr;align-items:center;gap:18px;margin:18px 0}
-.network strong{padding:14px 8px;border-radius:18px;background:var(--wash);justify-content:center;overflow-wrap:anywhere}
-.network>div{position:relative;border-left:1px solid var(--line);display:grid;gap:6px;padding-left:18px}
-.network>div:before,.network button:before{content:"";position:absolute;width:18px;left:-18px;height:1px;top:50%;background:var(--line)}
-.network button{position:relative;background:var(--panel);border:1px solid var(--line)}
-.studio button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
-.practice h3{margin:22px 0;font-size:24px;font-weight:550;letter-spacing:-.03em}
-.practice p,.practice details{margin:14px 0}
-summary{cursor:pointer;color:var(--accent)}
-@media(max-width:1050px){nav svg{display:none}}
-@media(max-width:420px){nav button{font-size:11px;padding:9px 6px}nav{gap:0}.composer select{max-width:132px}}
-@media(max-width:359px){nav button{font-size:10px;padding:8px 4px}}
-.voice{display:flex;align-items:center;margin-left:auto;position:relative}
-.voice select {font-size:12px;color:var(--muted);appearance:auto;padding:5px}
-.voice small{position:absolute;bottom:45px;right:0;width:195px;padding:9px;border-radius:10px;background:var(--panel);box-shadow:var(--shadow)}
-@media(max-width:420px){.voice button{padding:6px}.composer .bar{gap:2px}.composer label{padding:7px}.composer select{max-width:106px}.voice select{width:42px}}
+.app .composer {
+  box-shadow:
+    0 14px 50px -18px #44468b40,
+    0 1px 4px #29295b0a;
+  transition: box-shadow 0.28s;
+}
+.app .composer:focus-within {
+  border-color: #8f94eb;
+  box-shadow:
+    0 0 0 4px #788aff1c,
+    0 22px 60px -25px #615dd958;
+}
+.chat .bar strong {
+  gap: 0.65rem;
+}
+.composer textarea {
+  max-height: 160px;
+  field-sizing: content;
+}
+button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+.suggest button:hover:not(:disabled) {
+  border-color: #8c93e1;
+}
+.grid section:has(input:checked) {
+  outline: 2px solid var(--accent);
+}
+.grid section {
+  transition: transform 0.22s;
+}
+@media (hover: hover) {
+  .grid section:hover {
+    transform: translateY(-3px);
+  }
+}
+h2 {
+  font-weight: 570;
+}
+header,
+footer {
+  max-width: 1640px;
+  margin-inline: auto;
+  width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app *,
+  .app *::before,
+  .app *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.pearl {
+  display: block;
+  position: relative;
+  width: clamp(165px, 26vh, 246px);
+  aspect-ratio: 1;
+  margin: 0 auto 4px;
+  isolation: isolate;
+  animation: float 9s ease-in-out infinite alternate;
+  filter: drop-shadow(0 13px 20px #6152ff36);
+}
+.pearl canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pearl canvas:not(.painted) {
+  border-radius: 50%;
+  scale: 0.81;
+  background:
+    radial-gradient(ellipse at 26% 17%, #fff, transparent 31%),
+    radial-gradient(circle at 70% 69%, #ff98e2, transparent 54%),
+    conic-gradient(from 40deg, #5590ff, #713bee, #78dcff, #5590ff);
+  box-shadow: inset 0 0 10px #fff;
+  animation: drift 7s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to {
+    transform: rotate(65deg);
+    border-radius: 46% 55% 44% 57%;
+  }
+}
+.pearl.compact {
+  width: 40px;
+  margin: 0 8px 0 0;
+  filter: none;
+}
+.pearl canvas[data-state="thinking"] {
+  filter: saturate(1.4);
+}
+@media (max-height: 780px) {
+  .pearl:not(.compact) {
+    width: 165px;
+  }
+  .home {
+    padding-block: 12px 32px;
+  }
+}
+dialog {
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 12px;
+  width: min(490px, 92vw);
+  max-height: 60dvh;
+  border-radius: 22px;
+  box-shadow: 0 34px 105px #0b113844;
+}
+dialog::backdrop {
+  background: #07123445;
+  backdrop-filter: blur(8px);
+}
+dialog .bar {
+  position: sticky;
+  top: -12px;
+  padding: 8px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+dialog input {
+  flex: 1;
+}
+dialog > button {
+  justify-content: flex-start;
+  width: 100%;
+}
+.home,
+.chat,
+.explore,
+.jobs,
+.studio {
+  animation: reveal 0.48s cubic-bezier(0.22, 0.7, 0.18, 1);
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 460px) {
+  aside {
+    gap: 3px;
+  }
+  aside a {
+    padding: 6px 8px;
+  }
+  .brand {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .brand b {
+    width: 32px;
+    height: 32px;
+  }
+  header {
+    padding-inline: 12px;
+  }
+}
+.chat > .bar {
+  justify-content: flex-end;
+  gap: 2px;
+}
+.chat > .bar strong {
+  margin-right: auto;
+}
+.history {
+  max-height: 23vh;
+  overflow: auto;
+  background: var(--panel);
+  border-radius: 15px;
+  flex-shrink: 0;
+}
+.history button {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.latest,
+.question button {
+  font-size: 12px;
+  margin-left: auto;
+  padding: 4px 8px;
+}
+.answer p {
+  color: inherit;
+}
+.answer pre {
+  overflow: auto;
+  background: #0b1020;
+  color: #eff1ff;
+  padding: 16px;
+  border-radius: 16px;
+}
+.follow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.follow button {
+  font-size: 12px;
+  border: 1px solid var(--line);
+  padding: 5px 9px;
+}
+.thread {
+  min-height: 100px;
+}
+@media (max-width: 540px) {
+  .chat > .bar button {
+    font-size: 12px;
+    padding: 7px 5px;
+  }
+  .chat > .bar strong {
+    font-size: 0;
+  }
+  .chat > .bar .compact {
+    margin: 0;
+    width: 32px;
+  }
+  .chat > .bar svg {
+    display: none;
+  }
+}
+.grid {
+  align-items: start;
+}
+.details {
+  margin: 14px 0 0;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  justify-content: space-between;
+  color: var(--ink);
+}
+.deep {
+  padding: 18px 0 4px;
+  font-size: 14px;
+}
+.deep h3 {
+  letter-spacing: -0.03em;
+}
+.deep ol {
+  padding-left: 21px;
+}
+.deep li {
+  padding: 3px;
+}
+.deep li::marker {
+  color: var(--accent);
+}
+.deep a,
+.deep button {
+  padding: 8px 0;
+  color: var(--accent);
+}
+.comparison,
+.reportCard,
+.practice {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 23px;
+  margin: 20px 0;
+  box-shadow: var(--shadow);
+}
+.comparison > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.comparison > div > div {
+  border-top: 1px solid var(--line);
+  padding: 16px 0 0;
+  overflow-wrap: anywhere;
+}
+.comparison h4 {
+  margin-bottom: 3px;
+}
+.comparison p {
+  margin: 8px 0 18px;
+}
+@media (max-width: 520px) {
+  .comparison {
+    padding: 15px;
+  }
+  .comparison > div {
+    font-size: 13px;
+    gap: 12px;
+  }
+}
+.meter {
+  display: flex;
+  height: 10px;
+  background: var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.meter i {
+  background: var(--accent);
+}
+.meter i + i {
+  background: #d49232;
+}
+@media print {
+  header,
+  footer,
+  .jobs textarea,
+  .jobs button,
+  .jobs > .bar,
+  .jobs > p,
+  .retry {
+    display: none;
+  }
+  .app,
+  .jobs section,
+  .reportCard {
+    background: white !important;
+    box-shadow: none !important;
+    color: #111 !important;
+    --muted: #333;
+    --accent: #25288c;
+  }
+  .jobs {
+    width: 100%;
+    padding: 0;
+  }
+  .jobs section {
+    break-inside: avoid;
+  }
+  .jobs a:after {
+    content: attr(href);
+    overflow-wrap: anywhere;
+    font-size: 9pt;
+  }
+}
+.picker {
+  margin-top: 24px;
+}
+.picker select {
+  appearance: auto;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.network {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) 2fr;
+  align-items: center;
+  gap: 18px;
+  margin: 18px 0;
+}
+.network strong {
+  padding: 14px 8px;
+  border-radius: 18px;
+  background: var(--wash);
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+.network > div {
+  position: relative;
+  border-left: 1px solid var(--line);
+  display: grid;
+  gap: 6px;
+  padding-left: 18px;
+}
+.network > div:before,
+.network button:before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  left: -18px;
+  height: 1px;
+  top: 50%;
+  background: var(--line);
+}
+.network button {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.studio button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--panel);
+}
+.practice h3 {
+  margin: 22px 0;
+  font-size: 24px;
+  font-weight: 550;
+  letter-spacing: -0.03em;
+}
+.practice p,
+.practice details {
+  margin: 14px 0;
+}
+summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+@media (max-width: 1050px) {
+  nav svg {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  nav button {
+    font-size: 11px;
+    padding: 9px 6px;
+  }
+  nav {
+    gap: 0;
+  }
+  .composer select {
+    max-width: 132px;
+  }
+}
+@media (max-width: 359px) {
+  nav button {
+    font-size: 10px;
+    padding: 8px 4px;
+  }
+}
+.voice {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  position: relative;
+}
+.voice select {
+  font-size: 12px;
+  color: var(--muted);
+  appearance: auto;
+  padding: 5px;
+}
+.voice small {
+  position: absolute;
+  bottom: 45px;
+  right: 0;
+  width: 195px;
+  padding: 9px;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+@media (max-width: 420px) {
+  .voice button {
+    padding: 6px;
+  }
+  .composer .bar {
+    gap: 2px;
+  }
+  .composer label {
+    padding: 7px;
+  }
+  .composer select {
+    max-width: 106px;
+  }
+  .voice select {
+    width: 42px;
+  }
+}

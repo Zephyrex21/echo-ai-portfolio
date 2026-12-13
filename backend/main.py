@@ -127,7 +127,10 @@ def public(r):
         value=r.value,
         skills=r.skills,
         links=refs([r]),
-        featured=r.featured, flow=r.flow, analysis=r.analysis, limitation=r.limitation,
+        featured=r.featured,
+        flow=r.flow,
+        analysis=r.analysis,
+        limitation=r.limitation,
     )
 
 
@@ -169,9 +172,16 @@ def has(text, term):
 
 def normalize(text):
     replacements = {
-        "परियोजनाएं":"projects", "प्रोजेक्ट":"projects", "सौरभ":"Saurabh",
-        "पढ़ाई":"education","कौशल":"skills","शिक्षा":"education","सीजीपीए":"CGPA",
-        "डीएसए":"DSA","के बारे में":"overview","अनुभव":"professional experience",
+        "परियोजनाएं": "projects",
+        "प्रोजेक्ट": "projects",
+        "सौरभ": "Saurabh",
+        "पढ़ाई": "education",
+        "कौशल": "skills",
+        "शिक्षा": "education",
+        "सीजीपीए": "CGPA",
+        "डीएसए": "DSA",
+        "के बारे में": "overview",
+        "अनुभव": "professional experience",
         r"node\s*\.?\s*js": "Node.js",
         r"react\.?js": "React",
         r"express\.?js": "Express",
@@ -181,8 +191,8 @@ def normalize(text):
         r"fast api": "FastAPI",
     }
     for pattern, term in replacements.items():
-        if re.search("[अ-ह]",pattern):
-            text=text.replace(pattern,term)
+        if re.search("[अ-ह]", pattern):
+            text = text.replace(pattern, term)
             continue
         text = re.sub(r"\b" + pattern + r"\b", term, text, flags=re.I)
     return text
@@ -243,7 +253,7 @@ def lookup(q):
         return selected[:3]
     if direct:
         return direct[:3]
-    concepts = [r for r in cards.values() if any(has(q,t) for t in r.topics)]
+    concepts = [r for r in cards.values() if any(has(q, t) for t in r.topics)]
     if concepts:
         return concepts[:3]
     if re.search(r"\b(projects?|built|worked on)\b", q, re.I):
@@ -303,20 +313,22 @@ class Reply(Strict):
 
 def grounded_response(answer, pool):
     # Only allow links from the registry and numbers present in the cited card.
-    index = {r.id:r for r in pool}
-    if answer.strip()=="NONE":
+    index = {r.id: r for r in pool}
+    if answer.strip() == "NONE":
         return []
     if answer.strip() in index:
         return [index[answer.strip()]]
-    reply=Reply.model_validate_json(answer)
-    result=[]
+    reply = Reply.model_validate_json(answer)
+    result = []
     for passage in reply.passages:
-        record=index.pop(passage.id)
-        documented=" ".join([record.name,record.value,*record.skills])
-        numbers=lambda text: set(re.findall(r"\d+(?:\.\d+)?",text))
-        if numbers(passage.text)-numbers(documented) or re.search(r"https?:|www\.|@|\]\(|<|>",passage.text,re.I):
+        record = index.pop(passage.id)
+        documented = " ".join([record.name, record.value, *record.skills])
+        numbers = lambda text: set(re.findall(r"\d+(?:\.\d+)?", text))
+        if numbers(passage.text) - numbers(documented) or re.search(
+            r"https?:|www\.|@|\]\(|<|>", passage.text, re.I
+        ):
             raise ValueError("Unsupported claim")
-        result.append(record.model_copy(update={"value":passage.text}))
+        result.append(record.model_copy(update={"value": passage.text}))
     return result
 
 
@@ -329,13 +341,16 @@ async def select(q, pool, mode):
         "Return an empty array for missing information. Preserve qualifications and limits. "
         "No URLs, invented metrics, private details, hiring advice or unsupported experience. "
         "Use the language of the question. "
-        + ("Explain implementation choices with specific technologies." if mode=="Technical" else
-           "Describe the problem solved and its practical relevance in plain language.")
+        + (
+            "Explain implementation choices with specific technologies."
+            if mode == "Technical"
+            else "Describe the problem solved and its practical relevance in plain language."
+        )
     )
     payload = {
         "model": model,
         "stream": True,
-        "response_format":{"type":"json_object"},
+        "response_format": {"type": "json_object"},
         "max_completion_tokens": 2048,
         "messages": [
             {"role": "system", "content": prompt},
@@ -431,8 +446,13 @@ async def stream(query):
     parts = []
     for r in pool:
         detail = r.value
-        if r.flow and (query.mode=="Technical" or re.search(r"architecture|flow|trade.off|design|how does",q,re.I)):
-            detail += "\n\n" + " → ".join(r.flow) + "\n\nEngineering analysis\n" + r.analysis
+        if r.flow and (
+            query.mode == "Technical"
+            or re.search(r"architecture|flow|trade.off|design|how does", q, re.I)
+        ):
+            detail += (
+                "\n\n" + " → ".join(r.flow) + "\n\nEngineering analysis\n" + r.analysis
+            )
         if r.skills and (
             query.mode == "Technical"
             or re.search(r"stack|skills|technolog|languages", q, re.I)

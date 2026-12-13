@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from "react";
 
 const vertex = `
 attribute vec2 position;
@@ -45,54 +45,121 @@ void main(){
  gl_FragColor=vec4(c,1.-smoothstep(.987,1.,r));
 }`;
 
-function drawOrb(canvas:HTMLCanvasElement){
- const context=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false});
- if(!context)return; const gl=context;
- const program=gl.createProgram()!;
- for(const [kind,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]] as const){
-   const shader=gl.createShader(kind)!;
-   gl.shaderSource(shader,source);gl.compileShader(shader);
-   gl.attachShader(program,shader);gl.deleteShader(shader);
- }
- gl.linkProgram(program);
- if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);return}
- gl.useProgram(program);
- const buffer=gl.createBuffer();
- gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
- gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
- const index=gl.getAttribLocation(program,'position');
- gl.enableVertexAttribArray(index);gl.vertexAttribPointer(index,2,gl.FLOAT,false,0,0);
- const clock=gl.getUniformLocation(program,'time'), gaze=gl.getUniformLocation(program,'gaze'), energy=gl.getUniformLocation(program,'energy');
- const motion=matchMedia('(prefers-reduced-motion: reduce)');
- let frame=0,last=0,t=0,x=0,y=0,dx=0,dy=0,visible=true;
- const pointer=(e:PointerEvent)=>{dx=e.clientX/innerWidth*2-1;dy=1-e.clientY/innerHeight*2};
- function paint(now:number){
-   if(!visible||document.hidden)return;
-   const dt=Math.min(60,now-last);
-   if(dt>=1000/(innerWidth<640?30:60)||!last||motion.matches){
-    last=now;
-    const state=canvas.dataset.state;
-    const power=state==='thinking'?1:state==='typing'?.52:state==='speaking'||state==='listening'?.85:state==='responding'?.68:0;
-    t+=dt*(.00067+power*.0018);
-    x+=(dx-x)*.06;y+=(dy-y)*.06;
-    gl.uniform1f(clock,t);gl.uniform1f(energy,power);gl.uniform2f(gaze,x,y);
-    gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
-   }
-   if(!motion.matches)frame=requestAnimationFrame(paint);
- }
- function refresh(){cancelAnimationFrame(frame);paint(performance.now())}
- const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh()});
- observer.observe(canvas);
- canvas.classList.add('painted');
- window.addEventListener('pointermove',pointer);
- document.addEventListener('visibilitychange',refresh);
- motion.addEventListener('change',refresh);
- refresh();
- return ()=>{observer.disconnect();cancelAnimationFrame(frame);motion.removeEventListener('change',refresh);window.removeEventListener('pointermove',pointer);document.removeEventListener('visibilitychange',refresh);gl.deleteBuffer(buffer);gl.deleteProgram(program)};
+function drawOrb(canvas: HTMLCanvasElement) {
+  const context = canvas.getContext("webgl", {
+    alpha: true,
+    premultipliedAlpha: false,
+    antialias: false,
+  });
+  if (!context) return;
+  const gl = context;
+  const program = gl.createProgram()!;
+  for (const [kind, source] of [
+    [gl.VERTEX_SHADER, vertex],
+    [gl.FRAGMENT_SHADER, fragment],
+  ] as const) {
+    const shader = gl.createShader(kind)!;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    gl.deleteProgram(program);
+    return;
+  }
+  gl.useProgram(program);
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 3, -1, -1, 3]),
+    gl.STATIC_DRAW,
+  );
+  const index = gl.getAttribLocation(program, "position");
+  gl.enableVertexAttribArray(index);
+  gl.vertexAttribPointer(index, 2, gl.FLOAT, false, 0, 0);
+  const clock = gl.getUniformLocation(program, "time"),
+    gaze = gl.getUniformLocation(program, "gaze"),
+    energy = gl.getUniformLocation(program, "energy");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let frame = 0,
+    last = 0,
+    t = 0,
+    x = 0,
+    y = 0,
+    dx = 0,
+    dy = 0,
+    visible = true;
+  const pointer = (e: PointerEvent) => {
+    dx = (e.clientX / innerWidth) * 2 - 1;
+    dy = 1 - (e.clientY / innerHeight) * 2;
+  };
+  function paint(now: number) {
+    if (!visible || document.hidden) return;
+    const dt = Math.min(60, now - last);
+    if (dt >= 1000 / (innerWidth < 640 ? 30 : 60) || !last || motion.matches) {
+      last = now;
+      const state = canvas.dataset.state;
+      const power =
+        state === "thinking"
+          ? 1
+          : state === "typing"
+            ? 0.52
+            : state === "speaking" || state === "listening"
+              ? 0.85
+              : state === "responding"
+                ? 0.68
+                : 0;
+      t += dt * (0.00067 + power * 0.0018);
+      x += (dx - x) * 0.06;
+      y += (dy - y) * 0.06;
+      gl.uniform1f(clock, t);
+      gl.uniform1f(energy, power);
+      gl.uniform2f(gaze, x, y);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    if (!motion.matches) frame = requestAnimationFrame(paint);
+  }
+  function refresh() {
+    cancelAnimationFrame(frame);
+    paint(performance.now());
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    refresh();
+  });
+  observer.observe(canvas);
+  canvas.classList.add("painted");
+  window.addEventListener("pointermove", pointer);
+  document.addEventListener("visibilitychange", refresh);
+  motion.addEventListener("change", refresh);
+  refresh();
+  return () => {
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    motion.removeEventListener("change", refresh);
+    window.removeEventListener("pointermove", pointer);
+    document.removeEventListener("visibilitychange", refresh);
+    gl.deleteBuffer(buffer);
+    gl.deleteProgram(program);
+  };
 }
-export const Orb=memo(function Orb({state='idle',small=false}:{state?:string;small?:boolean}){
- const ref=useRef<HTMLCanvasElement>(null);
- useEffect(()=>drawOrb(ref.current!),[]);
- const size=small?90:innerWidth<600?310:480;
- return <span aria-hidden="true" className={'pearl'+(small?' compact':'')}><canvas ref={ref} width={size} height={size} data-state={state}/></span>
+export const Orb = memo(function Orb({
+  state = "idle",
+  small = false,
+}: {
+  state?: string;
+  small?: boolean;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => drawOrb(ref.current!), []);
+  const size = small ? 90 : innerWidth < 600 ? 310 : 480;
+  return (
+    <span aria-hidden="true" className={"pearl" + (small ? " compact" : "")}>
+      <canvas ref={ref} width={size} height={size} data-state={state} />
+    </span>
+  );
 });
