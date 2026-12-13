@@ -1,5 +1,8 @@
 name: Review public project sources
 on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/review.yml", "tools/review_sources.py", "backend/knowledge/**"]
   workflow_dispatch:
   schedule:
     - cron: '17 3 * * 1'
@@ -14,6 +17,8 @@ jobs:
         with:
           persist-credentials: false
       - run: python tools/review_sources.py
+        env:
+          ECHO_REVIEW_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

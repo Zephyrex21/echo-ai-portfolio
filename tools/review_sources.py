@@ -4,6 +4,7 @@ import base64
 import difflib
 import hashlib
 import json
+import os
 import re
 import sys
 import urllib.request
@@ -17,6 +18,8 @@ registry = knowledge / "sources.json"
 def fetch(path):
     request = urllib.request.Request("https://api.github.com/repos/Zephyrex21/" + path,
                                      headers={"User-Agent": "echo-source-review"})
+    if os.getenv("ECHO_REVIEW_TOKEN"):
+        request.add_header("Authorization", "Bearer " + os.environ["ECHO_REVIEW_TOKEN"])
     with urllib.request.urlopen(request, timeout=15) as response:
         return json.loads(response.read(1600000))
 
