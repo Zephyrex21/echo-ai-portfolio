@@ -231,3 +231,24 @@
 .labPanel {
   overflow-wrap: anywhere;
 }
+.milestones {
+  list-style: none;
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+  margin-left: 6px;
+}
+.milestones li {
+  position: relative;
+  margin: 22px 0;
+}
+.milestones li:before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: -25px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 5px var(--wash);
+}

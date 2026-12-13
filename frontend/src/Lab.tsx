@@ -1,3 +1,4 @@
+import { Timeline } from "./Timeline";
 import { Bench } from "./Bench";
 import { Decisions } from "./Decisions";
 import { Play } from "./Play";
@@ -13,6 +14,7 @@ export default function Lab({
 }) {
   if (!cards.length) return <p>Waiting for the portfolio…</p>;
   if (view === "Benchmarks") return <Bench request={request} />;
+  if (view === "Timeline") return <Timeline cards={cards} />;
   if (view === "Decisions") return <Decisions cards={cards} />;
   return <Play cards={cards} />;
 }
