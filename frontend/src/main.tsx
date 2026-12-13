@@ -870,7 +870,7 @@ function App() {
         <main className="explore">
           <h2>Projects</h2>
           <div className="labTabs" aria-label="Project views">
-            {["Catalog", "Playgrounds"].map((v) => (
+            {["Catalog", "Playgrounds", "Decisions"].map((v) => (
               <button
                 key={v}
                 aria-pressed={v === view}
