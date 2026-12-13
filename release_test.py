@@ -49,9 +49,39 @@ with sync_playwright() as pw:
     p.wait_for_function(
         "navigator.serviceWorker.controller && localStorage.getItem('echo.public.v1')"
     )
+    p.evaluate("document.fonts.ready")
+    for width, height in [
+        (1526, 695),
+        (1280, 620),
+        (768, 1024),
+        (375, 667),
+        (320, 480),
+        (568, 320),
+    ]:
+        p.set_viewport_size({"width": width, "height": height})
+        check_width()
+        assert p.evaluate("""() => {
+          const rect = s => document.querySelector(s).getBoundingClientRect()
+          return document.documentElement.scrollHeight <= innerHeight &&
+            rect('footer').bottom <= innerHeight + 1 &&
+            rect('.orbFrame').height > 40 &&
+            rect('.home>small').bottom <= rect('footer').top + 1
+        }"""), (width, height)
+    assert p.locator(".topic .current").inner_text() == "Saurabh."
+    p.set_viewport_size({"width": 1366, "height": 850})
     click("Projects")
     p.wait_for_selector(".grid section")
     assert p.locator(".grid section").count() == 24
+    for width in (1366, 770, 320):
+        p.set_viewport_size({"width": width, "height": 820})
+        assert p.evaluate("""() => {
+          const cards = [...document.querySelectorAll('.explore .grid section')]
+          return new Set(cards.map(c=>c.offsetHeight)).size===1 &&
+            new Set(cards.map(c=>c.offsetWidth)).size===1 &&
+            new Set(cards.map(c=>c.querySelector('.projectIcon').innerHTML)).size===24 &&
+            document.documentElement.scrollHeight>innerHeight
+        }"""), width
+    p.set_viewport_size({"width": 1366, "height": 850})
     click("Featured")
     assert p.locator(".grid section").count() == 3
     p.get_by_role("button", name="Architecture").first.click()

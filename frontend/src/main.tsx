@@ -1,3 +1,4 @@
+import { Headline, ProjectIcon } from "./Identity";
 import { snapshot, cached } from "./offline";
 import { Activity } from "./Activity";
 import { Recruiter, type Profile } from "./Recruiter";
@@ -34,15 +35,13 @@ import {
   GitCompare,
   ArrowDown,
   ContactRound,
-  Database,
-  Network,
-  ShieldCheck,
   FileText,
 } from "lucide-react";
 import "./style.css";
 import "./polish.css";
 import "./conversation.css";
 import "./motion.css";
+import "./identity.css";
 
 type Link = { label: string; url: string };
 export type Turn = {
@@ -441,7 +440,11 @@ function App() {
     );
   return (
     <div
-      className={"app" + (dark ? " night" : "") + (chatting ? " chatting" : "")}
+      className={
+        "app" +
+        (dark ? " night" : "") +
+        (chatting ? " chatting" : tab === 0 ? " landing" : "")
+      }
     >
       {!online && (
         <div className="retry" role="status">
@@ -563,12 +566,12 @@ function App() {
         <main className={active ? "chat" : "home"}>
           {!active ? (
             <section className="hero">
-              <Orb
-                state={listening ? "listening" : input ? "typing" : "idle"}
-              />
-              <h1>
-                Ask about <em>Saurabh.</em>
-              </h1>
+              <div className="orbFrame">
+                <Orb
+                  state={listening ? "listening" : input ? "typing" : "idle"}
+                />
+              </div>
+              <Headline />
               <p>I’m ECHO, Saurabh Raj Shekhar’s AI representative.</p>
             </section>
           ) : (
@@ -912,18 +915,11 @@ function App() {
           <div className="grid">
             {filtered.map((c) => (
               <section key={c.id} className={c.featured ? "spotlight" : ""}>
-                {c.featured && (
-                  <div className={"featureMark " + c.id}>
-                    {c.id === "ai-data-analyst-agent" ? (
-                      <Database />
-                    ) : c.id === "agentic-rag-assistant" ? (
-                      <Network />
-                    ) : (
-                      <ShieldCheck />
-                    )}{" "}
-                    {group(c)}
-                  </div>
-                )}
+                <div className="featureMark">
+                  <ProjectIcon id={c.id} />
+                  <span>{group(c)}</span>
+                  {c.featured && <span className="featuredTag">Featured</span>}
+                </div>
                 <label>
                   <input
                     type="checkbox"
@@ -940,7 +936,13 @@ function App() {
                   {c.name}
                 </label>
 
-                <p>{c.value.split(". ")[0].replace(/\.$/, "")}.</p>
+                <p>
+                  {c.id === "agentic-rag-assistant"
+                    ? "Combines keyword and vector search, reranks passages and checks answers against citations."
+                    : c.id === "cryptex-file-sharing"
+                      ? "Shares files using tokens, visibility controls and optional end-to-end encryption."
+                      : c.value.split(". ")[0].replace(/\.$/, "") + "."}
+                </p>
                 <small>{c.skills.slice(0, 4).join(" · ")}</small>
                 <div className="projectActions">
                   <ProjectDetails

@@ -1,0 +1,418 @@
+/* Reserve the tallest card's height across the whole collection. */
+.explore .grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+.explore .grid section {
+  gap: 10px;
+}
+.grid .featureMark {
+  margin: 0 0 4px;
+  flex-wrap: nowrap;
+}
+.featureMark .projectIcon {
+  box-shadow: 0 5px 12px -5px #4e28a45e;
+  transition: transform 0.35s ease;
+}
+.projectIcon.iris {
+  background: linear-gradient(145deg, #6856ff, #ac36c6);
+}
+.projectIcon.ocean {
+  background: linear-gradient(145deg, #0b9cd5, #4e44db);
+}
+.projectIcon.jade {
+  background: linear-gradient(145deg, #12ad96, #146886);
+}
+.projectIcon.rose {
+  background: linear-gradient(145deg, #c448ac, #ed4763);
+}
+.projectIcon.sunset {
+  background: linear-gradient(145deg, #f28b2b, #de395d);
+}
+.grid .featureMark span:first-of-type {
+  color: var(--muted);
+}
+.featuredTag {
+  margin-left: auto;
+  border-radius: 20px;
+  font-size: 11px;
+  padding: 3px 8px;
+  background: var(--wash);
+  font-weight: 550;
+}
+.grid section:hover .projectIcon {
+  transform: translateY(-2px) rotate(-5deg);
+}
+.grid .projectActions {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.explore .grid small {
+  color: var(--muted);
+  line-height: 1.55;
+  padding: 0;
+}
+@media (max-width: 1000px) {
+  .explore .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 670px) {
+  .explore .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+@media (max-width: 370px) {
+  .explore .grid section {
+    padding: 15px;
+  }
+  .projectActions button {
+    padding: 7px 5px;
+    font-size: 12px;
+  }
+}
+
+/* Keep the prompt stationary as words crossfade. */
+.headline {
+  position: relative;
+  margin-inline: auto;
+  width: fit-content;
+  max-width: 100%;
+}
+.hero h1 {
+  position: relative;
+  width: fit-content;
+  margin-inline: auto;
+  white-space: nowrap;
+  font-size: min(8.7vw, 8.7dvh, 72px);
+  line-height: 1.14;
+}
+.topic {
+  display: inline-grid;
+  vertical-align: baseline;
+  text-align: left;
+}
+.hero h1 .topic em {
+  grid-area: 1/1;
+  padding-right: 0.06em;
+  background-size: 185% 100%;
+  background-image: linear-gradient(
+    106deg,
+    #6139d9,
+    #b42cb4 26%,
+    #e34e5c 48%,
+    #ed7928 62%,
+    #b42cb4 82%,
+    #6139d9
+  );
+  opacity: 0;
+  transform: translateY(-0.2em);
+  filter: blur(6px);
+  transition:
+    opacity 0.32s ease,
+    transform 0.42s ease,
+    filter 0.4s ease;
+}
+.night .hero h1 .topic em {
+  background-image: linear-gradient(
+    105deg,
+    #a99aff,
+    #ff97da 30%,
+    #ffb77d 57%,
+    #bc99fe
+  );
+}
+.hero h1 .topic em.current {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  animation: glide 6s ease-in-out infinite alternate;
+  transition-delay: 0.18s;
+}
+@keyframes glide {
+  to {
+    background-position: 85% 50%;
+  }
+}
+.headlineToggle {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  translate: 0 -50%;
+  padding: 6px;
+  opacity: 0;
+  transition: opacity 0.22s;
+  background: var(--surface);
+  border-radius: 50%;
+}
+.headline:hover .headlineToggle,
+.headlineToggle:focus-visible,
+.headlineToggle[aria-label="Resume headline"] {
+  opacity: 1;
+}
+.hero .headline:has([aria-label="Resume headline"]) em.current {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .headlineToggle {
+    display: none;
+  }
+}
+/* The available height drives the hero artwork. Keep navigation and input in normal flow. */
+html:has(.landing) {
+  scrollbar-width: none;
+}
+html:has(.landing)::-webkit-scrollbar {
+  display: none;
+}
+.app.landing {
+  height: 100dvh;
+  min-height: 0;
+}
+.landing header,
+.landing footer,
+.home > .composer,
+.home > .suggest,
+.home > small,
+.home .hero > p,
+.home .hero > .headline {
+  flex: none;
+}
+.landing header {
+  height: clamp(60px, 9.5dvh, 88px);
+}
+.landing footer {
+  height: clamp(36px, 6dvh, 56px);
+}
+.landing .home {
+  min-height: 0;
+  padding: 0;
+  justify-content: center;
+}
+.home .hero {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 0 1 auto;
+}
+.orbFrame {
+  height: min(32dvh, 310px);
+  flex: 0 1 auto;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.orbFrame .pearl:not(.compact) {
+  width: min(100cqh, 100cqw);
+  margin: 0;
+}
+.home .hero p {
+  margin: clamp(6px, 1.35dvh, 15px) auto clamp(14px, 3.5dvh, 36px);
+}
+.home .composer {
+  padding: clamp(10px, 1.8dvh, 17px);
+}
+.home .composer textarea {
+  min-height: clamp(32px, 6dvh, 57px);
+  max-height: clamp(44px, 9dvh, 94px);
+  display: block;
+  margin-bottom: 4px;
+}
+.home .suggest {
+  margin: clamp(10px, 2.3dvh, 23px) auto 0;
+}
+.home > small[role="status"] {
+  margin: clamp(5px, 1.6dvh, 16px) auto 0;
+}
+@media (max-width: 850px) {
+  .landing header {
+    height: clamp(92px, 13dvh, 118px);
+    gap: 4px;
+  }
+}
+@media (max-width: 600px) {
+  .home .hero p {
+    font-size: 14px;
+    max-width: 36ch;
+  }
+  .hero h1 {
+    font-size: min(8.4vw, 7.4dvh);
+  }
+  .orbFrame {
+    height: min(29dvh, 230px);
+  }
+  .home .suggest {
+    gap: 5px;
+  }
+  .home .suggest button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  .home .headlineToggle {
+    padding: 4px;
+  }
+}
+@media (max-height: 610px) {
+  .home .suggest button {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+  .home .hero p {
+    font-size: 13px;
+    margin: 5px auto 10px;
+  }
+  .home .composer {
+    padding: 7px 10px;
+    border-radius: 18px;
+  }
+  .home .composer textarea {
+    height: 32px;
+    min-height: 32px;
+    margin-bottom: 0;
+  }
+  .home .suggest {
+    margin-top: 8px;
+  }
+  .home > small[role="status"] {
+    font-size: 10px;
+    margin: 5px auto 0;
+  }
+  .landing footer {
+    font-size: 11px;
+    height: 32px;
+  }
+}
+@media (max-height: 490px) and (min-width: 560px) {
+  .landing header {
+    display: flex;
+    justify-content: space-between;
+    height: 52px;
+    gap: 4px;
+    padding: 2px 1%;
+  }
+  .landing header nav button {
+    flex: none;
+  }
+  .landing header nav {
+    max-width: none;
+    width: auto;
+  }
+  .landing nav button {
+    padding: 7px 6px;
+    font-size: 11px;
+  }
+  .landing nav button span:first-of-type,
+  .landing aside a svg {
+    display: none;
+  }
+  .landing nav .shortName {
+    display: inline;
+  }
+  .landing header aside a {
+    padding: 5px;
+  }
+  .landing .home {
+    display: grid;
+    grid-template-columns: 31% minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    gap: 4px 14px;
+  }
+  .home .hero {
+    grid-row: 1/4;
+    align-self: center;
+  }
+  .home .hero h1 {
+    font-size: min(4.4vw, 29px);
+    white-space: normal;
+  }
+  .home .hero .topic {
+    display: grid;
+    text-align: center;
+  }
+  .orbFrame {
+    height: clamp(62px, calc(100dvh - 252px), 150px);
+  }
+  .home .hero p {
+    font-size: 11px;
+    margin-bottom: 0;
+  }
+  .home .suggest {
+    margin-top: 3px;
+    gap: 3px;
+  }
+  .home .suggest button {
+    padding: 5px;
+    font-size: 10px;
+    gap: 3px;
+  }
+  .home .suggest svg {
+    display: none;
+  }
+}
+.explore .grid section > small {
+  margin-top: auto;
+}
+.explore .projectActions {
+  margin-top: 0;
+}
+.landing footer button,
+.landing footer a {
+  padding-block: 4px;
+}
+.landing footer span {
+  line-height: 1.2;
+}
+@media (max-height: 660px) {
+  .landing footer {
+    font-size: 12px;
+  }
+  .landing footer button,
+  .landing footer a {
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .landing footer {
+    font-size: 11px;
+  }
+  .landing footer span {
+    font-size: 10px;
+  }
+}
+@media (max-height: 610px) and (max-width: 540px) {
+  .home .composer textarea {
+    height: 46px;
+    line-height: 1.3;
+  }
+  .home .hero p {
+    max-width: 95%;
+  }
+}
+@media (max-height: 490px) and (min-width: 560px) {
+  .landing .home .composer .bar {
+    gap: 2px;
+  }
+  .landing .home .choiceTrigger {
+    padding: 6px 7px;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .landing .home .voice {
+    gap: 1px;
+  }
+  .landing .home .composer textarea {
+    font-size: 14px;
+  }
+  .landing .home .headlineToggle {
+    left: calc(100% - 8px);
+  }
+}
+@media (hover: none) {
+  .headlineToggle {
+    opacity: 0.7;
+  }
+}
