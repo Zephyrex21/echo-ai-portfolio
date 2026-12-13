@@ -1,3 +1,4 @@
+import { Recruiter, type Profile } from "./Recruiter";
 import { Tailor } from "./Tailor";
 import { Library, useChats } from "./Library";
 import { Choice } from "./Choice";
@@ -30,6 +31,7 @@ import {
   CodeXml,
   GitCompare,
   ArrowDown,
+  ContactRound,
   Database,
   Network,
   ShieldCheck,
@@ -38,6 +40,7 @@ import {
 import "./style.css";
 import "./polish.css";
 import "./conversation.css";
+import "./motion.css";
 
 type Link = { label: string; url: string };
 export type Turn = {
@@ -49,7 +52,13 @@ export type Turn = {
 };
 const api = import.meta.env.VITE_API_URL || "";
 let origin = api;
-const tabs = ["Ask ECHO", "Projects", "Job Intelligence", "Studio"];
+const tabs = [
+  "Ask ECHO",
+  "Projects",
+  "Job Intelligence",
+  "Studio",
+  "Recruiter",
+];
 const suggestions = [
   [UserRound, "Candidate overview", "Give me a candidate overview"],
   [CodeXml, "Featured projects", "Show the flagship projects"],
@@ -101,10 +110,27 @@ function App() {
     ),
     [tab, page] = useState(0),
     [mode, setMode] = useState("Recruiter");
+  const [profile, setProfile] = useState<Profile>();
+  const [profileError, showProfileError] = useState(false);
   const [attempt, retry] = useState(0);
   const [cards, setCards] = useState<Card[]>([]),
     [status, setStatus] = useState("Connecting"),
     [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!ready || profile) return;
+    const controller = new AbortController();
+    showProfileError(false);
+    get("/api/profile", undefined, controller.signal)
+      .then((r) => r.json())
+      .then((p) => {
+        if (!controller.signal.aborted)
+          setProfile({ ...p, facts: p.facts || [] });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) showProfileError(true);
+      });
+    return () => controller.abort();
+  }, [ready, profile, tab]);
   const [messages, set] = useState<Turn[]>([]),
     [input, type] = useState(""),
     [busy, loading] = useState(false),
@@ -312,6 +338,27 @@ function App() {
     }
   }
   const active = !!messages.length;
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const bar = nav.current!,
+      current = bar.querySelector<HTMLElement>("[aria-current]")!;
+    function slide() {
+      bar.style.setProperty("--offset", current.offsetLeft + "px");
+      bar.style.setProperty("--width", current.offsetWidth + "px");
+    }
+    slide();
+    const resize = new ResizeObserver(slide);
+    resize.observe(bar);
+    resize.observe(current);
+    window.addEventListener("resize", slide);
+    return () => {
+      resize.disconnect();
+      window.removeEventListener("resize", slide);
+    };
+  }, [tab]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab]);
   const chatting = active && tab === 0;
   useEffect(() => {
     if (!chatting || !thread.current) return;
@@ -391,17 +438,28 @@ function App() {
           </b>
           ECHO
         </button>
-        <nav>
+        <nav aria-label="Workspace" ref={nav}>
+          <span className="rail" aria-hidden="true" />
           {tabs.map((t, i) => {
-            const Icon = [MessageSquare, Layers, BriefcaseBusiness, CodeXml][i];
+            const Icon = [
+              MessageSquare,
+              Layers,
+              BriefcaseBusiness,
+              CodeXml,
+              ContactRound,
+            ][i];
             return (
               <button
                 key={t}
+                aria-label={t}
                 aria-current={tab === i ? "page" : undefined}
                 onClick={() => page(i)}
               >
                 <Icon size={16} />
-                {t}
+                <span>{t}</span>
+                <span className="shortName">
+                  {["Ask", "Projects", "Jobs", "Studio", "Brief"][i]}
+                </span>
               </button>
             );
           })}
@@ -857,6 +915,21 @@ function App() {
           </div>
           {!filtered.length && <p>No matching projects.</p>}
         </main>
+      ) : tab === 4 ? (
+        profile ? (
+          <Recruiter
+            profile={profile}
+            cards={cards}
+            rows={report}
+            navigate={page}
+          />
+        ) : (
+          <main role="status">
+            {profileError
+              ? "Profile unavailable. Reopen this tab to retry."
+              : "Loading profile…"}
+          </main>
+        )
       ) : tab === 3 ? (
         <Studio cards={cards} ask={(text) => send(text, "Technical")} />
       ) : (

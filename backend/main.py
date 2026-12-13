@@ -148,7 +148,7 @@ def health():
 def profile():
     if "candidate" not in cards:
         raise HTTPException(503, "Profile awaiting approval")
-    return public(cards["candidate"])
+    return {**public(cards["candidate"]), "facts": [public(evidence[k]) for k in ("cgpa","dsa") if k in evidence]}
 
 
 @app.get("/api/projects")
