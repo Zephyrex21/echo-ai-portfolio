@@ -125,3 +125,12 @@ def test_local_languages(monkeypatch, q, language, expected):
         for e in map(json.loads, response.text.splitlines())
         if e["type"] == "text"
     )
+
+
+def test_operational_metrics(monkeypatch):
+    monkeypatch.setattr(main, "key", None)
+    client.post("/api/chat", json={"question": "private-marker CGPA"})
+    result = client.get("/api/activity")
+    assert "private-marker" not in result.text
+    assert result.json()["responses"]
+    assert "benchmarkHits" in result.json()

@@ -7,12 +7,21 @@ const labels = {
   roles: "Role maps",
   briefs: "Brief requests",
   fallbacks: "Local fallbacks",
+  practice: "AI practice requests",
   failures: "API errors",
 };
 export function Activity({ request }: { request: () => Promise<Response> }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [result, set] = useState<{
     minutes: number;
+    benchmarkHits: number;
+    responses?: {
+      engine: string;
+      count: number;
+      median: number;
+      p95: number;
+      fallbacks: number;
+    }[];
     counts: Record<string, number>;
   }>();
   const [state, notice] = useState("");
@@ -58,8 +67,15 @@ export function Activity({ request }: { request: () => Promise<Response> }) {
                 </div>
               ))}
             </div>
+            {result.responses?.map((r) => (
+              <p key={r.engine}>
+                {r.engine} · {r.count} recent responses · Median {r.median} ms ·
+                p95 {r.p95} ms · {r.fallbacks} fallbacks
+              </p>
+            ))}
+            <small>Benchmark cache hits · {result.benchmarkHits ?? 0}</small>
             <p>
-              Totals since this API process started {result.minutes} minutes
+              Counters since this API process started {result.minutes} minutes
               ago. Profile loads can include repeat visits. Counters reset on
               restart and contain no text, identifiers or individual activity
               records.

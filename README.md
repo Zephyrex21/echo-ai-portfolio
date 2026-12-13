@@ -25,10 +25,22 @@ A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, com
 - Open **Projects**, choose two cards and [compare their implementation](screenshots/compare.png). Try the architecture walkthroughs for AI Data Analyst Agent, Agentic RAG Assistant and Cryptex.
 - Paste one requirement per line in [Job Intelligence](screenshots/job.png). Use **Print / PDF** for a discussion guide with supporting links.
 - In [Interview Studio](screenshots/studio.png), pick a skill and follow its connections to a project. Switch between technical, systems and recruiter questions.
-- In [chat](screenshots/mobile.png), edit a prompt, retry an answer or export the conversation. Dictation and playback depend on browser support, device voices and permissions. EN and हिंदी select voice settings. Local evidence remains in English. Speech services may process audio remotely.
+- In [chat](screenshots/mobile.png), edit a prompt, retry an answer or export the conversation. Dictation and playback depend on browser support, device voices and permissions. The voice picker also selects Hindi or Spanish responses. EN uses English speech and detects common multilingual questions. Local translations cover the profile, CGPA, DSA and missing information. Other local excerpts retain the English source text. Speech services may process audio remotely.
 
 - Open the [Recruiter dashboard](screenshots/recruiter.png) to download a text brief or print a PDF. Adding the current role requirements to exports is optional.
 - Select the headphones in supported browsers for a turn-based voice conversation. Start grants access to the microphone after browser permission. Pause, close or hide the tab to stop.
+
+## Project lab
+
+| View | Try it |
+| --- | --- |
+| Playgrounds | Change a sample query, fuse retrieval results, revoke a simulated link, draw an edge or change a route cost. All five demonstrations run locally on examples. |
+| Decisions | Inspect documented implementation details alongside alternatives and proposed tests. |
+| Benchmarks | Compare the first retrieved record with a word-overlap baseline and inspect every case. Enter your own token rates for usage estimates. |
+| Timeline | Follow a dated snapshot of development commits and inspect the original code revisions. |
+| Skill graph | Select a project or technology, rotate the graph with arrow keys, then follow a connection. |
+
+Choose a role in **Catalog** or **Recruiter** to reorder the work and tailor the brief. In **Studio**, try three rounds of interview practice. In chat, open **Behind the answer** for retrieval measurements and selected records.
 
 ## Data and privacy
 
@@ -37,6 +49,8 @@ A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, com
 | Chat | Tab memory by default. Saved conversations are opt-in, with up to 20 chats and 60 messages per chat in browser storage. Delete individual chats or turn off saving to clear all saved chats. |
 | Résumé review | An optional pasted excerpt stays in component memory. The highlights request contains recognized skill labels and their presence in the excerpt. Groq receives public evidence and selected terms. |
 | Job mapping | The API receives the job requirements. Local rules produce documented, partial and missing matches. Omit personal or confidential details. |
+| Practice | Answers stay in the tab unless you enable AI coaching. With consent, the API sends the selected project record, role, current question and answer to Groq. |
+| Benchmarks | The browser keeps up to eight scores and timestamps. The server retains timing, engine, source count, fallback and reported token counts for up to 100 completed chat streams in process memory. |
 | Voice | Browser speech services may process audio remotely. ECHO measures microphone intensity locally. Spoken questions follow the same rules as typed chat. |
 | Activity | Public, process-local counters for profile loads, usage and failures. No visitor IDs or prompt text in these counters. The API separately uses short-lived per-client throttling. Hosting logs are subject to provider policies. |
 | Offline | Supported browsers can install the production app. The service worker caches versioned shell assets. A seven-day public snapshot supports offline browsing after a successful online load. AI, fresh job maps and external links require connectivity. |

@@ -31,6 +31,22 @@ The home screen pairs a responsive shader with a keyboard-first composer. The or
 | 23 | Count feature use and service failures in process memory. |
 | 24 | Install the app shell and make recent public project data available offline. |
 | 25 | Evaluate retrieval, simulated model responses, boundaries, UI layouts and offline behavior. |
+| 26 | Run five self-contained project demonstrations in the browser. |
+| 27 | Separate documented designs from alternatives and proposed tests. |
+| 28 | Attach a public retrieval and response trace to the final stream event. |
+| 29 | Link milestones to GitHub commits and distinguish signature status from account attribution. |
+| 30 | Compare retrieval on 29 regression cases with Jaccard word overlap. Show actual response metrics separately. |
+| 31 | Sort projects by overlapping skill tags and explain the systems bonus. Keep role choices in tab memory. |
+| 32 | Project a 3D neighborhood of the selected skill or project with keyboard and list navigation. |
+| 33 | Run three practice rounds locally or send individual responses for optional structured coaching. |
+| 34 | Support English, Hindi and Spanish with partial local translations and registered source links. |
+| 35 | Limit concurrent provider calls to four per process, precompute concept phrases, and exercise the new views in CI. |
+
+## Measurement boundaries
+
+GET `/api/evaluation` runs the same fixed cases as the retrieval regression tests, cached in one-minute buckets. It measures first-result identity and abstention. A linked record only establishes that a registered source exists. Neither a correct record nor a generated answer guarantees factual support. Server stream time includes simulated local pacing. Usage estimates exclude missing reports and any provider charges outside token pricing. Observed engine samples cover different requests, so they cannot establish comparative model quality.
+
+POST `/api/interview` validates the project ID and bounds the submitted text. The browser falls back to keyword-based practice cues on errors. Coaching never changes the knowledge base or the candidate brief.
 
 ## Trust and verification
 

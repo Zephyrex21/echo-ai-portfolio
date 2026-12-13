@@ -56,10 +56,13 @@ export type FocusProps = { focus: string; choose: (f: string) => void };
 export function Focus({ focus, choose }: FocusProps) {
   return (
     <div>
-      <div className="chips" aria-label="Role focus">
+      <div className="chips" role="group" aria-label="Role focus">
+        <small style={{ alignSelf: "center", marginRight: 6 }}>
+          Role focus
+        </small>
         {Object.keys(tracks).map((s) => (
           <button key={s} aria-pressed={s === focus} onClick={() => choose(s)}>
-            {s}
+            {s === "Systems" ? "Systems engineering" : s}
           </button>
         ))}
       </div>

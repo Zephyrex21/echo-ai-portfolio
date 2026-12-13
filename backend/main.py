@@ -43,11 +43,14 @@ counts = {
         "roles",
         "briefs",
         "failures",
+        "practice",
         "fallbacks",
         "answers",
     )
 }
+provider_slots = asyncio.Semaphore(4)
 tracked = {
+    "/api/interview": "practice",
     "/api/profile": "sessions",
     "/api/chat": "questions",
     "/api/job-match": "roles",
@@ -58,7 +61,12 @@ tracked = {
 @app.get("/api/activity")
 def activity():
     return JSONResponse(
-        {"minutes": int((time.monotonic() - started) / 60), "counts": counts.copy()},
+        {
+            "minutes": int((time.monotonic() - started) / 60),
+            "counts": counts.copy(),
+            "responses": evaluation.observed(),
+            "benchmarkHits": benchmark.cache_info().hits,
+        },
         headers={"Cache-Control": "no-store"},
     )
 
@@ -549,7 +557,7 @@ async def stream(query):
         return
     try:
         if key and pool and not compare and not any(r.id in evidence for r in pool):
-            async with asyncio.timeout(35):
+            async with asyncio.timeout(30), provider_slots:
                 pool = await select(q, pool, query.mode, trace)
                 trace["engine"] = model
     except (
@@ -759,7 +767,7 @@ async def brief(data: Brief):
             + ", ".join(sorted(missing))
         )
         try:
-            async with asyncio.timeout(32):
+            async with asyncio.timeout(30), provider_slots:
                 passages = await select(question, selected, "Technical")
             if passages:
                 selected = passages
@@ -824,7 +832,11 @@ async def coach(data: Practice):
     if not key:
         raise HTTPException(503, "Local practice available")
     try:
-        async with asyncio.timeout(15), httpx.AsyncClient(timeout=14) as client:
+        async with (
+            asyncio.timeout(15),
+            provider_slots,
+            httpx.AsyncClient(timeout=14) as client,
+        ):
             response = await client.post(
                 "https://api.groq.com/openai/v1/chat/completions",
                 headers={"Authorization": "Bearer " + key},

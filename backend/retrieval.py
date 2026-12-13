@@ -48,13 +48,14 @@ def tokens(text):
     ]
 
 
+PHRASES = [
+    tuple(" " + " ".join(tokens(term)) + " " for term in row.split("|")) for row in AXES
+]
+
+
 def embed(text):
     phrase = " " + " ".join(tokens(text)) + " "
-    return {
-        i
-        for i, row in enumerate(AXES)
-        if any(" " + " ".join(tokens(term)) + " " in phrase for term in row.split("|"))
-    }
+    return {i for i, row in enumerate(PHRASES) if any(term in phrase for term in row)}
 
 
 class Index:
