@@ -42,6 +42,7 @@ type Turn = {
   content: string;
   links?: Link[];
   error?: string;
+  fallback?: string;
 };
 type Row = {
   requirement: string;
@@ -189,6 +190,7 @@ function App() {
           const e = JSON.parse(line);
           if (e.type === "text" && typeof e.data === "string")
             reply.content += e.data;
+          else if (e.type === "fallback")reply.fallback=e.data;
           else if (e.type === "sources" && Array.isArray(e.data))
             reply.links = e.data;
           else if (e.type === "done" && reply.links && reply.content)
@@ -324,7 +326,7 @@ function App() {
                       <div className="answer">
                         {m.links?<Suspense fallback={m.content}><Answer text={m.content}/></Suspense>:m.content || (!m.error ? "Searching evidence…" : "")}
                       </div>
-                      {m.error && <p role="alert">{m.error}</p>}
+                      {m.fallback&&<small>{m.fallback} Showing local evidence.</small>}{m.error && <p role="alert">{m.error}</p>}
                       {m.links && <Sources links={m.links} />}
                       {m.content && (!busy || i < messages.length - 1) && (
                         <button

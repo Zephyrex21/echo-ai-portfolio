@@ -108,7 +108,10 @@ def test_stream(monkeypatch, code, body, kind):
     monkeypatch.setattr(
         httpx, "AsyncClient", lambda **kw: real(transport=transport, **kw)
     )
-    assert ask("Candidate overview")[-1]["type"] == kind
+    events=ask("Candidate overview")
+    assert events[-1]["type"]=="done"
+    assert (events[0]["type"]=="fallback")== (kind=="error")
+    assert "evil" not in str(events)
 
 
 @pytest.mark.parametrize(
@@ -169,3 +172,12 @@ def test_featured_ai_scope():
         "vision-interpretability-studio",
     ]
     assert main.lookup("What provider does RAG use?")[0].id == "agentic-rag-assistant"
+
+def test_passage_validation():
+    pool = [main.cards["candidate"]]
+    def answer(text):
+        return main.grounded_response(json.dumps({"passages":[{"id":"candidate","text":text}]}),pool)
+    assert answer("Saurabh studies at NSUT.")[0].value == "Saurabh studies at NSUT."
+    for text in ("Saurabh has 45 awards.","https://untrusted.test"):
+        with pytest.raises(ValueError):
+            answer(text)
