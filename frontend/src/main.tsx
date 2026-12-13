@@ -1,3 +1,4 @@
+import { Palette } from "./Palette";
 import "@fontsource-variable/inter";
 import { Orb } from "./Orb";
 import { useState, useRef, useEffect } from "react";
@@ -240,6 +241,11 @@ function App() {
           })}
         </nav>
         <aside>
+          <Palette actions={{
+            ...Object.fromEntries(tabs.map((name,i)=>[name,()=>page(i)])),
+            "Toggle theme":()=>theme(!dark),
+            ...Object.fromEntries(cards.map(c=>[c.name,()=>{search(c.name);page(1)}]))
+          }}/>
           <button
             title="Toggle theme"
             aria-label="Toggle theme"
@@ -268,8 +274,7 @@ function App() {
                 Ask about <em>Saurabh.</em>
               </h1>
               <p>
-                Explore Saurabh Raj Shekhar’s work with ECHO, his AI
-                representative.
+                I’m ECHO, Saurabh Raj Shekhar’s AI representative.
               </p>
             </section>
           ) : (
@@ -552,7 +557,7 @@ function App() {
         </main>
       )}
       <footer>
-        <span>Saurabh Raj Shekhar</span>
+        <span>Saurabh Raj Shekhar · NSUT</span>
         <a
           href="https://github.com/Zephyrex21"
           target="_blank"

@@ -33,3 +33,11 @@ header,footer{max-width:1640px;margin-inline:auto;width:100%}
 .pearl.compact{width:40px;margin:0 8px 0 0;filter:none}
 .pearl canvas[data-state=thinking]{filter:saturate(1.4)}
 @media(max-height:780px){.pearl:not(.compact){width:165px}.home{padding-block:12px 32px}}
+dialog{color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:12px;width:min(490px,92vw);max-height:60dvh;border-radius:22px;box-shadow:0 34px 105px #0b113844}
+dialog::backdrop{background:#07123445;backdrop-filter:blur(8px)}
+dialog .bar{position:sticky;top:-12px;padding:8px;background:var(--panel);border-bottom:1px solid var(--line)}
+dialog input{flex:1}
+dialog>button{justify-content:flex-start;width:100%}
+.home,.chat,.explore,.jobs,.studio{animation:reveal .48s cubic-bezier(.22,.7,.18,1)}
+@keyframes reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:460px){aside {gap:3px} aside a {padding:6px 8px}.brand{font-size:16px;gap:6px}.brand b{width:32px;height:32px}header{padding-inline:12px}}
