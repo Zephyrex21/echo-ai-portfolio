@@ -169,6 +169,9 @@ def has(text, term):
 
 def normalize(text):
     replacements = {
+        "परियोजनाएं":"projects", "प्रोजेक्ट":"projects", "सौरभ":"Saurabh",
+        "पढ़ाई":"education","कौशल":"skills","शिक्षा":"education","सीजीपीए":"CGPA",
+        "डीएसए":"DSA","के बारे में":"overview","अनुभव":"professional experience",
         r"node\s*\.?\s*js": "Node.js",
         r"react\.?js": "React",
         r"express\.?js": "Express",
@@ -178,6 +181,9 @@ def normalize(text):
         r"fast api": "FastAPI",
     }
     for pattern, term in replacements.items():
+        if re.search("[अ-ह]",pattern):
+            text=text.replace(pattern,term)
+            continue
         text = re.sub(r"\b" + pattern + r"\b", term, text, flags=re.I)
     return text
 

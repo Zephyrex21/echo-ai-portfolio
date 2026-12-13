@@ -72,7 +72,7 @@ function drawOrb(canvas:HTMLCanvasElement){
    if(dt>=1000/(innerWidth<640?30:60)||!last||motion.matches){
     last=now;
     const state=canvas.dataset.state;
-    const power=state==='thinking'?1:state==='typing'?.52:state==='speaking'?.85:0;
+    const power=state==='thinking'?1:state==='typing'?.52:state==='speaking'||state==='listening'?.85:state==='responding'?.68:0;
     t+=dt*(.00067+power*.0018);
     x+=(dx-x)*.06;y+=(dy-y)*.06;
     gl.uniform1f(clock,t);gl.uniform1f(energy,power);gl.uniform2f(gaze,x,y);

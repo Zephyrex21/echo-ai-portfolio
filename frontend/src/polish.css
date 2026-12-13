@@ -83,3 +83,7 @@ summary{cursor:pointer;color:var(--accent)}
 @media(max-width:1050px){nav svg{display:none}}
 @media(max-width:420px){nav button{font-size:11px;padding:9px 6px}nav{gap:0}.composer select{max-width:132px}}
 @media(max-width:359px){nav button{font-size:10px;padding:8px 4px}}
+.voice{display:flex;align-items:center;margin-left:auto;position:relative}
+.voice select {font-size:12px;color:var(--muted);appearance:auto;padding:5px}
+.voice small{position:absolute;bottom:45px;right:0;width:195px;padding:9px;border-radius:10px;background:var(--panel);box-shadow:var(--shadow)}
+@media(max-width:420px){.voice button{padding:6px}.composer .bar{gap:2px}.composer label{padding:7px}.composer select{max-width:106px}.voice select{width:42px}}

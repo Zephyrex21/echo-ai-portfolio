@@ -1,3 +1,4 @@
+import {Voice,ReadAloud} from "./Voice";
 import {Studio} from "./Studio";
 import {Report,type Requirement as Row} from "./Report";
 import {Comparison,ProjectDetails,type Project as Card} from "./Project";
@@ -105,6 +106,10 @@ function App() {
   const [jd, edit] = useState(""),
     [report, show] = useState<Row[]>([]),
     [jobState, notice] = useState("");
+  const [language,changeLanguage]=useState('en-IN')
+  const [listening,setListening]=useState(false)
+  const [speaking,toggleSpeech]=useState(false)
+  useEffect(()=>{if(speaking){window.speechSynthesis?.cancel();toggleSpeech(false)}},[tab,messages.length])
   const [historyOpen, toggleHistory]=useState(false);
   const editor=useRef<HTMLTextAreaElement>(null);
   const stick=useRef(true);
@@ -270,7 +275,7 @@ function App() {
         <main className={active ? "chat" : "home"}>
           {!active ? (
             <section className="hero">
-              <Orb state={input ? "typing" : "idle"} />
+              <Orb state={listening?"listening":input ? "typing" : "idle"} />
               <h1>
                 Ask about <em>Saurabh.</em>
               </h1>
@@ -281,7 +286,7 @@ function App() {
           ) : (
             <>
               <div className="bar">
-                <strong><Orb small state={busy?"thinking":"idle"}/>Conversation</strong>
+                <strong><Orb small state={listening?"listening":speaking?"speaking":busy?messages.at(-1)?.content?"responding":"thinking":"idle"}/>Conversation</strong>
                 <button
                   onClick={()=>toggleHistory(!historyOpen)} aria-expanded={historyOpen}>History</button>
                 <button onClick={exportChat}>Export</button>
@@ -342,6 +347,7 @@ function App() {
                         </button>
                       )}
                     {i===messages.length-1&&!busy&&<div className="follow">
+                     {m.content&&<ReadAloud text={m.content} language={language} playing={speaking} toggle={toggleSpeech}/>}
                      <button onClick={()=>send(messages[i-1].content,mode,messages.slice(0,i-1))}>Regenerate</button>
                      {(m.links??[]).filter(l=>cards.some(c=>c.name===l.label)).slice(0,2).map(l=><button key={l.url} onClick={()=>send("Explain the stack of "+l.label,"Technical")}>{l.label} stack</button>)}
                      </div>}
@@ -391,6 +397,7 @@ function App() {
                 </select>
                 <ChevronDown size={14} />
               </label>
+              {!busy&&<Voice language={language} change={changeLanguage} append={text=>type(old=>(old+" "+text).trim().slice(0,1800))} listening={listening} setListening={setListening}/>}
               <button
                 className="primary send"
                 disabled={!busy && (!input.trim() || !ready)}
