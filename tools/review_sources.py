@@ -1,4 +1,5 @@
 """Compare approved project documentation to public GitHub blobs. Never import prose."""
+
 import argparse
 import base64
 import difflib
@@ -16,8 +17,10 @@ registry = knowledge / "sources.json"
 
 
 def fetch(path):
-    request = urllib.request.Request("https://api.github.com/repos/Zephyrex21/" + path,
-                                     headers={"User-Agent": "echo-source-review"})
+    request = urllib.request.Request(
+        "https://api.github.com/repos/Zephyrex21/" + path,
+        headers={"User-Agent": "echo-source-review"},
+    )
     if os.getenv("ECHO_REVIEW_TOKEN"):
         request.add_header("Authorization", "Bearer " + os.environ["ECHO_REVIEW_TOKEN"])
     with urllib.request.urlopen(request, timeout=15) as response:
@@ -32,7 +35,11 @@ def decode(data, expected):
 
 
 def check(source):
-    found = re.fullmatch(r"https://github.com/Zephyrex21/([\w.-]+)/blob/(?:main|[a-f0-9]{40})/([\w.-]+\.md)", source["url"], re.I)
+    found = re.fullmatch(
+        r"https://github.com/Zephyrex21/([\w.-]+)/blob/(?:main|[a-f0-9]{40})/([\w.-]+\.md)",
+        source["url"],
+        re.I,
+    )
     if not found:
         raise ValueError("Unsupported path")
     repo, path = found.groups()
@@ -49,7 +56,7 @@ def check(source):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--accept", nargs=2, metavar=("ID","SHA"))
+    parser.add_argument("--accept", nargs=2, metavar=("ID", "SHA"))
     args = parser.parse_args()
     sources = json.loads(registry.read_text())
     records = json.loads((knowledge / "projects.json").read_text())
@@ -61,27 +68,29 @@ def main():
         change = check(sources[key])
         if not change or change[0] != expected:
             raise SystemExit("Source changed or already reviewed. Check again.")
-        sources[key].update(blob=expected, retrieved=date.today().isoformat(), url=change[2])
-        registry.write_text(json.dumps(sources, ensure_ascii=False, indent=2)+"\n")
+        sources[key].update(
+            blob=expected, retrieved=date.today().isoformat(), url=change[2]
+        )
+        registry.write_text(json.dumps(sources, ensure_ascii=False, indent=2) + "\n")
         return
-    out=Path("source-review")
+    out = Path("source-review")
     out.mkdir(exist_ok=True)
-    failures=0
+    failures = 0
     for key in sorted(ids):
         try:
-            result=check(sources[key])
+            result = check(sources[key])
             if result:
-                sha,diff,_=result
-                (out/(key+".diff")).write_text(diff)
-                print(key,"review required",sha)
+                sha, diff, _ = result
+                (out / (key + ".diff")).write_text(diff)
+                print(key, "review required", sha)
             else:
-                print(key,"unchanged")
+                print(key, "unchanged")
         except Exception as error:
-            failures+=1
-            print(key,"verification failed",type(error).__name__,file=sys.stderr)
+            failures += 1
+            print(key, "verification failed", type(error).__name__, file=sys.stderr)
     if failures:
         raise SystemExit(1)
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main()

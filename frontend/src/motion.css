@@ -293,8 +293,185 @@ header .brand b {
     animation: none !important;
   }
 }
-footer{grid-template-columns:1fr auto auto;gap:18px}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.stats>div{padding:12px;border-radius:14px;background:var(--wash)}
-.stats strong{font-size:22px}
-@media(max-width:600px){footer{gap:6px}footer button{font-size:12px;padding:5px}footer span{font-size:11px}}
+footer {
+  grid-template-columns: 1fr auto auto;
+  gap: 18px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.stats > div {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--wash);
+}
+.stats strong {
+  font-size: 22px;
+}
+@media (max-width: 600px) {
+  footer {
+    gap: 6px;
+  }
+  footer button {
+    font-size: 12px;
+    padding: 5px;
+  }
+  footer span {
+    font-size: 11px;
+  }
+}
+.jobs,
+.studio {
+  width: min(1060px, 92%);
+}
+.jobs > p,
+.studio > p,
+.explore > p {
+  max-width: 70ch;
+  color: var(--muted);
+}
+.workbench,
+.jobLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 24px;
+  margin-top: 24px;
+}
+.workbench > div,
+.roleInput {
+  padding: 22px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.workbench .practice,
+.workbench .picker,
+.roleResults > :first-child,
+.roleResults > section:first-child {
+  margin-top: 0;
+}
+.workbench .picker {
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+.workbench .follow {
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.network {
+  margin-bottom: 0;
+}
+.roleInput textarea {
+  height: clamp(180px, 29vh, 320px);
+  margin: 12px 0;
+}
+.roleResults section,
+.briefLayout article {
+  overflow-wrap: anywhere;
+}
+.roleResults section > strong,
+.key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 10px;
+  font-size: 13px;
+}
+.roleResults section > strong:before,
+.key span:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: #20a982;
+  border-radius: 50%;
+}
+[data-result="Partial"] strong:before,
+.key span:nth-child(2):before {
+  background: #db9224 !important;
+}
+[data-result="Not documented"] strong:before,
+.key span:last-child:before {
+  background: #9997ae !important;
+}
+.emptyRole p,
+.tailor p {
+  line-height: 1.65;
+  font-size: 14px;
+  margin: 12px 0;
+}
+.key {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.emptyRole svg,
+.tailor summary {
+  color: var(--accent);
+}
+.roleResults section {
+  animation: appear 0.33s ease;
+}
+.app .primary:not(.send) {
+  background: linear-gradient(120deg, #5a39d2, #9235ae);
+  color: white;
+  box-shadow: 0 5px 14px #6724ba1c;
+}
+.app .primary:not(.send):hover {
+  filter: brightness(1.12);
+}
+@media (min-width: 901px) {
+  .roleInput {
+    position: sticky;
+    top: 20px;
+  }
+}
+@media (max-width: 900px) {
+  .workbench,
+  .jobLayout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .roleInput,
+  .workbench > div,
+  .workbench .practice {
+    padding: 16px;
+  }
+  .jobs h2,
+  .studio h2,
+  .explore h2 {
+    font-size: 32px;
+  }
+  .roleInput textarea {
+    height: 150px;
+  }
+  .workbench .follow button {
+    font-size: 12px;
+    padding: 7px;
+  }
+}
+@media print {
+  .roleInput,
+  .emptyRole {
+    display: none;
+  }
+  .jobLayout {
+    display: block;
+  }
+  .roleResults section {
+    box-shadow: none;
+  }
+  .jobs,
+  .recruiter {
+    color: #111;
+    background: white;
+    --ink: #111;
+    --muted: #333;
+    --panel: #fff;
+    --surface: white;
+    --accent: #372450;
+  }
+}

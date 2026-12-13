@@ -8,7 +8,9 @@ with sync_playwright() as pw:
     p.set_default_timeout(12000)
     errors = []
     p.on("pageerror", lambda e: errors.append(str(e)))
-    p.route("**/health", lambda route: route.fulfill(status=503,body="Starting"), times=1)
+    p.route(
+        "**/health", lambda route: route.fulfill(status=503, body="Starting"), times=1
+    )
     p.route("**/api/projects", lambda route: route.abort(), times=1)
     p.goto("http://127.0.0.1:5173")
     p.wait_for_selector("text=Local search")
@@ -31,14 +33,20 @@ with sync_playwright() as pw:
     click("Answer mode")
     p.keyboard.press("Escape")
     assert not p.get_by_role("listbox").count()
-    for w,h in [(1366,850),(375,684),(320,540)]:
-        p.set_viewport_size({"width":w,"height":h})
-        p.wait_for_function("Math.abs(document.querySelector('.app').offsetHeight-innerHeight)<2")
-        assert p.locator(".thread").evaluate("el=>getComputedStyle(el).scrollbarWidth==='none'")
-        assert p.locator(".composer").evaluate("el=>innerHeight-el.getBoundingClientRect().bottom<45 && el.getBoundingClientRect().bottom<=innerHeight")
+    for w, h in [(1366, 850), (375, 684), (320, 540)]:
+        p.set_viewport_size({"width": w, "height": h})
+        p.wait_for_function(
+            "Math.abs(document.querySelector('.app').offsetHeight-innerHeight)<2"
+        )
+        assert p.locator(".thread").evaluate(
+            "el=>getComputedStyle(el).scrollbarWidth==='none'"
+        )
+        assert p.locator(".composer").evaluate(
+            "el=>innerHeight-el.getBoundingClientRect().bottom<45 && el.getBoundingClientRect().bottom<=innerHeight"
+        )
     p.locator(".thread").evaluate("el=>el.scrollTop=0")
     click("Jump to latest")
-    p.set_viewport_size({"width":1366,"height":850})
+    p.set_viewport_size({"width": 1366, "height": 850})
     click("Clear chat")
     click("Candidate overview")
     p.wait_for_selector("text=Résumé")
@@ -48,6 +56,7 @@ with sync_playwright() as pw:
     p.wait_for_selector("text=incomplete")
     click("Clear chat")
     click("Projects")
+    p.wait_for_timeout(650)
     p.screenshot(path="screenshots/projects.png")
     p.get_by_role("checkbox").first.check()
     p.get_by_role("checkbox").nth(1).check()
@@ -68,7 +77,7 @@ with sync_playwright() as pw:
     click("Skill")
     p.keyboard.type("pyod")
     p.keyboard.press("Enter")
-    assert p.locator(".network strong").inner_text()=="Pyodide"
+    assert p.locator(".network strong").inner_text() == "Pyodide"
     p.locator(".network button").first.click()
     click("Systems")
     p.locator(".practice summary").click()
@@ -81,8 +90,8 @@ with sync_playwright() as pw:
             const r=el.getBoundingClientRect();
             return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
         }""")
-    p.get_by_role("option",name="हिन्दी").click()
-    assert p.locator(".voice .choiceTrigger").inner_text()=="हिं"
+    p.get_by_role("option", name="हिन्दी").click()
+    assert p.locator(".voice .choiceTrigger").inner_text() == "हिं"
     p.emulate_media(reduced_motion="reduce")
     for page in ["Projects", "Job Intelligence", "Studio", "Ask ECHO"]:
         p.set_viewport_size({"width": 320, "height": 700})

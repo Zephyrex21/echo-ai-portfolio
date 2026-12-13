@@ -1,4 +1,5 @@
 """Small, inspectable concept embeddings for the reviewed portfolio."""
+
 import math
 import re
 from collections import Counter
@@ -38,13 +39,22 @@ AXES = [
 
 
 def tokens(text):
-    return re.findall(r"[a-z0-9]+", text.lower())
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return [
+        w[:-1]
+        if len(w) > 4 and w.endswith("s") and not w.endswith(("ss", "is", "us", "ics"))
+        else w
+        for w in words
+    ]
 
 
 def embed(text):
     phrase = " " + " ".join(tokens(text)) + " "
-    return {i for i, row in enumerate(AXES)
-            if any(" " + " ".join(tokens(term)) + " " in phrase for term in row.split("|"))}
+    return {
+        i
+        for i, row in enumerate(AXES)
+        if any(" " + " ".join(tokens(term)) + " " in phrase for term in row.split("|"))
+    }
 
 
 class Index:
@@ -54,11 +64,22 @@ class Index:
         for record in records:
             if record.id == "candidate":
                 continue
-            body = " ".join([record.name, record.value, *record.topics, *record.flow, *record.skills])
+            body = " ".join(
+                [
+                    record.name,
+                    record.value,
+                    *record.topics,
+                    *record.flow,
+                    *record.skills,
+                ]
+            )
             vector = embed(body)
             self.docs[record.id] = (vector, set(tokens(body)))
             counts.update(vector)
-        self.weights = {i: 1 + math.log((len(self.docs)+1)/(1+counts[i])) for i in range(len(AXES))}
+        self.weights = {
+            i: 1 + math.log((len(self.docs) + 1) / (1 + counts[i]))
+            for i in range(len(AXES))
+        }
 
     def norm(self, vec):
         return sum(self.weights[i] ** 2 for i in vec)
@@ -72,9 +93,9 @@ class Index:
             shared = query & vec
             if not shared:
                 continue
-            cosine = self.norm(shared) / math.sqrt(self.norm(query)*self.norm(vec))
-            score = cosine + min(.15, len(words & terms) * .03)
-            if score >= .39:
-                scores.append((score,key))
+            cosine = self.norm(shared) / math.sqrt(self.norm(query) * self.norm(vec))
+            score = cosine + min(0.15, len(words & terms) * 0.03)
+            if score >= 0.39:
+                scores.append((score, key))
         scores.sort(reverse=True)
-        return [key for score,key in scores if score >= scores[0][0]*.75][:3]
+        return [key for score, key in scores if score >= scores[0][0] * 0.75][:3]

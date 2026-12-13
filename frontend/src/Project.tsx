@@ -12,9 +12,11 @@ export type Project = {
   limitation?: string;
 };
 export function ProjectDetails({
+  disabled,
   project,
   ask,
 }: {
+  disabled: boolean;
   project: Project;
   ask: (text: string) => void;
 }) {
@@ -113,6 +115,7 @@ export function ProjectDetails({
           )}
           {project.featured && (
             <button
+              disabled={disabled}
               onClick={() => {
                 dialog.current?.close();
                 ask(project.name + " CI results");

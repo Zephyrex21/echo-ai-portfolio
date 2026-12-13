@@ -188,42 +188,52 @@ def test_passage_validation():
             answer(text)
 
 
-@pytest.mark.parametrize("question,expected", [
-    ("Can I query a spreadsheet?", "ai-data-analyst-agent"),
-    ("Which work checks citations in document search?", "agentic-rag-assistant"),
-    ("Could I send files securely?", "cryptex-file-sharing"),
-    ("Which project shows network paths?", "routelab-network-routing-simulator"),
-    ("How about cardiac signals?", "pulselab-rough-fuzzy-ecg"),
-    ("Explain predictions from an image classifier", "vision-interpretability-studio"),
-    ("What about hospital appointments?", "cadence-hospital-scheduling"),
-    ("Any processor scheduling work?", "task-scheduler-visualizer"),
-])
+@pytest.mark.parametrize(
+    "question,expected",
+    [
+        ("Can I query a spreadsheet?", "ai-data-analyst-agent"),
+        ("Which work checks citations in document search?", "agentic-rag-assistant"),
+        ("Could I send files securely?", "cryptex-file-sharing"),
+        ("Which project shows network paths?", "routelab-network-routing-simulator"),
+        ("How about cardiac signals?", "pulselab-rough-fuzzy-ecg"),
+        (
+            "Explain predictions from an image classifier",
+            "vision-interpretability-studio",
+        ),
+        ("What about hospital appointments?", "cadence-hospital-scheduling"),
+        ("Any processor scheduling work?", "task-scheduler-visualizer"),
+    ],
+)
 def test_semantic(question, expected):
     assert main.lookup(question)[0].id == expected
 
 
 def test_brief(monkeypatch):
     monkeypatch.setattr(main, "key", "test")
+
     async def fake(q, pool, mode):
         assert "private" not in q and "Python" in q
         return [pool[0]]
+
     monkeypatch.setattr(main, "select", fake)
-    res=client.post("/api/brief", json={"required":["Python","private"],"mentioned":["private"]})
+    res = client.post(
+        "/api/brief", json={"required": ["Python", "private"], "mentioned": ["private"]}
+    )
     assert res.json()["generated"]
     assert res.json()["items"][0]["skills"] == ["Python"]
-    assert client.post("/api/brief", json={"required":["unknown"]}).status_code==422
+    assert client.post("/api/brief", json={"required": ["unknown"]}).status_code == 422
 
 
 def test_brief_local():
-    data=client.post("/api/brief",json={"required":["RAG"]}).json()
+    data = client.post("/api/brief", json={"required": ["RAG"]}).json()
     assert not data["generated"]
-    assert data["items"][0]["name"]=="Agentic RAG Assistant"
+    assert data["items"][0]["name"] == "Agentic RAG Assistant"
 
 
 def test_activity():
-    before=client.get("/api/activity").json()["counts"]["roles"]
-    client.post("/api/job-match",json={"description":"no-personal-data-123"})
-    res=client.get("/api/activity")
-    assert res.json()["counts"]["roles"]==before+1
+    before = client.get("/api/activity").json()["counts"]["roles"]
+    client.post("/api/job-match", json={"description": "no-personal-data-123"})
+    res = client.get("/api/activity")
+    assert res.json()["counts"]["roles"] == before + 1
     assert "no-personal-data" not in res.text
     assert "no-store" in res.headers["cache-control"]

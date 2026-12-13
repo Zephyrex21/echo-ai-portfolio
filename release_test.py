@@ -1,0 +1,138 @@
+"""Exercise the built PWA with keyless retrieval, including an offline reload."""
+
+import os
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(
+        executable_path=os.getenv("CHROME"), args=["--no-sandbox"]
+    )
+    context = browser.new_context(
+        reduced_motion="reduce", viewport={"width": 1366, "height": 850}
+    )
+    p = context.new_page()
+    errors = []
+    p.on("pageerror", lambda e: errors.append(str(e)))
+    p.set_default_timeout(18000)
+    p.add_init_script("""
+        window.nTurns=0;
+        window.SpeechRecognition=class {
+          start(){ if (++window.nTurns===1)setTimeout(()=>this.onresult({results:[[{transcript:'What is his CGPA?'}]]}),50)}
+          abort(){this.onend?.()}
+        };
+        navigator.mediaDevices.getUserMedia=async()=>{
+          const ctx=new AudioContext();
+          const oscillator=ctx.createOscillator(), destination=ctx.createMediaStreamDestination();
+          oscillator.connect(destination);oscillator.start();
+          window.track=destination.stream.getTracks()[0];
+          return destination.stream;
+        };
+        speechSynthesis.speak=utterance=>{window.readback=utterance.text;setTimeout(()=>utterance.onend(),100)};
+    """)
+
+    def click(label):
+        scope = (
+            p.locator("nav")
+            if label
+            in ("Ask ECHO", "Projects", "Job Intelligence", "Studio", "Recruiter")
+            else p
+        )
+        scope.get_by_role("button", name=label, exact=True).click()
+
+    def check_width():
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
+            p.viewport_size
+        )
+
+    p.goto("http://127.0.0.1:4173/")
+    p.wait_for_selector("text=Local search")
+    p.wait_for_function(
+        "navigator.serviceWorker.controller && localStorage.getItem('echo.public.v1')"
+    )
+    click("Projects")
+    p.wait_for_selector(".grid section")
+    assert p.locator(".grid section").count() == 24
+    click("Featured")
+    assert p.locator(".grid section").count() == 3
+    p.get_by_role("button", name="Architecture").first.click()
+    p.locator("dialog[open] .pipeline button").last.click()
+    assert "computed results" in p.locator("dialog[open] .stepNote").inner_text()
+    p.keyboard.press("Escape")
+    print("architecture ok")
+    click("Ask ECHO")
+    click("Voice conversation")
+    click("Start voice")
+    p.wait_for_function("window.nTurns===2&&window.readback.includes('7.36')")
+    click("Pause voice")
+    assert p.evaluate("window.track.readyState==='ended'")
+    click("Close voice")
+    print("voice cycle ok")
+    assert p.evaluate("localStorage.getItem('echo.chats.v1')===null")
+    click("Saved conversations")
+    p.get_by_label("Remember chats on this device").check()
+    click("New chat")
+    click("Candidate overview")
+    p.wait_for_function("JSON.parse(localStorage.getItem('echo.chats.v1')).length===2")
+    p.reload()
+    click("Saved conversations")
+    click("What is his CGPA?")
+    p.wait_for_selector(".answer:has-text('7.36')")
+    click("Saved conversations")
+    p.get_by_label("Remember chats on this device").click()
+    click("Turn off and delete saved chats")
+    click("Close conversations")
+    assert p.evaluate("localStorage.getItem('echo.chats.v1')===null")
+    print("history ok")
+    click("Job Intelligence")
+    p.get_by_label("Requirements").fill("Python and SQL\nKubernetes")
+    click("Map requirements")
+    p.locator("summary").first.click()
+    p.get_by_label("Résumé excerpt").fill("Python private-marker")
+    with p.expect_request("**/api/brief") as req:
+        click("Generate highlights")
+    assert "private-marker" not in req.value.post_data
+    assert req.value.post_data_json["mentioned"] == ["Python"]
+    p.wait_for_selector(".tailor a")
+    click("Recruiter")
+    with p.expect_download() as dl:
+        click("Download brief")
+    data = dl.value.path().read_text()
+    assert "7.36" in data and "Cryptex" in data and "Kubernetes" not in data
+    p.get_by_label("Include pasted requirements in exports").check()
+    with p.expect_download() as dl:
+        click("Download brief")
+    assert "Kubernetes" in dl.value.path().read_text()
+    click("Activity")
+    p.wait_for_selector(".stats strong")
+    click("Close activity")
+    print("role, export and activity ok")
+    for width in (320, 375, 768, 860, 1024, 1366):
+        p.set_viewport_size({"width": width, "height": 810})
+        for label in (
+            "Recruiter",
+            "Studio",
+            "Job Intelligence",
+            "Projects",
+            "Ask ECHO",
+        ):
+            click(label)
+            check_width()
+            assert p.evaluate("""()=>{
+            const rect=s=>document.querySelector(s).getBoundingClientRect()
+            return rect('nav').bottom<=rect('aside').top || rect('nav').top>=rect('aside').bottom || rect('nav').right<=rect('aside').left
+            }"""), (width, label)
+            if width == 1366 and os.getenv("PREVIEW"):
+                p.screenshot(path="/tmp/preview-" + label + ".png")
+    print("layouts ok")
+    context.set_offline(True)
+    p.reload(wait_until="domcontentloaded")
+    p.wait_for_selector("text=Saved portfolio available", state="visible")
+    click("Projects")
+    assert p.locator(".grid section").count() == 24
+    click("Recruiter")
+    p.wait_for_selector("text=Download brief")
+    click("Ask ECHO")
+    assert p.get_by_role("button", name="Send", exact=True).is_disabled()
+    assert not errors, errors
+    print("offline ok")
+    browser.close()

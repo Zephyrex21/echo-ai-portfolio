@@ -21,9 +21,11 @@ const prompts: Record<string, string[]> = {
   ],
 };
 export function Studio({
+  disabled,
   cards,
   ask,
 }: {
+  disabled: boolean;
   cards: Project[];
   ask: (q: string) => void;
 }) {
@@ -48,62 +50,72 @@ export function Studio({
         Choose a skill, follow its project links and explore a discussion
         question.
       </p>
-      <div className="picker">
-        Skill
-        <Choice
-          label="Skill"
-          value={skill}
-          options={skills}
-          onChange={(v) => {
-            select(v);
-            pick("");
-          }}
-        />
-      </div>
-      <div className="network" aria-label="Skill to project connections">
-        <strong>{skill}</strong>
+      <div className="workbench">
         <div>
-          {matches.map((p) => (
-            <button
-              key={p.id}
-              aria-pressed={p === project}
-              onClick={() => pick(p.id)}
-            >
-              {p.name}
-            </button>
-          ))}
-        </div>
-      </div>
-      {project && (
-        <section className="practice" key={project.id + role}>
-          <div className="follow">
-            {labels.map((t, i) => (
-              <button
-                key={t}
-                aria-pressed={role === i}
-                onClick={() => setRole(i)}
-              >
-                {t}
-              </button>
-            ))}
+          <div className="picker">
+            Skill
+            <Choice
+              label="Skill"
+              value={skill}
+              options={skills}
+              onChange={(v) => {
+                select(v);
+                pick("");
+              }}
+            />
           </div>
-          <h3>{questions[role]}</h3>
-          <details>
-            <summary>Review the evidence</summary>
-            <p>{project.value}</p>
-            <a href={project.links[0].url} target="_blank" rel="noreferrer">
-              Open source <ArrowUpRight size={15} />
-            </a>
-            <p>Follow-up · What would you measure to validate that approach?</p>
-          </details>
-          <button
-            className="primary"
-            onClick={() => ask("How does " + project.name + " work?")}
-          >
-            Explore with ECHO
-          </button>
-        </section>
-      )}
+          <div className="network" aria-label="Skill to project connections">
+            <strong>{skill}</strong>
+            <div>
+              {matches.map((p) => (
+                <button
+                  key={p.id}
+                  aria-pressed={p === project}
+                  onClick={() => pick(p.id)}
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        {project && (
+          <section className="practice" key={project.id + role}>
+            <small>
+              {project.name} · {skill}
+            </small>
+            <div className="follow">
+              {labels.map((t, i) => (
+                <button
+                  key={t}
+                  aria-pressed={role === i}
+                  onClick={() => setRole(i)}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+            <h3>{questions[role]}</h3>
+            <details>
+              <summary>Review the evidence</summary>
+              <p>{project.value}</p>
+              <a href={project.links[0].url} target="_blank" rel="noreferrer">
+                Open source <ArrowUpRight size={15} />
+              </a>
+              <p>
+                Follow-up · What would you measure to validate that approach?
+              </p>
+            </details>
+            <button
+              className="primary"
+              disabled={disabled}
+              onClick={() => ask("How does " + project.name + " work?")}
+            >
+              Explore with ECHO
+            </button>
+          </section>
+        )}
+      </div>
     </main>
   );
 }

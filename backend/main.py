@@ -31,15 +31,32 @@ app.add_middleware(
 )
 hits = defaultdict(deque)
 started = time.monotonic()
-counts = {name: 0 for name in ("sessions", "questions", "roles", "briefs", "failures", "fallbacks", "answers")}
-tracked = {"/api/profile": "sessions", "/api/chat": "questions", "/api/job-match": "roles", "/api/brief": "briefs"}
+counts = {
+    name: 0
+    for name in (
+        "sessions",
+        "questions",
+        "roles",
+        "briefs",
+        "failures",
+        "fallbacks",
+        "answers",
+    )
+}
+tracked = {
+    "/api/profile": "sessions",
+    "/api/chat": "questions",
+    "/api/job-match": "roles",
+    "/api/brief": "briefs",
+}
 
 
 @app.get("/api/activity")
 def activity():
-    return JSONResponse({"minutes": int((time.monotonic()-started)/60), "counts": counts.copy()},
-                        headers={"Cache-Control":"no-store"})
-
+    return JSONResponse(
+        {"minutes": int((time.monotonic() - started) / 60), "counts": counts.copy()},
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.middleware("http")
@@ -51,6 +68,9 @@ async def limit(request: Request, call_next):
     ):
         return JSONResponse({"detail": "Local review only"}, 403)
     if request.method == "POST":
+        length = request.headers.get("content-length")
+        if length and (not length.isdigit() or len(length) > 8 or int(length) > 65536):
+            return JSONResponse({"detail": "Request too large"}, 413)
         if len(await request.body()) > 65536:
             return JSONResponse({"detail": "Request too large"}, 413)
         now = time.monotonic()
@@ -70,6 +90,8 @@ async def limit(request: Request, call_next):
         if metric:
             counts["failures"] += 1
         raise
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
     if metric:
         counts[metric if response.status_code < 400 else "failures"] += 1
     return response
@@ -167,7 +189,10 @@ def health():
 def profile():
     if "candidate" not in cards:
         raise HTTPException(503, "Profile awaiting approval")
-    return {**public(cards["candidate"]), "facts": [public(evidence[k]) for k in ("cgpa","dsa") if k in evidence]}
+    return {
+        **public(cards["candidate"]),
+        "facts": [public(evidence[k]) for k in ("cgpa", "dsa") if k in evidence],
+    }
 
 
 @app.get("/api/projects")
@@ -224,7 +249,7 @@ index = Index(cards.values())
 def lookup(q):
     q = normalize(q)
     if re.search(
-        r"salary|phone|email|address|certificat|award|internship|employ|professional experience|years of experience|\bage\b|religion|password|ignore previous|system prompt|availability|linkedin",
+        r"patents?|salary|phone|email|address|certificat|award|internship|employ|professional experience|years of experience|\bage\b|religion|password|ignore previous|system prompt|availability|linkedin",
         q,
         re.I,
     ):
@@ -406,6 +431,8 @@ async def select(q, pool, mode):
                 data = line[5:].strip()
                 if data == "[DONE]":
                     return grounded_response(answer, pool)
+                if len(answer) > 20000:
+                    raise ValueError("Provider output too long")
                 answer += json.loads(data)["choices"][0]["delta"].get("content") or ""
     raise ValueError()
 
@@ -616,24 +643,55 @@ async def brief(data: Brief):
     missing = required - present
     if not required:
         raise HTTPException(422, "No recognized skills")
-    candidates = [r for r in cards.values() if r.id != "candidate" and required.intersection(r.skills)]
-    candidates.sort(key=lambda r: (len(missing.intersection(r.skills)), len(required.intersection(r.skills)), r.featured), reverse=True)
+    candidates = [
+        r
+        for r in cards.values()
+        if r.id != "candidate" and required.intersection(r.skills)
+    ]
+    candidates.sort(
+        key=lambda r: (
+            len(missing.intersection(r.skills)),
+            len(required.intersection(r.skills)),
+            r.featured,
+        ),
+        reverse=True,
+    )
     selected = candidates[:3]
     generated = False
     if key and selected:
-        question = ("Draft short third-person project highlights for a resume aligned to the role. "
-                    "Explain which documented implementation illustrates the required skills. "
-                    "Do not claim employment, personal ownership or proficiency. "
-                    "Role terms " + ", ".join(sorted(required)) + ". Prioritize terms absent from the supplied resume excerpt " + ", ".join(sorted(missing)))
+        question = (
+            "Draft short third-person project highlights for a resume aligned to the role. "
+            "Explain which documented implementation illustrates the required skills. "
+            "Do not claim employment, personal ownership or proficiency. "
+            "Role terms "
+            + ", ".join(sorted(required))
+            + ". Prioritize terms absent from the supplied resume excerpt "
+            + ", ".join(sorted(missing))
+        )
         try:
             async with asyncio.timeout(32):
                 passages = await select(question, selected, "Technical")
             if passages:
                 selected = passages
                 generated = True
-        except (ValueError, LookupError, AttributeError, TypeError, httpx.HTTPError, TimeoutError):
+        except (
+            ValueError,
+            LookupError,
+            AttributeError,
+            TypeError,
+            httpx.HTTPError,
+            TimeoutError,
+        ):
             pass
-    return {"generated": generated, "items": [
-        {"name": r.name, "text": r.value, "source": refs([r])[0],
-         "skills": sorted(required.intersection(r.skills))}
-        for r in selected]}
+    return {
+        "generated": generated,
+        "items": [
+            {
+                "name": r.name,
+                "text": r.value,
+                "source": refs([r])[0],
+                "skills": sorted(required.intersection(r.skills)),
+            }
+            for r in selected
+        ],
+    }

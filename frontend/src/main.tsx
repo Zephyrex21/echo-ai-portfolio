@@ -107,9 +107,13 @@ async function get(path: string, body?: unknown, signal?: AbortSignal) {
   return res;
 }
 function App() {
-  const [dark, theme] = useState(
-      () => localStorage.getItem("echo-theme") === "dark",
-    ),
+  const [dark, theme] = useState(() => {
+      try {
+        return localStorage.getItem("echo-theme") === "dark";
+      } catch {
+        return false;
+      }
+    }),
     [tab, page] = useState(0),
     [mode, setMode] = useState("Recruiter");
   const [online, network] = useState(navigator.onLine);
@@ -536,7 +540,11 @@ function App() {
             title="Toggle theme"
             aria-label="Toggle theme"
             onClick={() => {
-              localStorage.setItem("echo-theme", dark ? "light" : "dark");
+              try {
+                localStorage.setItem("echo-theme", dark ? "light" : "dark");
+              } catch {
+                /* Theme remains in memory. */
+              }
               theme(!dark);
             }}
           >
@@ -936,11 +944,13 @@ function App() {
                 <small>{c.skills.slice(0, 4).join(" · ")}</small>
                 <div className="projectActions">
                   <ProjectDetails
+                    disabled={!ready || busy}
                     project={c}
                     ask={(text) => send(text, "Technical")}
                   />
 
                   <button
+                    aria-label={"Ask ECHO about " + c.name}
                     className="askProject"
                     disabled={busy || !ready}
                     onClick={() => send("Explain " + c.name, "Technical")}
@@ -963,13 +973,19 @@ function App() {
           />
         ) : (
           <main role="status">
-            {!online?"No profile saved on this device.":profileError
-              ? "Profile unavailable. Reopen this tab to retry."
-              : "Loading profile…"}
+            {!online
+              ? "No profile saved on this device."
+              : profileError
+                ? "Profile unavailable. Reopen this tab to retry."
+                : "Loading profile…"}
           </main>
         )
       ) : tab === 3 ? (
-        <Studio cards={cards} ask={(text) => send(text, "Technical")} />
+        <Studio
+          disabled={!ready || busy}
+          cards={cards}
+          ask={(text) => send(text, "Technical")}
+        />
       ) : (
         <main className="jobs">
           <h2>Job Intelligence</h2>
@@ -977,75 +993,112 @@ function App() {
             Paste one requirement per line. ECHO checks listed technologies
             against public evidence. Omit personal or confidential information.
           </p>
-          <textarea
-            aria-label="Requirements"
-            placeholder={
-              "Python and SQL\nReact with Kubernetes\n3 years of FastAPI"
-            }
-            maxLength={10000}
-            value={jd}
-            disabled={jobState.startsWith("Reading")}
-            onChange={(e) => {
-              edit(e.target.value);
-              show([]);
-            }}
-          />
-          <div className="bar">
-            <button
-              onClick={() => {
-                edit("");
-                show([]);
-                notice("");
-              }}
-              disabled={jobState.startsWith("Reading")}
-            >
-              Clear
-            </button>
-            <button
-              className="primary"
-              disabled={!ready || !jd.trim() || jobState.startsWith("Reading")}
-              onClick={analyze}
-            >
-              Map requirements <ArrowUpRight size={17} />
-            </button>
-          </div>
-          <p role="status">{jobState}</p>
-          {report.length > 0 && <Report rows={report} />}
-          {report.length > 0 && (
-            <Tailor rows={report} request={(body) => get("/api/brief", body)} />
-          )}
-          {report.map((r) => (
-            <section key={r.requirement}>
-              <strong>{r.status}</strong>
-              <small>
-                {/preferred|nice to have|bonus/i.test(r.requirement)
-                  ? "Preferred"
-                  : /must|required|essential/i.test(r.requirement)
-                    ? "Required"
-                    : "Priority unspecified"}
-              </small>
-              <h3>{r.requirement}</h3>
-              {r.evidence.map((e) => (
-                <a
-                  key={e.name}
-                  href={e.link.url}
-                  target="_blank"
-                  rel="noreferrer"
+          <div className="jobLayout">
+            <div className="roleInput">
+              <div className="bar">
+                <h3>Role requirements</h3>
+                <button
+                  disabled={!!jd || jobState.startsWith("Reading")}
+                  onClick={() =>
+                    edit("Python and SQL\nReact with Kubernetes\nPreferred RAG")
+                  }
                 >
-                  {e.name} · {e.terms.join(", ")} <ArrowUpRight size={15} />
-                </a>
+                  Try example
+                </button>
+              </div>
+              <textarea
+                aria-label="Requirements"
+                placeholder={
+                  "Python and SQL\nReact with Kubernetes\n3 years of FastAPI"
+                }
+                maxLength={10000}
+                value={jd}
+                disabled={jobState.startsWith("Reading")}
+                onChange={(e) => {
+                  edit(e.target.value);
+                  show([]);
+                }}
+              />
+              <div className="bar">
+                <button
+                  onClick={() => {
+                    edit("");
+                    show([]);
+                    notice("");
+                  }}
+                  disabled={jobState.startsWith("Reading")}
+                >
+                  Clear
+                </button>
+                <button
+                  className="primary"
+                  disabled={
+                    !ready || !jd.trim() || jobState.startsWith("Reading")
+                  }
+                  onClick={analyze}
+                >
+                  Map requirements <ArrowUpRight size={17} />
+                </button>
+              </div>
+              <p role="status">{jobState}</p>
+            </div>
+            <div className="roleResults">
+              {!report.length && (
+                <section className="emptyRole">
+                  <BriefcaseBusiness size={24} />
+                  <h3>Evidence map</h3>
+                  <p>
+                    Each requirement gets a source, an open question, or both.
+                    Review partial matches before downloading a recruiter brief.
+                  </p>
+                  <div className="key">
+                    <span>Documented</span>
+                    <span>Partial</span>
+                    <span>Not documented</span>
+                  </div>
+                </section>
+              )}
+              {report.length > 0 && <Report rows={report} />}
+              {report.length > 0 && (
+                <Tailor
+                  rows={report}
+                  request={(body) => get("/api/brief", body)}
+                />
+              )}
+              {report.map((r) => (
+                <section key={r.requirement} data-result={r.status}>
+                  <strong>{r.status}</strong>
+                  <small>
+                    {/preferred|nice to have|bonus/i.test(r.requirement)
+                      ? "Preferred"
+                      : /must|required|essential/i.test(r.requirement)
+                        ? "Required"
+                        : "Priority unspecified"}
+                  </small>
+                  <h3>{r.requirement}</h3>
+                  {r.evidence.map((e) => (
+                    <a
+                      key={e.name}
+                      href={e.link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {e.name} · {e.terms.join(", ")} <ArrowUpRight size={15} />
+                    </a>
+                  ))}
+                  <p>
+                    {r.unresolved && (
+                      <>
+                        Check separately — {r.unresolved}
+                        <br />
+                      </>
+                    )}
+                    {r.discussion}
+                  </p>
+                </section>
               ))}
-              <p>
-                {r.unresolved && (
-                  <>
-                    Check separately — {r.unresolved}
-                    <br />
-                  </>
-                )}
-                {r.discussion}
-              </p>
-            </section>
-          ))}
+            </div>
+          </div>
         </main>
       )}
       <footer>
