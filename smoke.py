@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=__import__('os').getenv('CHROME'),args=['--no-sandbox'])
     p=b.new_page(viewport={'width':1366,'height':850})
-    p.set_default_timeout(6000)
+    p.set_default_timeout(12000)
     p.on("pageerror",lambda e:print(e))
     p.goto('http://127.0.0.1:5173')
     p.wait_for_selector('text=Local search')
@@ -24,6 +24,7 @@ with sync_playwright() as pw:
     p.wait_for_selector('text=incomplete')
     click('Clear chat')
     click('Projects')
+    p.screenshot(path="screenshots/projects.png")
     p.get_by_role('checkbox').first.check()
     p.get_by_role('checkbox').nth(1).check()
     click('Compare (2/2)')

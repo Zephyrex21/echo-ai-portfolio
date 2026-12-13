@@ -1,3 +1,5 @@
+import "@fontsource-variable/inter";
+import { Orb } from "./Orb";
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -55,32 +57,6 @@ const suggestions = [
   ],
 ] as const;
 
-function Wave() {
-  return (
-    <svg className="wave" viewBox="0 0 420 100" aria-hidden="true">
-      {Array.from({ length: 40 }, (_, i) => (
-        <path
-          key={i}
-          fill="none"
-          stroke="currentColor"
-          opacity=".38"
-          strokeWidth=".82"
-          d={Array.from({ length: 211 }, (_, j) => {
-            const x = j * 2,
-              u = (x - 210) / 210,
-              k = i / 39;
-            const y =
-              50 +
-              Math.pow(Math.cos((u * Math.PI) / 2), 2) *
-                (38 * Math.sin(9 * u + 3.9 * k - 1.4) +
-                  10 * Math.sin(17 * u - 5 * k));
-            return (j ? "L" : "M") + x + " " + y.toFixed(1);
-          }).join(" ")}
-        />
-      ))}
-    </svg>
-  );
-}
 function Sources({ links }: { links: Link[] }) {
   return (
     <div className="links">
@@ -117,7 +93,9 @@ async function get(path: string, body?: unknown, signal?: AbortSignal) {
   return res;
 }
 function App() {
-  const [dark, theme] = useState(false),
+  const [dark, theme] = useState(
+      () => localStorage.getItem("echo-theme") === "dark",
+    ),
     [tab, page] = useState(0),
     [mode, setMode] = useState("Recruiter");
   const [cards, setCards] = useState<Card[]>([]),
@@ -259,7 +237,10 @@ function App() {
           <button
             title="Toggle theme"
             aria-label="Toggle theme"
-            onClick={() => theme(!dark)}
+            onClick={() => {
+              localStorage.setItem("echo-theme", dark ? "light" : "dark");
+              theme(!dark);
+            }}
           >
             {dark ? <Sun /> : <Moon />}
           </button>
@@ -276,14 +257,13 @@ function App() {
         <main className={active ? "chat" : "home"}>
           {!active ? (
             <section className="hero">
-              <Wave />
+              <Orb />
               <h1>
                 Ask about <em>Saurabh.</em>
               </h1>
               <p>
-                I’m ECHO, Saurabh Raj Shekhar’s AI representative.
-                <br />
-                Explore his projects, technical skills and background.
+                Explore Saurabh Raj Shekhar’s work with ECHO, his AI
+                representative.
               </p>
             </section>
           ) : (
@@ -354,7 +334,7 @@ function App() {
           <div className="composer">
             <textarea
               aria-label="Ask ECHO"
-              placeholder="Ask a question about Saurabh…"
+              placeholder="Ask about projects, skills or experience…"
               maxLength={1800}
               value={input}
               onChange={(e) => type(e.target.value)}
@@ -412,9 +392,11 @@ function App() {
             {status} ·{" "}
             {busy
               ? "Generating…"
-              : status.endsWith("Groq")
-                ? "Questions may be sent to Groq."
-                : "Answers use documented evidence."}
+              : !ready
+                ? "Waiting for the API"
+                : status.endsWith("Groq")
+                  ? "Questions may be sent to Groq."
+                  : "Answers use documented evidence."}
           </small>
         </main>
       ) : tab === 1 ? (
@@ -449,7 +431,7 @@ function App() {
           )}
           <div className="grid">
             {filtered.map((c) => (
-              <section key={c.id}>
+              <section key={c.id} className={c.featured ? "spotlight" : ""}>
                 <label>
                   <input
                     type="checkbox"
@@ -469,6 +451,13 @@ function App() {
                 <p>{c.value}</p>
                 <small>{c.skills.join(" · ")}</small>
                 <Sources links={c.links} />
+                <button
+                  className="askProject"
+                  disabled={busy}
+                  onClick={() => send("Explain " + c.name, "Technical")}
+                >
+                  Ask ECHO <ArrowUpRight size={15} />
+                </button>
               </section>
             ))}
           </div>

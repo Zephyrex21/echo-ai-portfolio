@@ -15,7 +15,7 @@ A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, com
 | What is Saurabh’s CGPA? | A direct answer with a résumé link |
 | Did Cryptex pass CI? | A dated review of the relevant workflow and test results |
 
-**Projects** searches by technology and compares two selected projects. **Job Intelligence** maps pasted requirements to evidence and suggests discussion questions. Its labels measure documented coverage. A gap means the available material leaves a question open.
+[Projects](screenshots/projects.png) searches by technology and compares two selected projects. **Job Intelligence** maps pasted requirements to evidence and suggests discussion questions. Its labels measure documented coverage. A gap means the available material leaves a question open.
 
 ## Run locally
 
