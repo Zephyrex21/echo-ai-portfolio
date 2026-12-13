@@ -41,3 +41,14 @@ dialog>button{justify-content:flex-start;width:100%}
 .home,.chat,.explore,.jobs,.studio{animation:reveal .48s cubic-bezier(.22,.7,.18,1)}
 @keyframes reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(max-width:460px){aside {gap:3px} aside a {padding:6px 8px}.brand{font-size:16px;gap:6px}.brand b{width:32px;height:32px}header{padding-inline:12px}}
+.chat>.bar {justify-content:flex-end;gap:2px}
+.chat>.bar strong {margin-right:auto}
+.history{max-height:23vh;overflow:auto;background:var(--panel);border-radius:15px;flex-shrink:0}
+.history button{overflow-wrap:anywhere;text-align:left}
+.latest,.question button{font-size:12px;margin-left:auto;padding:4px 8px}
+.answer p{color:inherit}
+.answer pre{overflow:auto;background:#0b1020;color:#eff1ff;padding:16px;border-radius:16px}
+.follow{display:flex;flex-wrap:wrap;gap:5px}
+.follow button{font-size:12px;border:1px solid var(--line);padding:5px 9px}
+.thread{min-height:100px}
+@media(max-width:540px){.chat>.bar button{font-size:12px;padding:7px 5px}.chat>.bar strong{font-size:0}.chat>.bar .compact{margin:0;width:32px}.chat>.bar svg{display:none}}

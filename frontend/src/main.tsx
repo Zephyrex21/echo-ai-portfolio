@@ -1,3 +1,5 @@
+import {lazy,Suspense} from "react";
+const Answer=lazy(()=>import("./Answer"));
 import { Palette } from "./Palette";
 import "@fontsource-variable/inter";
 import { Orb } from "./Orb";
@@ -114,6 +116,14 @@ function App() {
   const [jd, edit] = useState(""),
     [report, show] = useState<Row[]>([]),
     [jobState, notice] = useState("");
+  const [historyOpen, toggleHistory]=useState(false);
+  const editor=useRef<HTMLTextAreaElement>(null);
+  const stick=useRef(true);
+  function exportChat(){
+    const file=new Blob([messages.map(m=>[m.role==='user'?'## Question':'## ECHO',m.content,m.error,...(m.links||[]).map(l=>l.label+' '+l.url)].filter(Boolean).join('\n\n')).join('\n\n')],{type:'text/plain'})
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(file);a.download="echo-conversation.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
   const controller = useRef<AbortController | null>(null),
     end = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -136,19 +146,20 @@ function App() {
     return ()=>{active=false;connection.abort();clearTimeout(warming);clearTimeout(deadline)};
   },[attempt]);
   useEffect(() => {
-    if (messages.length && tab === 0)
+    if (stick.current && messages.length && tab === 0)
       end.current?.scrollIntoView({ block: "end" });
   }, [messages, tab]);
-  async function send(question: string, view = mode) {
+  async function send(question: string, view = mode, prior=messages) {
     if (!question.trim() || busy || !ready) return;
     const ctrl = new AbortController();
     controller.current = ctrl;
-    const history = messages
+    stick.current=true;toggleHistory(false);
+    const history = prior
       .filter((m) => !m.error)
       .slice(-8)
       .map(({ role, content }) => ({ role, content }));
     const turns: Turn[] = [
-      ...messages,
+      ...prior,
       { role: "user", content: question.trim() },
     ];
     const reply: Turn = { role: "assistant", content: "" };
@@ -282,7 +293,10 @@ function App() {
               <div className="bar">
                 <strong><Orb small state={busy?"thinking":"idle"}/>Conversation</strong>
                 <button
-                  onClick={() => {
+                  onClick={()=>toggleHistory(!historyOpen)} aria-expanded={historyOpen}>History</button>
+                <button onClick={exportChat}>Export</button>
+                <button onClick={() => {
+                    toggleHistory(false);
                     controller.current?.abort();
                     controller.current = null;
                     loading(false);
@@ -294,11 +308,13 @@ function App() {
                   Clear chat
                 </button>
               </div>
-              <section className="thread" aria-label="Conversation">
+              {historyOpen&&<div className="history">{messages.map((m,i)=>m.role==="user"&&<button key={i} onClick={()=>{stick.current=false;toggleHistory(false);document.getElementById("turn"+i)?.scrollIntoView({block:"center"})}}>{m.content}</button>)}</div>}
+              <section className="thread" aria-label="Conversation" onScroll={e=>{const el=e.currentTarget;stick.current=el.scrollHeight-el.scrollTop-el.clientHeight<56}}>
                 {messages.map((m, i) =>
                   m.role === "user" ? (
-                    <div className="question" key={i}>
+                    <div id={"turn"+i} className="question" key={i}>
                       {m.content}
+                      <button disabled={busy} onClick={()=>{type(m.content);editor.current?.focus()}}>Edit & resend</button>
                     </div>
                   ) : (
                     <article key={i}>
@@ -306,7 +322,7 @@ function App() {
                         <AudioLines size={19} /> ECHO
                       </strong>
                       <div className="answer">
-                        {m.content || (!m.error ? "Searching evidence…" : "")}
+                        {m.links?<Suspense fallback={m.content}><Answer text={m.content}/></Suspense>:m.content || (!m.error ? "Searching evidence…" : "")}
                       </div>
                       {m.error && <p role="alert">{m.error}</p>}
                       {m.links && <Sources links={m.links} />}
@@ -335,6 +351,10 @@ function App() {
                               : "Copy"}
                         </button>
                       )}
+                    {i===messages.length-1&&!busy&&<div className="follow">
+                     <button onClick={()=>send(messages[i-1].content,mode,messages.slice(0,i-1))}>Regenerate</button>
+                     {(m.links??[]).filter(l=>cards.some(c=>c.name===l.label)).slice(0,2).map(l=><button key={l.url} onClick={()=>send("Explain the stack of "+l.label,"Technical")}>{l.label} stack</button>)}
+                     </div>}
                     </article>
                   ),
                 )}
@@ -342,8 +362,9 @@ function App() {
               </section>
             </>
           )}
+          {active&&<button className="latest" onClick={()=>{stick.current=true;end.current?.scrollIntoView({block:'end'})}}>Jump to latest ↓</button>}
           <div className="composer">
-            <textarea
+            <textarea ref={editor}
               aria-label="Ask ECHO"
               placeholder="Ask about projects, skills or experience…"
               maxLength={1800}
