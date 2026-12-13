@@ -81,7 +81,7 @@ async function get(path: string, body?: unknown, signal?: AbortSignal) {
           body: JSON.stringify(body),
           signal,
         }
-      : {},
+      : { signal },
   );
   if (!res.ok)
     throw Error(
@@ -99,6 +99,7 @@ function App() {
     ),
     [tab, page] = useState(0),
     [mode, setMode] = useState("Recruiter");
+  const [attempt, retry] = useState(0);
   const [cards, setCards] = useState<Card[]>([]),
     [status, setStatus] = useState("Connecting"),
     [ready, setReady] = useState(false);
@@ -114,22 +115,24 @@ function App() {
   const controller = useRef<AbortController | null>(null),
     end = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    Promise.all(
-      ["/health", "/api/projects", "/api/profile"].map((p) =>
-        get(p).then((r) => r.json()),
-      ),
-    )
-      .then(([h, c]) => {
+    const connection = new AbortController();
+    const warming = setTimeout(() => setStatus("Starting the API…"), 4000);
+    const deadline = setTimeout(() => connection.abort(), 85000);
+    let active = true;
+    setStatus("Connecting");
+    Promise.all(["/health","/api/projects","/api/profile"].map(async path =>
+      (await get(path, undefined, connection.signal)).json()))
+      .then(([h,c])=>{
+        if(!active)return;
+        if(!h.ready || !Array.isArray(c))throw Error();
         setCards(c);
-        setReady(h.ready);
-        setStatus(
-          (h.review ? "Review · " : "") +
-            h.engine +
-            (h.engine === "Local" ? " search" : ""),
-        );
+        setReady(true);
+        setStatus(h.engine === "Local" ? "Local search" : h.engine);
       })
-      .catch(() => setStatus("API unavailable or awaiting approval"));
-  }, []);
+      .catch(()=>{if(active)setStatus("Connection failed")})
+      .finally(()=>{clearTimeout(warming);clearTimeout(deadline)});
+    return ()=>{active=false;connection.abort();clearTimeout(warming);clearTimeout(deadline)};
+  },[attempt]);
   useEffect(() => {
     if (messages.length && tab === 0)
       end.current?.scrollIntoView({ block: "end" });
@@ -212,6 +215,7 @@ function App() {
   );
   return (
     <div className={dark ? "app night" : "app"}>
+      {status==="Connection failed" && <div className="retry" role="alert">ECHO could not reach the API.<button onClick={()=>retry(n=>n+1)}>Try again</button></div>}
       <header>
         <button className="brand" onClick={() => page(0)}>
           <b>
@@ -390,14 +394,14 @@ function App() {
             </div>
           )}
           <small role="status">
-            {status} ·{" "}
+            {status}{" "}
             {busy
               ? "Generating…"
               : !ready
-                ? "Waiting for the API"
+                ? ""
                 : status.endsWith("Groq")
                   ? "Questions may be sent to Groq."
-                  : "Answers use documented evidence."}
+                  : "· Answers use documented evidence."}
           </small>
         </main>
       ) : tab === 1 ? (
