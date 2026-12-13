@@ -226,3 +226,11 @@
     max-height: 15vh;
   }
 }
+.sheet{background:var(--panel);color:var(--ink);padding:22px;max-height:78dvh;overflow:auto;width:min(460px,94vw);margin:auto;border-radius:24px;border:1px solid var(--line);box-shadow:0 18px 75px #2e0b5330}
+.sheet p{font-size:14px;line-height:1.65;margin:14px 0;color:var(--muted)}
+.sheet .primary{margin:16px 0}
+.saved{border-top:1px solid var(--line);padding:5px 0}
+.saved button:first-child{justify-content:flex-start;text-align:left;overflow-wrap:anywhere;flex:1}
+.saved [aria-current=true]{color:var(--accent)}
+.sheet input{accent-color:var(--accent)}
+@media(max-width:530px){aside{gap:1px}aside button{padding:6px}aside a{padding:6px 9px}}

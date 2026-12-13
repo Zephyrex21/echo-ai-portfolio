@@ -1,3 +1,4 @@
+import {Library,useChats} from "./Library";
 import { Choice } from "./Choice";
 import { Voice, ReadAloud } from "./Voice";
 import { Studio } from "./Studio";
@@ -35,7 +36,7 @@ import "./polish.css";
 import "./conversation.css";
 
 type Link = { label: string; url: string };
-type Turn = {
+export type Turn = {
   role: "assistant" | "user";
   content: string;
   links?: Link[];
@@ -118,6 +119,8 @@ function App() {
       toggleSpeech(false);
     }
   }, [tab, messages.length]);
+  const chats=useChats()
+  useEffect(()=>{if(!busy&&messages.length)chats.record(messages)},[messages,busy,chats.saved!==null])
   const [historyOpen, toggleHistory] = useState(false);
   const editor = useRef<HTMLTextAreaElement>(null);
   const stick = useRef(true);
@@ -229,7 +232,7 @@ function App() {
     const history = prior
       .filter((m) => !m.error)
       .slice(-8)
-      .map(({ role, content }) => ({ role, content }));
+      .map(({ role, content }) => ({ role, content:content.slice(0,4000) }));
     const turns: Turn[] = [
       ...prior,
       { role: "user", content: question.trim() },
@@ -380,6 +383,7 @@ function App() {
           })}
         </nav>
         <aside>
+          <Library busy={busy||listening} chats={chats} load={turns=>{toggleHistory(false);latest();page(0);type("");set(turns)}}/>
           <Palette
             actions={{
               ...Object.fromEntries(
@@ -461,6 +465,7 @@ function App() {
                     controller.current?.abort();
                     controller.current = null;
                     loading(false);
+                    chats.record([]);
                     set([]);
                     type("");
                   }}
