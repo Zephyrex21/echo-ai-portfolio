@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
+from retrieval import Index
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -198,6 +199,9 @@ def normalize(text):
     return text
 
 
+index = Index(cards.values())
+
+
 def lookup(q):
     q = normalize(q)
     if re.search(
@@ -253,6 +257,9 @@ def lookup(q):
         return selected[:3]
     if direct:
         return direct[:3]
+    semantic = index.search(q)
+    if semantic:
+        return [cards[k] for k in semantic]
     concepts = [r for r in cards.values() if any(has(q, t) for t in r.topics)]
     if concepts:
         return concepts[:3]

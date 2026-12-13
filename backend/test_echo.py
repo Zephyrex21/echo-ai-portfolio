@@ -186,3 +186,17 @@ def test_passage_validation():
     for text in ("Saurabh has 45 awards.", "https://untrusted.test"):
         with pytest.raises(ValueError):
             answer(text)
+
+
+@pytest.mark.parametrize("question,expected", [
+    ("Can I query a spreadsheet?", "ai-data-analyst-agent"),
+    ("Which work checks citations in document search?", "agentic-rag-assistant"),
+    ("Could I send files securely?", "cryptex-file-sharing"),
+    ("Which project shows network paths?", "routelab-network-routing-simulator"),
+    ("How about cardiac signals?", "pulselab-rough-fuzzy-ecg"),
+    ("Explain predictions from an image classifier", "vision-interpretability-studio"),
+    ("What about hospital appointments?", "cadence-hospital-scheduling"),
+    ("Any processor scheduling work?", "task-scheduler-visualizer"),
+])
+def test_semantic(question, expected):
+    assert main.lookup(question)[0].id == expected
