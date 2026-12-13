@@ -1,3 +1,4 @@
+import {ProjectDetails,type Project as Card} from "./Project";
 import {lazy,Suspense} from "react";
 const Answer=lazy(()=>import("./Answer"));
 import { Palette } from "./Palette";
@@ -29,14 +30,6 @@ import "./style.css";
 import "./polish.css";
 
 type Link = { label: string; url: string };
-type Card = {
-  featured: boolean;
-  id: string;
-  name: string;
-  value: string;
-  skills: string[];
-  links: Link[];
-};
 type Turn = {
   role: "assistant" | "user";
   content: string;
@@ -484,6 +477,7 @@ function App() {
                 {c.featured && <div className="featured">Featured project</div>}
                 <p>{c.value}</p>
                 <small>{c.skills.join(" · ")}</small>
+                <ProjectDetails project={c} ask={text=>send(text,"Technical")}/>
                 <Sources links={c.links} />
                 <button
                   className="askProject"

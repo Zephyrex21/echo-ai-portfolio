@@ -52,3 +52,11 @@ dialog>button{justify-content:flex-start;width:100%}
 .follow button{font-size:12px;border:1px solid var(--line);padding:5px 9px}
 .thread{min-height:100px}
 @media(max-width:540px){.chat>.bar button{font-size:12px;padding:7px 5px}.chat>.bar strong{font-size:0}.chat>.bar .compact{margin:0;width:32px}.chat>.bar svg{display:none}}
+.grid{align-items:start}
+.details{margin:14px 0 0;border:1px solid var(--line);font-size:13px;justify-content:space-between;color:var(--ink)}
+.deep {padding:18px 0 4px;font-size:14px}
+.deep h3{letter-spacing:-.03em}
+.deep ol{padding-left:21px}
+.deep li{padding:3px}
+.deep li::marker{color:var(--accent)}
+.deep a,.deep button{padding:8px 0;color:var(--accent)}
