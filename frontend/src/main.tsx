@@ -1,3 +1,4 @@
+import { Tailor } from "./Tailor";
 import { Library, useChats } from "./Library";
 import { Choice } from "./Choice";
 import { Voice, ReadAloud } from "./Voice";
@@ -892,6 +893,9 @@ function App() {
           </div>
           <p role="status">{jobState}</p>
           {report.length > 0 && <Report rows={report} />}
+          {report.length > 0 && (
+            <Tailor rows={report} request={(body) => get("/api/brief", body)} />
+          )}
           {report.map((r) => (
             <section key={r.requirement}>
               <strong>{r.status}</strong>

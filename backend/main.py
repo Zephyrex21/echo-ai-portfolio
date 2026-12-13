@@ -579,3 +579,40 @@ def match(job: Job) -> list[Requirement]:
             )
         )
     return rows
+
+
+class Brief(Strict):
+    required: list[str] = Field(min_length=1, max_length=120)
+    mentioned: list[str] = Field(default_factory=list, max_length=120)
+
+
+@app.post("/api/brief")
+async def brief(data: Brief):
+    # Resolve all client terms against the approved vocabulary before generation.
+    vocabulary = {s for r in cards.values() for s in r.skills}
+    required = set(data.required) & vocabulary
+    present = required.intersection(data.mentioned)
+    missing = required - present
+    if not required:
+        raise HTTPException(422, "No recognized skills")
+    candidates = [r for r in cards.values() if r.id != "candidate" and required.intersection(r.skills)]
+    candidates.sort(key=lambda r: (len(missing.intersection(r.skills)), len(required.intersection(r.skills)), r.featured), reverse=True)
+    selected = candidates[:3]
+    generated = False
+    if key and selected:
+        question = ("Draft short third-person project highlights for a resume aligned to the role. "
+                    "Explain which documented implementation illustrates the required skills. "
+                    "Do not claim employment, personal ownership or proficiency. "
+                    "Role terms " + ", ".join(sorted(required)) + ". Prioritize terms absent from the supplied resume excerpt " + ", ".join(sorted(missing)))
+        try:
+            async with asyncio.timeout(32):
+                passages = await select(question, selected, "Technical")
+            if passages:
+                selected = passages
+                generated = True
+        except (ValueError, LookupError, AttributeError, TypeError, httpx.HTTPError, TimeoutError):
+            pass
+    return {"generated": generated, "items": [
+        {"name": r.name, "text": r.value, "source": refs([r])[0],
+         "skills": sorted(required.intersection(r.skills))}
+        for r in selected]}

@@ -200,3 +200,21 @@ def test_passage_validation():
 ])
 def test_semantic(question, expected):
     assert main.lookup(question)[0].id == expected
+
+
+def test_brief(monkeypatch):
+    monkeypatch.setattr(main, "key", "test")
+    async def fake(q, pool, mode):
+        assert "private" not in q and "Python" in q
+        return [pool[0]]
+    monkeypatch.setattr(main, "select", fake)
+    res=client.post("/api/brief", json={"required":["Python","private"],"mentioned":["private"]})
+    assert res.json()["generated"]
+    assert res.json()["items"][0]["skills"] == ["Python"]
+    assert client.post("/api/brief", json={"required":["unknown"]}).status_code==422
+
+
+def test_brief_local():
+    data=client.post("/api/brief",json={"required":["RAG"]}).json()
+    assert not data["generated"]
+    assert data["items"][0]["name"]=="Agentic RAG Assistant"
