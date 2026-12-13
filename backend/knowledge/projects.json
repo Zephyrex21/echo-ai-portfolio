@@ -17,7 +17,24 @@
     ],
     "status": "approved",
     "limitation": "Source-reported project. Runtime and individual contributions unverified.",
-    "featured": true
+    "featured": true,
+    "flow": [
+      "CSV upload",
+      "Query planning",
+      "SQL or Python validation",
+      "Browser execution",
+      "Computed answer"
+    ],
+    "analysis": "Running DuckDB and Python locally puts computation on the visitor’s device. Browser memory and worker startup time are practical constraints. Provider failover addresses model availability.",
+    "topics": [
+      "spreadsheet",
+      "csv",
+      "tabular",
+      "data analysis",
+      "natural language queries",
+      "dataframe",
+      "browser analytics"
+    ]
   },
   {
     "id": "agentic-rag-assistant",
@@ -41,7 +58,25 @@
     ],
     "status": "approved",
     "limitation": "Source-reported project. Runtime and individual contributions unverified.",
-    "featured": true
+    "featured": true,
+    "flow": [
+      "Search tools",
+      "Keyword and vector search",
+      "Reciprocal rank fusion",
+      "Reranking",
+      "Citation checks"
+    ],
+    "analysis": "Combining lexical and semantic matches helps cover exact terms and paraphrases. Reranking and verification add work to the request, so retrieval quality and latency should be measured together.",
+    "topics": [
+      "retrieval",
+      "semantic search",
+      "documents",
+      "hallucinations",
+      "rrf",
+      "citations",
+      "vector search",
+      "embeddings"
+    ]
   },
   {
     "id": "cryptex-file-sharing",
@@ -58,7 +93,23 @@
     ],
     "status": "approved",
     "limitation": "Source-reported project. Runtime and individual contributions unverified.",
-    "featured": true
+    "featured": true,
+    "flow": [
+      "Upload controls",
+      "Optional client encryption",
+      "Storage",
+      "Token sharing",
+      "Access checks"
+    ],
+    "analysis": "Optional end-to-end encryption lets senders protect content before storage. A file token controls access, while encryption protects the contents. Known-hash screening only covers previously identified files.",
+    "topics": [
+      "file sharing",
+      "privacy",
+      "secure uploads",
+      "encryption",
+      "tokens",
+      "access control"
+    ]
   },
   {
     "id": "vision-interpretability-studio",

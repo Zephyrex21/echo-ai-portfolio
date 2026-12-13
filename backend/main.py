@@ -76,6 +76,9 @@ class Card(Strict):
     status: Literal["reviewed", "approved", "held"]
     limitation: str
     featured: bool = False
+    flow: list[str] = Field(default_factory=list)
+    analysis: str = ""
+    topics: list[str] = Field(default_factory=list)
 
 
 def read(name):
@@ -124,7 +127,7 @@ def public(r):
         value=r.value,
         skills=r.skills,
         links=refs([r]),
-        featured=r.featured,
+        featured=r.featured, flow=r.flow, analysis=r.analysis, limitation=r.limitation,
     )
 
 
@@ -234,6 +237,9 @@ def lookup(q):
         return selected[:3]
     if direct:
         return direct[:3]
+    concepts = [r for r in cards.values() if any(has(q,t) for t in r.topics)]
+    if concepts:
+        return concepts[:3]
     if re.search(r"\b(projects?|built|worked on)\b", q, re.I):
         if re.search(r"\b(ai|ml|machine learning)\b", q, re.I):
             return [
@@ -419,6 +425,8 @@ async def stream(query):
     parts = []
     for r in pool:
         detail = r.value
+        if r.flow and (query.mode=="Technical" or re.search(r"architecture|flow|trade.off|design|how does",q,re.I)):
+            detail += "\n\n" + " → ".join(r.flow) + "\n\nEngineering analysis\n" + r.analysis
         if r.skills and (
             query.mode == "Technical"
             or re.search(r"stack|skills|technolog|languages", q, re.I)
