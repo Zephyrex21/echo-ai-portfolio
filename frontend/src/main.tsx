@@ -1,3 +1,4 @@
+import { Focus, rank } from "./Focus";
 import { Inspector, type Trace } from "./Inspector";
 import { Headline, ProjectIcon } from "./Identity";
 import { snapshot, cached } from "./offline";
@@ -420,6 +421,7 @@ function App() {
       document.documentElement.style.removeProperty("--visible-height");
     };
   }, [chatting]);
+  const [focus, choose] = useState("General");
   const [view, openView] = useState("Catalog");
   const [category, selectCategory] = useState("All");
   function group(c: Card) {
@@ -432,7 +434,7 @@ function App() {
     if (/visualizer|simulator|cfg-|csp-|cadence/.test(c.id)) return "Systems";
     return "Web & tools";
   }
-  const filtered = cards
+  const filtered = rank(cards, focus)
     .filter(
       (c) =>
         category === "All" ||
@@ -900,6 +902,7 @@ function App() {
                 Choose two projects to compare, or open a walkthrough to explore
                 the design.
               </p>
+              <Focus focus={focus} choose={choose} />
               <div className="tools">
                 <label>
                   <Search size={18} />
@@ -1005,6 +1008,8 @@ function App() {
       ) : tab === 4 ? (
         profile ? (
           <Recruiter
+            focus={focus}
+            choose={choose}
             profile={profile}
             cards={cards}
             rows={report}
@@ -1022,7 +1027,10 @@ function App() {
       ) : tab === 3 ? (
         <Studio
           disabled={!ready || busy}
-          cards={cards}
+          cards={rank(cards, focus)}
+          initial={
+            focus === "General" ? "Python" : rank(cards, focus)[0]?.skills[0]
+          }
           ask={(text) => send(text, "Technical")}
         />
       ) : (

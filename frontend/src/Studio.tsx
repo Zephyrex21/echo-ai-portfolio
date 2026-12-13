@@ -21,15 +21,17 @@ const prompts: Record<string, string[]> = {
   ],
 };
 export function Studio({
+  initial,
   disabled,
   cards,
   ask,
 }: {
   disabled: boolean;
+  initial?: string;
   cards: Project[];
   ask: (q: string) => void;
 }) {
-  const [skill, select] = useState("Python"),
+  const [skill, select] = useState(initial || "Python"),
     [chosen, pick] = useState(""),
     [role, setRole] = useState(0);
   const matches = cards.filter((p) => p.skills.includes(skill));

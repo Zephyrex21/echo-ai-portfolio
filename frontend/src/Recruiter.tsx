@@ -1,21 +1,27 @@
+import { Focus, rank, type FocusProps } from "./Focus";
 import { useState } from "react";
 import { ArrowUpRight, Download, Printer } from "lucide-react";
 import type { Project } from "./Project";
 import type { Requirement } from "./Report";
 export type Profile = Project & { facts: Project[] };
 export function Recruiter({
+  focus,
+  choose,
   profile,
   cards,
   rows,
   navigate,
-}: {
+}: FocusProps & {
   profile: Profile;
   cards: Project[];
   rows: Requirement[];
   navigate: (tab: number) => void;
 }) {
   const [include, toggle] = useState(false);
-  const portfolio = cards.filter((c) => c.featured);
+  const portfolio =
+    focus === "General"
+      ? cards.filter((c) => c.featured)
+      : rank(cards, focus).slice(0, 3);
   const coverage = rows.filter((r) => r.status === "Documented").length;
   const sections = [profile, ...profile.facts, ...portfolio];
   function download() {
@@ -50,6 +56,8 @@ export function Recruiter({
       new Blob(
         [
           "# Candidate brief · " +
+            focus +
+            " · " +
             new Date().toLocaleDateString() +
             "\n\n" +
             text +
@@ -82,6 +90,7 @@ export function Recruiter({
           </button>
         </div>
       </div>
+      <Focus focus={focus} choose={choose} />
       <div className="briefLayout">
         <div>
           <p>{profile.value}</p>
@@ -93,7 +102,9 @@ export function Recruiter({
               </a>
             ))}
           </div>
-          <h3>Featured work</h3>
+          <h3>
+            {focus === "General" ? "Featured work" : focus + " · Selected work"}
+          </h3>
           {portfolio.map((c) => (
             <article key={c.id}>
               <a href={c.links[0].url} target="_blank" rel="noreferrer">
