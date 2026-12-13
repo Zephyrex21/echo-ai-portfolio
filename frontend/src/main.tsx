@@ -43,6 +43,7 @@ type Row = {
   requirement: string;
   status: string;
   discussion: string;
+  unresolved: string;
   evidence: { link: Link; name: string; terms: string[] }[];
 };
 const api = import.meta.env.VITE_API_URL || "";
@@ -532,7 +533,15 @@ function App() {
                   {e.name} · {e.terms.join(", ")} <ArrowUpRight size={15} />
                 </a>
               ))}
-              <p>{r.discussion}</p>
+              <p>
+                {r.unresolved && (
+                  <>
+                    Check separately — {r.unresolved}
+                    <br />
+                  </>
+                )}
+                {r.discussion}
+              </p>
             </section>
           ))}
         </main>
