@@ -502,7 +502,7 @@ def match(job: Job) -> list[Requirement]:
                 r"(?<![\w+])" + re.escape(s) + r"(?![\w+])", " ", remainder, flags=re.I
             )
         extra = re.sub(
-            r"\b(and|with|or|knowledge|of|required|skills|in|using|experience|familiarity|proficiency|must|have)\b",
+            r"\b(and|with|or|knowledge|of|required|preferred|nice to have|essential|bonus|skills|in|using|experience|familiarity|proficiency|must|have)\b",
             "",
             remainder,
             flags=re.I,

@@ -66,3 +66,6 @@ dialog>button{justify-content:flex-start;width:100%}
 .comparison h4{margin-bottom:3px}
 .comparison p{margin:8px 0 18px}
 @media(max-width:520px){.comparison{padding:15px}.comparison>div{font-size:13px;gap:12px}}
+.meter{display:flex;height:10px;background:var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
+.meter i{background:var(--accent)}.meter i+i{background:#d49232}
+@media print{header,footer,.jobs textarea,.jobs button,.jobs>.bar,.jobs>p,.retry{display:none}.app,.jobs section,.reportCard{background:white!important;box-shadow:none!important;color:#111!important;--muted:#333;--accent:#25288c}.jobs{width:100%;padding:0}.jobs section{break-inside:avoid}.jobs a:after{content:attr(href);overflow-wrap:anywhere;font-size:9pt}}

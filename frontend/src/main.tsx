@@ -1,3 +1,4 @@
+import {Report,type Requirement as Row} from "./Report";
 import {Comparison,ProjectDetails,type Project as Card} from "./Project";
 import {lazy,Suspense} from "react";
 const Answer=lazy(()=>import("./Answer"));
@@ -36,13 +37,6 @@ type Turn = {
   links?: Link[];
   error?: string;
   fallback?: string;
-};
-type Row = {
-  requirement: string;
-  status: string;
-  discussion: string;
-  unresolved: string;
-  evidence: { link: Link; name: string; terms: string[] }[];
 };
 const api = import.meta.env.VITE_API_URL || "";
 const tabs = ["Ask ECHO", "Projects", "Job Intelligence"];
@@ -532,24 +526,11 @@ function App() {
             </button>
           </div>
           <p role="status">{jobState}</p>
-          {report.length > 0 && (
-            <>
-              <h3>
-                {report.filter((r) => r.status === "Documented").length}{" "}
-                documented ·{" "}
-                {report.filter((r) => r.status === "Partial").length} partial ·{" "}
-                {report.filter((r) => r.status === "Not documented").length} not
-                documented
-              </h3>
-              <p>
-                Keyword matches only. Missing evidence doesn’t establish a lack
-                of skill. Discuss scope and experience directly.
-              </p>
-            </>
-          )}
+          {report.length>0&&<Report rows={report}/>}
           {report.map((r) => (
             <section key={r.requirement}>
               <strong>{r.status}</strong>
+              <small>{/preferred|nice to have|bonus/i.test(r.requirement)?"Preferred":/must|required|essential/i.test(r.requirement)?"Required":"Priority unspecified"}</small>
               <h3>{r.requirement}</h3>
               {r.evidence.map((e) => (
                 <a
