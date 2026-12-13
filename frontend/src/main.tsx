@@ -1,3 +1,4 @@
+import { snapshot, cached } from "./offline";
 import { Activity } from "./Activity";
 import { Recruiter, type Profile } from "./Recruiter";
 import { Tailor } from "./Tailor";
@@ -111,6 +112,17 @@ function App() {
     ),
     [tab, page] = useState(0),
     [mode, setMode] = useState("Recruiter");
+  const [online, network] = useState(navigator.onLine);
+  const [published, publish] = useState(false);
+  useEffect(() => {
+    const sync = () => network(navigator.onLine);
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => {
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
+  }, []);
   const [profile, setProfile] = useState<Profile>();
   const [profileError, showProfileError] = useState(false);
   const [attempt, retry] = useState(0);
@@ -118,7 +130,11 @@ function App() {
     [status, setStatus] = useState("Connecting"),
     [ready, setReady] = useState(false);
   useEffect(() => {
-    if (!ready || profile) return;
+    if (online && published && profile && cards.length)
+      snapshot(cards, profile);
+  }, [online, published, profile, cards]);
+  useEffect(() => {
+    if (!ready || profile || !online) return;
     const controller = new AbortController();
     showProfileError(false);
     get("/api/profile", undefined, controller.signal)
@@ -131,7 +147,7 @@ function App() {
         if (!controller.signal.aborted) showProfileError(true);
       });
     return () => controller.abort();
-  }, [ready, profile, tab]);
+  }, [ready, profile, tab, online]);
   const [messages, set] = useState<Turn[]>([]),
     [input, type] = useState(""),
     [busy, loading] = useState(false),
@@ -192,6 +208,18 @@ function App() {
   const controller = useRef<AbortController | null>(null);
   const [catalogError, catalogFailed] = useState(false);
   useEffect(() => {
+    if (!online) {
+      setReady(false);
+      publish(false);
+      setStatus("Offline");
+      const stored = cached();
+      if (stored) {
+        setCards(stored.cards);
+        setProfile(stored.profile);
+      }
+      return;
+    }
+    setProfile(undefined);
     let active = true;
     let timer: number;
     let connection = new AbortController();
@@ -216,6 +244,7 @@ function App() {
           if (!health.ready || !["Groq", "Local"].includes(health.engine))
             throw Error();
           connected = true;
+          publish(health.review === false);
           clearTimeout(warming);
           setStatus(health.engine === "Local" ? "Local search" : "Groq");
           setReady(true);
@@ -252,7 +281,7 @@ function App() {
       clearTimeout(warming);
       clearTimeout(timer);
     };
-  }, [attempt]);
+  }, [attempt, online]);
   useEffect(() => {
     if (stick.current && messages.length && tab === 0) latest();
   }, [messages, tab]);
@@ -410,13 +439,21 @@ function App() {
     <div
       className={"app" + (dark ? " night" : "") + (chatting ? " chatting" : "")}
     >
+      {!online && (
+        <div className="retry" role="status">
+          {cards.length
+            ? "Offline · Saved portfolio available. Chat requires internet."
+            : "Offline · Connect to load projects."}
+        </div>
+      )}
       {status === "Connection failed" && (
         <div className="retry" role="alert">
           ECHO could not reach the API.
           <button onClick={() => retry((n) => n + 1)}>Try again</button>
         </div>
       )}
-      {(tab === 1 || tab === 3) &&
+      {online &&
+        (tab === 1 || tab === 3) &&
         !cards.length &&
         status !== "Connection failed" && (
           <div role="status" className="retry">
@@ -833,7 +870,7 @@ function App() {
             </label>
             <button
               className="primary"
-              disabled={pair.length !== 2 || busy}
+              disabled={pair.length !== 2 || busy || !ready}
               onClick={() => {
                 setMode("Technical");
                 send("Compare " + pair.join(" and "), "Technical");
@@ -905,7 +942,7 @@ function App() {
 
                   <button
                     className="askProject"
-                    disabled={busy}
+                    disabled={busy || !ready}
                     onClick={() => send("Explain " + c.name, "Technical")}
                   >
                     Ask ECHO <ArrowUpRight size={15} />
@@ -926,7 +963,7 @@ function App() {
           />
         ) : (
           <main role="status">
-            {profileError
+            {!online?"No profile saved on this device.":profileError
               ? "Profile unavailable. Reopen this tab to retry."
               : "Loading profile…"}
           </main>
