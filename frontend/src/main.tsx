@@ -23,6 +23,7 @@ import {
   FileText,
 } from "lucide-react";
 import "./style.css";
+import "./polish.css";
 
 type Link = { label: string; url: string };
 type Card = {

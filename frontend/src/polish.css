@@ -1,0 +1,28 @@
+.app {
+ --surface:color-mix(in srgb,var(--panel) 80%,transparent);
+ --shadow:0 2px 4px #21254505,0 14px 38px -22px #393d8355;
+ --line: #1820441c;
+ --ink:#151727;
+ --accent:#4649cb;
+ --muted:#505972;
+ background: radial-gradient(ellipse 40% 50% at 39% 34%,#65bafc21,transparent),radial-gradient(ellipse 36% 48% at 63% 32%,#bc8aff26,transparent),linear-gradient(165deg,#fff,#f7f8ff 60%,#fff);
+}
+.app.night {
+ --ink:#f4f4ff;--line:#ffffff24;--muted:#b1b5ce;--accent:#a8b8ff;
+ background:radial-gradient(ellipse at 47% 30%,#18234d,transparent 45%),radial-gradient(ellipse at 65% 38%,#251943,transparent 45%),#090b13;
+}
+nav,aside a,.composer,.suggest button,.grid section,.jobs section,.jobs textarea,.tools label {
+ background:var(--surface);backdrop-filter:blur(22px);box-shadow:var(--shadow)
+}
+.app .composer{box-shadow:0 14px 50px -18px #44468b40,0 1px 4px #29295b0a;transition:box-shadow .28s}
+.app .composer:focus-within {border-color:#8f94eb;box-shadow:0 0 0 4px #788aff1c,0 22px 60px -25px #615dd958}
+.chat .bar strong{gap:0.65rem}
+.composer textarea{max-height:160px;field-sizing:content}
+button:not(:disabled):hover {transform:translateY(-1px)}
+.suggest button:hover:not(:disabled){border-color:#8c93e1}
+.grid section:has(input:checked){outline:2px solid var(--accent)}
+.grid section {transition:transform .22s}
+@media(hover:hover){.grid section:hover{transform:translateY(-3px)}}
+h2{font-weight:570}
+header,footer{max-width:1640px;margin-inline:auto;width:100%}
+@media(prefers-reduced-motion:reduce){.app *, .app *::before,.app *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}}
