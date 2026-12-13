@@ -293,3 +293,8 @@ header .brand b {
     animation: none !important;
   }
 }
+footer{grid-template-columns:1fr auto auto;gap:18px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stats>div{padding:12px;border-radius:14px;background:var(--wash)}
+.stats strong{font-size:22px}
+@media(max-width:600px){footer{gap:6px}footer button{font-size:12px;padding:5px}footer span{font-size:11px}}

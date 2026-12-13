@@ -1,3 +1,4 @@
+import { Activity } from "./Activity";
 import { Recruiter, type Profile } from "./Recruiter";
 import { Tailor } from "./Tailor";
 import { Library, useChats } from "./Library";
@@ -1012,6 +1013,7 @@ function App() {
       )}
       <footer>
         <span>Saurabh Raj Shekhar · NSUT</span>
+        <Activity request={() => get("/api/activity")} />
         <a
           href="https://github.com/Zephyrex21"
           target="_blank"

@@ -218,3 +218,12 @@ def test_brief_local():
     data=client.post("/api/brief",json={"required":["RAG"]}).json()
     assert not data["generated"]
     assert data["items"][0]["name"]=="Agentic RAG Assistant"
+
+
+def test_activity():
+    before=client.get("/api/activity").json()["counts"]["roles"]
+    client.post("/api/job-match",json={"description":"no-personal-data-123"})
+    res=client.get("/api/activity")
+    assert res.json()["counts"]["roles"]==before+1
+    assert "no-personal-data" not in res.text
+    assert "no-store" in res.headers["cache-control"]

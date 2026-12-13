@@ -30,6 +30,16 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 hits = defaultdict(deque)
+started = time.monotonic()
+counts = {name: 0 for name in ("sessions", "questions", "roles", "briefs", "failures", "fallbacks", "answers")}
+tracked = {"/api/profile": "sessions", "/api/chat": "questions", "/api/job-match": "roles", "/api/brief": "briefs"}
+
+
+@app.get("/api/activity")
+def activity():
+    return JSONResponse({"minutes": int((time.monotonic()-started)/60), "counts": counts.copy()},
+                        headers={"Cache-Control":"no-store"})
+
 
 
 @app.middleware("http")
@@ -53,7 +63,16 @@ async def limit(request: Request, call_next):
         if len(q) >= 30:
             return JSONResponse({"detail": "Try again in a minute"}, 429)
         q.append(now)
-    return await call_next(request)
+    metric = tracked.get(request.url.path)
+    try:
+        response = await call_next(request)
+    except Exception:
+        if metric:
+            counts["failures"] += 1
+        raise
+    if metric:
+        counts[metric if response.status_code < 400 else "failures"] += 1
+    return response
 
 
 class Strict(BaseModel):
@@ -439,6 +458,7 @@ async def stream(query):
         httpx.HTTPError,
         TimeoutError,
     ) as exc:
+        counts["fallbacks"] += 1
         code = (
             exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
         )
@@ -483,6 +503,7 @@ async def stream(query):
     for chunk in re.findall(r"\S+\s*", answer):
         yield event("text", chunk)
         await asyncio.sleep(0.008)
+    counts["answers"] += 1
     yield event("sources", refs(pool))
     yield event("done")
 
