@@ -1,0 +1,228 @@
+/* Only the transcript scrolls while a conversation is open. */
+.app.chatting {
+  height: var(--visible-height, 100dvh);
+  min-height: 0;
+  overflow: hidden;
+}
+.chatting footer {
+  display: none;
+}
+.chatting header {
+  height: 74px;
+  flex: none;
+}
+.chatting .chat {
+  width: min(820px, 92%);
+  min-height: 0;
+  height: auto;
+  flex: 1;
+  justify-content: flex-start;
+  padding: 0 0 max(8px, env(safe-area-inset-bottom));
+}
+.chat > .bar,
+.chat .composer,
+.chat > small {
+  flex: none;
+}
+.chat .thread {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px 4px 22px;
+  outline-offset: -2px;
+}
+.thread,
+.history,
+.chat textarea {
+  scrollbar-width: none;
+}
+.thread::-webkit-scrollbar,
+.history::-webkit-scrollbar,
+.chat textarea::-webkit-scrollbar {
+  display: none;
+}
+.chat .composer {
+  padding: 10px 14px;
+  border-radius: 24px;
+}
+.chat .composer textarea {
+  display: block;
+  padding: 4px;
+  margin-bottom: 6px;
+  min-height: 34px;
+  height: 34px;
+  max-height: min(120px, 18dvh);
+}
+@supports (field-sizing: content) {
+  .chat .composer textarea {
+    height: auto;
+  }
+}
+.chat > small[role="status"] {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.composer {
+  z-index: 2;
+  position: relative;
+}
+.composer .latest {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 36px;
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: 0 4px 16px #41137b26;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.choice:has([aria-expanded="true"]) {
+  z-index: 5;
+}
+.choice {
+  position: relative;
+  min-width: 0;
+}
+.choiceTrigger {
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 7px 12px;
+  font-size: 13px;
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
+}
+.choiceTrigger span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.choice svg {
+  flex-shrink: 0;
+}
+.choiceTrigger[aria-expanded="true"] {
+  color: var(--accent);
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.choiceTrigger[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.voice .choiceTrigger {
+  border: 0;
+  background: transparent;
+  gap: 4px;
+  font-size: 12px;
+}
+.choice [role="listbox"] {
+  position: absolute;
+  z-index: 10;
+  width: min(228px, calc(100vw - 24px));
+  padding: 5px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  background: linear-gradient(
+    130deg,
+    color-mix(in srgb, var(--wash) 55%, var(--panel)),
+    var(--panel) 70%
+  );
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 12px 42px -10px #35145342,
+    0 2px 6px #1b123410;
+  border-radius: 18px;
+  outline: none;
+}
+.voice [role="listbox"] {
+  width: 154px;
+}
+.choice [role="option"] {
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 12px;
+}
+.choice [aria-selected="true"] {
+  background: linear-gradient(105deg, #9956ff29, #ff779c22, #ffa9451a);
+  color: var(--accent);
+}
+.choice [role="option"]:hover {
+  background-color: var(--wash);
+}
+.choice [role="listbox"]:focus-visible [data-focus="true"] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+@media (max-width: 850px) {
+  .chatting header {
+    height: 104px;
+  }
+}
+@media (max-width: 540px) {
+  .chatting .chat {
+    width: 94%;
+  }
+  .chat .composer {
+    padding: 8px 10px;
+    border-radius: 19px;
+  }
+  .composer .bar {
+    gap: 3px;
+  }
+  .voice {
+    gap: 0;
+  }
+  .composer .choiceTrigger {
+    padding: 7px 8px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .composer .voice .choiceTrigger {
+    padding-inline: 5px;
+  }
+  .composer .send {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    padding: 6px;
+  }
+}
+@media (max-height: 520px) {
+  .chatting header {
+    height: 46px;
+    display: flex;
+    justify-content: center;
+    padding: 0;
+  }
+  .chatting header > .brand,
+  .chatting header aside {
+    display: none;
+  }
+  .chatting .chat > .bar {
+    height: 32px;
+  }
+  .chatting .composer {
+    padding-block: 4px;
+  }
+  .chatting .composer textarea {
+    margin-bottom: 0;
+  }
+  .chatting .history {
+    max-height: 15vh;
+  }
+}

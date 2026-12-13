@@ -1,3 +1,4 @@
+import { Choice } from "./Choice";
 import { useState } from "react";
 import type { Project } from "./Project";
 import { ArrowUpRight } from "lucide-react";
@@ -47,20 +48,18 @@ export function Studio({
         Choose a skill, follow its project links and explore a discussion
         question.
       </p>
-      <label className="picker">
+      <div className="picker">
         Skill
-        <select
+        <Choice
+          label="Skill"
           value={skill}
-          onChange={(e) => {
-            select(e.target.value);
+          options={skills}
+          onChange={(v) => {
+            select(v);
             pick("");
           }}
-        >
-          {skills.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
       <div className="network" aria-label="Skill to project connections">
         <strong>{skill}</strong>
         <div>

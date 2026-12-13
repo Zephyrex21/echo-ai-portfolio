@@ -1,3 +1,4 @@
+import { Choice } from "./Choice";
 import { Voice, ReadAloud } from "./Voice";
 import { Studio } from "./Studio";
 import { Report, type Requirement as Row } from "./Report";
@@ -26,11 +27,12 @@ import {
   UserRound,
   CodeXml,
   GitCompare,
-  ChevronDown,
+  ArrowDown,
   FileText,
 } from "lucide-react";
 import "./style.css";
 import "./polish.css";
+import "./conversation.css";
 
 type Link = { label: string; url: string };
 type Turn = {
@@ -119,6 +121,14 @@ function App() {
   const [historyOpen, toggleHistory] = useState(false);
   const editor = useRef<HTMLTextAreaElement>(null);
   const stick = useRef(true);
+  const [away, setAway] = useState(false);
+  const thread = useRef<HTMLElement>(null);
+  function latest() {
+    stick.current = true;
+    setAway(false);
+    const pane = thread.current;
+    if (pane) pane.scrollTop = pane.scrollHeight;
+  }
   function exportChat() {
     const file = new Blob(
       [
@@ -143,8 +153,7 @@ function App() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  const controller = useRef<AbortController | null>(null),
-    end = useRef<HTMLDivElement>(null);
+  const controller = useRef<AbortController | null>(null);
   const [catalogError, catalogFailed] = useState(false);
   useEffect(() => {
     let active = true;
@@ -209,14 +218,13 @@ function App() {
     };
   }, [attempt]);
   useEffect(() => {
-    if (stick.current && messages.length && tab === 0)
-      end.current?.scrollIntoView({ block: "end" });
+    if (stick.current && messages.length && tab === 0) latest();
   }, [messages, tab]);
   async function send(question: string, view = mode, prior = messages) {
     if (!question.trim() || busy || !ready) return;
     const ctrl = new AbortController();
     controller.current = ctrl;
-    stick.current = true;
+    latest();
     toggleHistory(false);
     const history = prior
       .filter((m) => !m.error)
@@ -294,6 +302,29 @@ function App() {
     }
   }
   const active = !!messages.length;
+  const chatting = active && tab === 0;
+  useEffect(() => {
+    if (!chatting || !thread.current) return;
+    const resize = new ResizeObserver(() => {
+      if (stick.current) latest();
+    });
+    resize.observe(thread.current);
+    const view = window.visualViewport;
+    function fit() {
+      if (view && view.scale === 1)
+        document.documentElement.style.setProperty(
+          "--visible-height",
+          view.height + "px",
+        );
+    }
+    fit();
+    view?.addEventListener("resize", fit);
+    return () => {
+      resize.disconnect();
+      view?.removeEventListener("resize", fit);
+      document.documentElement.style.removeProperty("--visible-height");
+    };
+  }, [chatting]);
   const filtered = cards.filter((c) =>
     [c.name, c.value, ...c.skills]
       .join(" ")
@@ -301,7 +332,9 @@ function App() {
       .includes(filter.toLowerCase()),
   );
   return (
-    <div className={dark ? "app night" : "app"}>
+    <div
+      className={"app" + (dark ? " night" : "") + (chatting ? " chatting" : "")}
+    >
       {status === "Connection failed" && (
         <div className="retry" role="alert">
           ECHO could not reach the API.
@@ -458,12 +491,15 @@ function App() {
                 </div>
               )}
               <section
+                ref={thread}
+                tabIndex={0}
                 className="thread"
                 aria-label="Conversation"
                 onScroll={(e) => {
                   const el = e.currentTarget;
                   stick.current =
-                    el.scrollHeight - el.scrollTop - el.clientHeight < 56;
+                    el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+                  setAway(!stick.current);
                 }}
               >
                 {messages.map((m, i) =>
@@ -568,26 +604,28 @@ function App() {
                     </article>
                   ),
                 )}
-                <div ref={end} />
               </section>
             </>
           )}
-          {active && (
-            <button
-              className="latest"
-              onClick={() => {
-                stick.current = true;
-                end.current?.scrollIntoView({ block: "end" });
-              }}
-            >
-              Jump to latest ↓
-            </button>
-          )}
           <div className="composer">
+            {active && away && (
+              <button
+                className="latest"
+                title="Jump to latest"
+                aria-label="Jump to latest"
+                onClick={latest}
+              >
+                <ArrowDown size={17} />
+              </button>
+            )}
             <textarea
               ref={editor}
               aria-label="Ask ECHO"
-              placeholder="Ask about projects, skills or experience…"
+              placeholder={
+                active
+                  ? "Ask a follow-up…"
+                  : "Ask about projects, skills or experience…"
+              }
               maxLength={1800}
               value={input}
               onChange={(e) => type(e.target.value)}
@@ -603,31 +641,30 @@ function App() {
               }}
             />
             <div className="bar">
-              <label>
-                {mode === "Recruiter" ? (
-                  <UserRound size={16} />
-                ) : (
-                  <CodeXml size={16} />
-                )}
-                <select
-                  aria-label="Answer mode"
-                  value={mode}
-                  onChange={(e) => {
-                    const selection = e.target.value;
-                    if (selection === "Interview Studio") page(3);
-                    else if (selection === "Job Intelligence") page(2);
-                    else setMode(selection);
-                  }}
-                >
-                  <option>General</option>
-                  <option>Recruiter</option>
-                  <option>Technical</option>
-                  <option>Project Expert</option>
-                  <option>Job Intelligence</option>
-                  <option>Interview Studio</option>
-                </select>
-                <ChevronDown size={14} />
-              </label>
+              <Choice
+                label="Answer mode"
+                value={mode}
+                icon={
+                  mode === "Recruiter" ? (
+                    <UserRound size={16} />
+                  ) : (
+                    <CodeXml size={16} />
+                  )
+                }
+                options={[
+                  "General",
+                  "Recruiter",
+                  "Technical",
+                  "Project Expert",
+                  "Job Intelligence",
+                  "Interview Studio",
+                ]}
+                onChange={(selection) => {
+                  if (selection === "Interview Studio") page(3);
+                  else if (selection === "Job Intelligence") page(2);
+                  else setMode(selection);
+                }}
+              />
               {!busy && (
                 <Voice
                   language={language}
@@ -668,7 +705,7 @@ function App() {
               : !ready
                 ? ""
                 : status.endsWith("Groq")
-                  ? "Questions may be sent to Groq."
+                  ? "· Questions may be sent to Groq."
                   : "· Answers use documented evidence."}
           </small>
         </main>

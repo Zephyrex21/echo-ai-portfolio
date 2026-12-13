@@ -1,3 +1,4 @@
+import { Choice } from "./Choice";
 import { useRef, useState, useEffect } from "react";
 import { Mic, MicOff, Volume2, Square } from "lucide-react";
 type Recognizer = {
@@ -71,15 +72,15 @@ export function Voice({
   }
   return (
     <div className="voice">
-      <select
-        aria-label="Voice language"
+      <Choice
+        label="Voice language"
         value={language}
         disabled={listening}
-        onChange={(e) => change(e.target.value)}
-      >
-        <option value="en-IN">EN</option>
-        <option value="hi-IN">हिं</option>
-      </select>
+        onChange={change}
+        options={["en-IN", "hi-IN"]}
+        names={{ "en-IN": "English", "hi-IN": "हिन्दी" }}
+        short={language === "hi-IN" ? "हिं" : "EN"}
+      />
       {Recognition && (
         <button
           aria-label={listening ? "Stop listening" : "Dictate question"}
