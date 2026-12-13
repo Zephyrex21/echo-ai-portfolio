@@ -10,6 +10,7 @@ import { Studio } from "./Studio";
 import { Report, type Requirement as Row } from "./Report";
 import { Comparison, ProjectDetails, type Project as Card } from "./Project";
 import { lazy, Suspense } from "react";
+const Lab = lazy(() => import("./Lab"));
 const Answer = lazy(() => import("./Answer"));
 import { Palette } from "./Palette";
 import "@fontsource-variable/inter";
@@ -42,6 +43,7 @@ import "./polish.css";
 import "./conversation.css";
 import "./motion.css";
 import "./identity.css";
+import "./lab.css";
 
 type Link = { label: string; url: string };
 export type Turn = {
@@ -415,6 +417,7 @@ function App() {
       document.documentElement.style.removeProperty("--visible-height");
     };
   }, [chatting]);
+  const [view, openView] = useState("Catalog");
   const [category, selectCategory] = useState("All");
   function group(c: Card) {
     if (
@@ -531,6 +534,7 @@ function App() {
                 cards.map((c) => [
                   c.name,
                   () => {
+                    openView("Catalog");
                     selectCategory("All");
                     search(c.name);
                     page(1);
@@ -865,105 +869,128 @@ function App() {
       ) : tab === 1 ? (
         <main className="explore">
           <h2>Projects</h2>
-          <p>
-            Choose two projects to compare, or open a walkthrough to explore the
-            design.
-          </p>
-          <div className="tools">
-            <label>
-              <Search size={18} />
-              <input
-                aria-label="Search projects"
-                placeholder="Search projects"
-                value={filter}
-                onChange={(e) => search(e.target.value)}
-              />
-            </label>
-            <button
-              className="primary"
-              disabled={pair.length !== 2 || busy || !ready}
-              onClick={() => {
-                setMode("Technical");
-                send("Compare " + pair.join(" and "), "Technical");
-              }}
-            >
-              Compare ({pair.length}/2)
-            </button>
-          </div>
-          <div className="slices">
-            {["All", "Featured", "AI & data", "Systems", "Web & tools"].map(
-              (k) => (
-                <button
-                  key={k}
-                  aria-pressed={category === k}
-                  onClick={() => selectCategory(k)}
-                >
-                  {k}
-                </button>
-              ),
-            )}
-            <small>{filtered.length} projects</small>
-          </div>
-          {pair.length > 0 && (
-            <button onClick={() => pick([])}>
-              Clear selection · {pair.join(" + ")}
-            </button>
-          )}
-          {pair.length === 2 && (
-            <Comparison projects={cards.filter((c) => pair.includes(c.name))} />
-          )}
-          <div className="grid">
-            {filtered.map((c) => (
-              <section key={c.id} className={c.featured ? "spotlight" : ""}>
-                <div className="featureMark">
-                  <ProjectIcon id={c.id} />
-                  <span>{group(c)}</span>
-                  {c.featured && <span className="featuredTag">Featured</span>}
-                </div>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={pair.includes(c.name)}
-                    disabled={pair.length === 2 && !pair.includes(c.name)}
-                    onChange={(e) =>
-                      pick(
-                        e.target.checked
-                          ? [...pair, c.name]
-                          : pair.filter((n) => n !== c.name),
-                      )
-                    }
-                  />
-                  {c.name}
-                </label>
-
-                <p>
-                  {c.id === "agentic-rag-assistant"
-                    ? "Combines keyword and vector search, reranks passages and checks answers against citations."
-                    : c.id === "cryptex-file-sharing"
-                      ? "Shares files using tokens, visibility controls and optional end-to-end encryption."
-                      : c.value.split(". ")[0].replace(/\.$/, "") + "."}
-                </p>
-                <small>{c.skills.slice(0, 4).join(" · ")}</small>
-                <div className="projectActions">
-                  <ProjectDetails
-                    disabled={!ready || busy}
-                    project={c}
-                    ask={(text) => send(text, "Technical")}
-                  />
-
-                  <button
-                    aria-label={"Ask ECHO about " + c.name}
-                    className="askProject"
-                    disabled={busy || !ready}
-                    onClick={() => send("Explain " + c.name, "Technical")}
-                  >
-                    Ask ECHO <ArrowUpRight size={15} />
-                  </button>
-                </div>
-              </section>
+          <div className="labTabs" aria-label="Project views">
+            {["Catalog", "Playgrounds"].map((v) => (
+              <button
+                key={v}
+                aria-pressed={v === view}
+                onClick={() => openView(v)}
+              >
+                {v}
+              </button>
             ))}
           </div>
-          {!filtered.length && <p>No matching projects.</p>}
+          {view !== "Catalog" ? (
+            <Suspense fallback={<p>Loading tools…</p>}>
+              <Lab view={view} cards={cards} />
+            </Suspense>
+          ) : (
+            <>
+              <p>
+                Choose two projects to compare, or open a walkthrough to explore
+                the design.
+              </p>
+              <div className="tools">
+                <label>
+                  <Search size={18} />
+                  <input
+                    aria-label="Search projects"
+                    placeholder="Search projects"
+                    value={filter}
+                    onChange={(e) => search(e.target.value)}
+                  />
+                </label>
+                <button
+                  className="primary"
+                  disabled={pair.length !== 2 || busy || !ready}
+                  onClick={() => {
+                    setMode("Technical");
+                    send("Compare " + pair.join(" and "), "Technical");
+                  }}
+                >
+                  Compare ({pair.length}/2)
+                </button>
+              </div>
+              <div className="slices">
+                {["All", "Featured", "AI & data", "Systems", "Web & tools"].map(
+                  (k) => (
+                    <button
+                      key={k}
+                      aria-pressed={category === k}
+                      onClick={() => selectCategory(k)}
+                    >
+                      {k}
+                    </button>
+                  ),
+                )}
+                <small>{filtered.length} projects</small>
+              </div>
+              {pair.length > 0 && (
+                <button onClick={() => pick([])}>
+                  Clear selection · {pair.join(" + ")}
+                </button>
+              )}
+              {pair.length === 2 && (
+                <Comparison
+                  projects={cards.filter((c) => pair.includes(c.name))}
+                />
+              )}
+              <div className="grid">
+                {filtered.map((c) => (
+                  <section key={c.id} className={c.featured ? "spotlight" : ""}>
+                    <div className="featureMark">
+                      <ProjectIcon id={c.id} />
+                      <span>{group(c)}</span>
+                      {c.featured && (
+                        <span className="featuredTag">Featured</span>
+                      )}
+                    </div>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={pair.includes(c.name)}
+                        disabled={pair.length === 2 && !pair.includes(c.name)}
+                        onChange={(e) =>
+                          pick(
+                            e.target.checked
+                              ? [...pair, c.name]
+                              : pair.filter((n) => n !== c.name),
+                          )
+                        }
+                      />
+                      {c.name}
+                    </label>
+
+                    <p>
+                      {c.id === "agentic-rag-assistant"
+                        ? "Combines keyword and vector search, reranks passages and checks answers against citations."
+                        : c.id === "cryptex-file-sharing"
+                          ? "Shares files using tokens, visibility controls and optional end-to-end encryption."
+                          : c.value.split(". ")[0].replace(/\.$/, "") + "."}
+                    </p>
+                    <small>{c.skills.slice(0, 4).join(" · ")}</small>
+                    <div className="projectActions">
+                      <ProjectDetails
+                        disabled={!ready || busy}
+                        project={c}
+                        ask={(text) => send(text, "Technical")}
+                      />
+
+                      <button
+                        aria-label={"Ask ECHO about " + c.name}
+                        className="askProject"
+                        disabled={busy || !ready}
+                        onClick={() => send("Explain " + c.name, "Technical")}
+                      >
+                        Ask ECHO <ArrowUpRight size={15} />
+                      </button>
+                    </div>
+                  </section>
+                ))}
+              </div>
+              {!filtered.length && <p>No matching projects.</p>}
+            </>
+          )}
         </main>
       ) : tab === 4 ? (
         profile ? (

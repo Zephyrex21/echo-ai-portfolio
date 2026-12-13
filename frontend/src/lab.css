@@ -1,0 +1,202 @@
+.labTabs,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0;
+}
+.labTabs {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+.labTabs button,
+.chips button {
+  font-size: 13px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  background: var(--surface);
+}
+.labTabs [aria-pressed="true"],
+.chips [aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--ink);
+}
+.labPair {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 2.4fr);
+  gap: 20px;
+  align-items: start;
+  margin-block: 22px;
+}
+.labMenu {
+  display: grid;
+  gap: 6px;
+}
+.labMenu button {
+  text-align: left;
+  justify-content: start;
+  padding: 10px;
+  gap: 12px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+}
+.labMenu button[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.labMenu .projectIcon {
+  color: white;
+  border-radius: 11px;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 8px;
+}
+.labPanel,
+.inspector {
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: clamp(16px, 2vw, 27px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  animation: appear 0.33s ease;
+}
+.labPanel h3 {
+  font-size: clamp(21px, 3vw, 29px);
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  margin: 8px 0;
+}
+.labPanel h4 {
+  margin: 16px 0 8px;
+}
+.labPanel p,
+.labPanel label,
+.labPanel output,
+.labPanel summary {
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 10px 0;
+}
+.labPanel article {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.labPanel small,
+.inspector small {
+  color: var(--muted);
+}
+.labPanel input:not([type]),
+.labPanel input[type="text"],
+.labPanel textarea {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  width: 100%;
+  margin: 8px 0;
+}
+.labPanel input[type="checkbox"] {
+  flex: none;
+  accent-color: var(--accent);
+}
+.labPanel a,
+.labPanel button:not(.primary) {
+  color: var(--accent);
+}
+.labPanel .chips [aria-pressed="true"]:not(.primary) {
+  color: var(--bg);
+}
+.labPanel pre,
+.labPanel output {
+  display: block;
+  padding: 16px;
+  border-radius: 15px;
+  background: var(--wash);
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+.labPanel > a {
+  margin-top: 24px;
+}
+.bars > div {
+  display: grid;
+  grid-template-columns: 65px 1fr 50px;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  font-size: 14px;
+}
+.bars i {
+  height: 13px;
+  background: linear-gradient(100deg, #6856de, #c440c2, #f18a67);
+  display: block;
+  border-radius: 12px;
+  transition: width 0.4s;
+}
+.bars b {
+  background: none;
+  color: var(--ink);
+  width: auto;
+  height: auto;
+  font-size: 14px;
+}
+.pixelPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  max-width: 480px;
+}
+.pixels {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  background: var(--wash);
+}
+.pixels button,
+.pixels span {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12%;
+}
+.pixels button[aria-pressed="true"] {
+  background: var(--accent);
+}
+.routes {
+  width: min(100%, 400px);
+  display: block;
+  margin: auto;
+  fill: var(--ink);
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .labPair {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .labMenu {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .labMenu button {
+    font-size: 12px;
+    padding: 5px;
+    gap: 5px;
+  }
+  .labMenu .projectIcon {
+    width: 24px;
+    height: 24px;
+    padding: 4px;
+    border-radius: 8px;
+  }
+  .labTabs button {
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+}
