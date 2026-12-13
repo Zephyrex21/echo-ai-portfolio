@@ -8,6 +8,8 @@ with sync_playwright() as pw:
     p.set_default_timeout(12000)
     errors = []
     p.on("pageerror", lambda e: errors.append(str(e)))
+    p.route("**/health", lambda route: route.fulfill(status=503,body="Starting"), times=1)
+    p.route("**/api/projects", lambda route: route.abort(), times=1)
     p.goto("http://127.0.0.1:5173")
     p.wait_for_selector("text=Local search")
 

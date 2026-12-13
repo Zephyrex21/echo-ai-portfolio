@@ -41,6 +41,7 @@ type Turn = {
   fallback?: string;
 };
 const api = import.meta.env.VITE_API_URL || "";
+let origin = api;
 const tabs = ["Ask ECHO", "Projects", "Job Intelligence", "Studio"];
 const suggestions = [
   [UserRound, "Candidate overview", "Give me a candidate overview"],
@@ -67,7 +68,7 @@ function Sources({ links }: { links: Link[] }) {
 }
 async function get(path: string, body?: unknown, signal?: AbortSignal) {
   const res = await fetch(
-    api + path,
+    origin + path,
     body
       ? {
           method: "POST",
@@ -75,7 +76,7 @@ async function get(path: string, body?: unknown, signal?: AbortSignal) {
           body: JSON.stringify(body),
           signal,
         }
-      : { signal },
+      : { signal, cache: "no-store" },
   );
   if (!res.ok)
     throw Error(
@@ -144,36 +145,67 @@ function App() {
   }
   const controller = useRef<AbortController | null>(null),
     end = useRef<HTMLDivElement>(null);
+  const [catalogError, catalogFailed] = useState(false);
   useEffect(() => {
-    const connection = new AbortController();
-    const warming = setTimeout(() => setStatus("Starting the API…"), 4000);
-    const deadline = setTimeout(() => connection.abort(), 85000);
     let active = true;
+    let timer: number;
+    let connection = new AbortController();
+    const start = Date.now();
+    catalogFailed(false);
     setStatus("Connecting");
-    Promise.all(
-      ["/health", "/api/projects", "/api/profile"].map(async (path) =>
-        (await get(path, undefined, connection.signal)).json(),
-      ),
-    )
-      .then(([h, c]) => {
+    const warming = setTimeout(() => setStatus("Starting ECHO…"), 3500);
+    let connected = false;
+    async function connect(round: number) {
+      connection = new AbortController();
+      const deadline = setTimeout(
+        () => connection.abort(),
+        Math.min(16000, Math.max(1000, 90000 - (Date.now() - start))),
+      );
+      const catalogOnly = connected;
+      try {
+        if (!catalogOnly) {
+          const health = await (
+            await get("/health", undefined, connection.signal)
+          ).json();
+          if (!active) return;
+          if (!health.ready || !["Groq", "Local"].includes(health.engine))
+            throw Error();
+          connected = true;
+          clearTimeout(warming);
+          setStatus(health.engine === "Local" ? "Local search" : "Groq");
+          setReady(true);
+        }
+        const projects = await (
+          await get("/api/projects", undefined, connection.signal)
+        ).json();
+        if (!Array.isArray(projects) || !projects.length) throw Error();
+        if (active) setCards(projects);
+      } catch {
         if (!active) return;
-        if (!h.ready || !Array.isArray(c)) throw Error();
-        setCards(c);
-        setReady(true);
-        setStatus(h.engine === "Local" ? "Local search" : h.engine);
-      })
-      .catch(() => {
-        if (active) setStatus("Connection failed");
-      })
-      .finally(() => {
-        clearTimeout(warming);
+        if (Date.now() - start >= 88000) {
+          clearTimeout(warming);
+          if (connected) catalogFailed(true);
+          else setStatus("Connection failed");
+          return;
+        }
+        if (!connected) {
+          origin = origin ? "" : api;
+          setStatus("Reconnecting…");
+        }
+        timer = window.setTimeout(
+          () => connect(round + 1),
+          Math.min(5000, 800 * 2 ** round),
+        );
+      } finally {
         clearTimeout(deadline);
-      });
+      }
+    }
+    void connect(0);
     return () => {
       active = false;
       connection.abort();
       clearTimeout(warming);
-      clearTimeout(deadline);
+      clearTimeout(timer);
     };
   }, [attempt]);
   useEffect(() => {
@@ -276,6 +308,22 @@ function App() {
           <button onClick={() => retry((n) => n + 1)}>Try again</button>
         </div>
       )}
+      {(tab === 1 || tab === 3) &&
+        !cards.length &&
+        status !== "Connection failed" && (
+          <div role="status" className="retry">
+            {catalogError ? (
+              <>
+                Projects unavailable.{" "}
+                <button onClick={() => retry((n) => n + 1)}>
+                  Retry projects
+                </button>
+              </>
+            ) : (
+              "Loading projects…"
+            )}
+          </div>
+        )}
       <header>
         <button className="brand" onClick={() => page(0)}>
           <b>
