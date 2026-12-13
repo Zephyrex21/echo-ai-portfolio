@@ -129,3 +129,189 @@ export function ReadAloud({
     </button>
   );
 }
+
+import { Headphones, X } from "lucide-react";
+import { Orb } from "./Orb";
+import { audioLevel } from "./level";
+
+export function Talk({
+  language,
+  send,
+  cancel,
+  disabled,
+}: {
+  language: string;
+  send: (text: string) => Promise<string | undefined>;
+  cancel: () => void;
+  disabled: boolean;
+}) {
+  const [status, show] = useState("Ready");
+  const [caption, display] = useState("");
+  const popup = useRef<HTMLDialogElement>(null);
+  const end = useRef<() => void>(() => {});
+  const latest = useRef(send);
+  latest.current = send;
+  const running = useRef(false);
+  useEffect(() => {
+    function pause() {
+      if (document.hidden && running.current) end.current();
+    }
+    document.addEventListener("visibilitychange", pause);
+    return () => {
+      document.removeEventListener("visibilitychange", pause);
+      end.current();
+    };
+  }, []);
+  async function start() {
+    if (!Recognition || running.current) return;
+    running.current = true;
+    let closed = false,
+      pending = false,
+      frame = 0,
+      timer = 0;
+    let capture: MediaStream | undefined,
+      ctx: AudioContext | undefined,
+      listener: Recognizer | undefined;
+    function finish(message = "Paused") {
+      if (closed) return;
+      closed = true;
+      running.current = false;
+      if (pending) cancel();
+      listener?.abort();
+      window.speechSynthesis?.cancel();
+      capture?.getTracks().forEach((t) => t.stop());
+      void ctx?.close();
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      audioLevel.current = 0;
+      show(message);
+    }
+    end.current = finish;
+    display("");
+    show("Starting microphone…");
+    try {
+      ctx = new AudioContext();
+      await ctx.resume();
+      if (closed) return;
+      capture = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true },
+      });
+      if (closed) {
+        capture.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
+      ctx.createMediaStreamSource(capture).connect(analyser);
+      const samples = new Uint8Array(analyser.fftSize);
+      function tick() {
+        analyser.getByteTimeDomainData(samples);
+        const rms = Math.sqrt(
+          samples.reduce((n, s) => n + (s - 128) ** 2, 0) / samples.length,
+        );
+        audioLevel.current =
+          0.7 * audioLevel.current + 0.3 * Math.min(1, rms / 16);
+        frame = requestAnimationFrame(tick);
+      }
+      tick();
+      function listen() {
+        if (closed || !Recognition) return;
+        if (document.hidden) return finish();
+        try {
+          const rec = new Recognition();
+          listener = rec;
+          rec.lang = language;
+          let received = false;
+          rec.onend = () => {
+            if (!received)
+              finish("No speech detected. Start again when ready.");
+          };
+          rec.onerror = () => {
+            if (!received)
+              finish("Speech input stopped. Check permissions or use text.");
+          };
+          rec.onresult = async (e) => {
+            if (received || closed) return;
+            const question = e.results[0][0].transcript.trim().slice(0, 1800);
+            if (!question) return finish();
+            received = true;
+            rec.abort();
+            display(question);
+            show("Thinking");
+            pending = true;
+            const text = await latest.current(question);
+            pending = false;
+            if (closed) return;
+            if (!text) return finish("Answer interrupted. Try again.");
+            display(text);
+            show("Speaking");
+            const speech = new SpeechSynthesisUtterance(
+              text.replace(/[*#`]/g, ""),
+            );
+            speech.lang = language;
+            speech.onend = () => {
+              if (!closed) timer = window.setTimeout(listen, 350);
+            };
+            speech.onerror = () =>
+              finish("Playback unavailable. Your answer is in chat.");
+            speechSynthesis.speak(speech);
+          };
+          rec.start();
+          show("Listening");
+        } catch {
+          finish("Could not start speech recognition.");
+        }
+      }
+      listen();
+    } catch {
+      finish("Microphone unavailable. Check browser permissions.");
+    }
+  }
+  if (
+    !Recognition ||
+    !window.speechSynthesis ||
+    !navigator.mediaDevices?.getUserMedia
+  )
+    return null;
+  return (
+    <>
+      <button
+        disabled={disabled}
+        className="talkButton"
+        title="Voice conversation"
+        aria-label="Voice conversation"
+        onClick={() => popup.current?.showModal()}
+      >
+        <Headphones size={18} />
+      </button>
+      <dialog
+        ref={popup}
+        className="sheet talk"
+        onClose={() => end.current()}
+        aria-label="Voice conversation"
+      >
+        <div className="bar">
+          <h3>Voice conversation</h3>
+          <button
+            aria-label="Close voice"
+            onClick={() => popup.current?.close()}
+          >
+            <X size={18} />
+          </button>
+        </div>
+        <Orb state={status.toLowerCase()} />
+        <strong role="status">{status}</strong>
+        <p>
+          {caption ||
+            "Spoken questions are sent automatically until paused. Browser speech services may process audio remotely. ECHO uses the microphone level locally to animate the orb."}
+        </p>
+        <button
+          className="primary"
+          onClick={() => (running.current ? end.current() : start())}
+        >
+          {running.current ? "Pause voice" : "Start voice"}
+        </button>
+      </dialog>
+    </>
+  );
+}

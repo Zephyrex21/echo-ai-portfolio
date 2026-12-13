@@ -1,3 +1,4 @@
+import { audioLevel } from "./level";
 import { memo, useEffect, useRef } from "react";
 
 const vertex = `
@@ -14,7 +15,7 @@ uniform float time, energy;
 uniform vec2 gaze;
 void main(){
  float t=time;
- vec2 p=uv-gaze*.035;
+ vec2 p=(uv-gaze*.035)/(1.+energy*.047);
  float r=length(p);
  if(r>.99) discard;
  float a=atan(p.y,p.x+.00001);
@@ -120,15 +121,17 @@ function drawOrb(canvas: HTMLCanvasElement) {
       last = now;
       const state = canvas.dataset.state;
       const power =
-        state === "thinking"
-          ? 1
-          : state === "typing"
-            ? 0.52
-            : state === "speaking" || state === "listening"
-              ? 0.85
-              : state === "responding"
-                ? 0.68
-                : 0;
+        state === "listening"
+          ? 0.25 + audioLevel.current * 1.25
+          : state === "thinking"
+            ? 1
+            : state === "typing"
+              ? 0.52
+              : state === "speaking"
+                ? 0.85
+                : state === "responding"
+                  ? 0.68
+                  : 0;
       t += dt * (0.00084 + power * 0.0011);
       x += (dx - x) * 0.06;
       y += (dy - y) * 0.06;

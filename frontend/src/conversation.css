@@ -431,3 +431,9 @@
     display: none;
   }
 }
+.talk{text-align:center}
+.talk .pearl:not(.compact){width:155px}
+.talk strong,.talk button.primary{justify-content:center}
+.talk p{max-height:18vh;overflow:auto}
+.talkButton{padding:6px}
+@media(max-width:540px){.chat .voice button,.composer .talkButton{padding-inline:4px}}

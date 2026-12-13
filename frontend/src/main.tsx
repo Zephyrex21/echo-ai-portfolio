@@ -1,7 +1,7 @@
 import { Tailor } from "./Tailor";
 import { Library, useChats } from "./Library";
 import { Choice } from "./Choice";
-import { Voice, ReadAloud } from "./Voice";
+import { Voice, ReadAloud, Talk } from "./Voice";
 import { Studio } from "./Studio";
 import { Report, type Requirement as Row } from "./Report";
 import { Comparison, ProjectDetails, type Project as Card } from "./Project";
@@ -289,6 +289,7 @@ function App() {
         }
         update();
       }
+      return reply.content;
     } catch (e) {
       reply.error = ctrl.signal.aborted
         ? "Stopped · incomplete"
@@ -715,6 +716,12 @@ function App() {
                   setListening={setListening}
                 />
               )}
+              <Talk
+                language={language}
+                disabled={!ready || busy || listening || speaking}
+                send={(q) => send(q)}
+                cancel={() => controller.current?.abort()}
+              />
               <button
                 className="primary send"
                 disabled={!busy && (!input.trim() || !ready)}
