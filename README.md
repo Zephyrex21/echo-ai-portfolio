@@ -81,3 +81,14 @@ The browser test refreshes the [comparison](screenshots/compare.png), [mobile](s
 - [FastAPI service](backend/main.py) exposes health, profile, projects, chat and job matching.
 - [React client](frontend/src) contains the interface and stream handling.
 - [Architecture decisions](DESIGN.md) describe scope and release criteria.
+
+## Deployment
+
+Use the same repository for both services. Keep the production URLs free of trailing slashes.
+
+1. Import the repository into Vercel with **frontend** as the root directory. Record its production origin. The frontend needs the API URL before it can answer questions.
+2. Create a Render Blueprint from [render.yaml](render.yaml). Enter the Vercel production origin as ECHO_ORIGIN. The Blueprint selects a free Python web service. Confirm availability in the hosting account.
+3. Set VITE_API_URL to the Render service origin in Vercel and redeploy the frontend. Add GROQ_API_KEY only in the Render environment for provider-backed selection.
+4. Check /health for ready=true and review=false. In the deployed browser, open a comparison, stop a response and map a sample requirement. For a live Groq check, verify the engine indicator and request a candidate overview.
+
+Free services can take time to start. The API limits requests per client per process. Review proxy identity handling and shared throttling before scaling horizontally.

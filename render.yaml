@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: echo-portfolio-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: uv sync --locked --no-dev
+    startCommand: .venv/bin/uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: ECHO_REVIEW
+        value: "0"
+      - key: ECHO_ORIGIN
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
