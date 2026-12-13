@@ -1,5 +1,7 @@
 # ECHO
 
+[Open ECHO](https://echo-ai-portfolio.vercel.app) · [API health](https://echo-portfolio-api.onrender.com/health) · [Build and test history](https://github.com/Zephyrex21/echo-ai-portfolio/actions/workflows/verify.yml)
+
 A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, compare implementation choices, or map a role’s requirements to documented work. Answers link to the underlying evidence.
 
 [Portfolio](https://saurabhraj.is-a.dev/) · [GitHub](https://github.com/Zephyrex21) · [Coding profile](https://codolio.com/profile/Zephyrex21)
@@ -16,6 +18,14 @@ A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, com
 | Did Cryptex pass CI? | A dated review of the relevant workflow and test results |
 
 [Projects](screenshots/projects.png) searches by technology and compares two selected projects. **Job Intelligence** maps pasted requirements to evidence and suggests discussion questions. Its labels measure documented coverage. A gap means the available material leaves a question open.
+
+### Explore in a minute
+
+- Press **Ctrl K** or **⌘ K** to move between views. The WebGL orb responds to pointer movement and respects reduced motion.
+- Open **Projects**, choose two cards and [compare their implementation](screenshots/compare.png). Try the architecture walkthroughs for AI Data Analyst Agent, Agentic RAG Assistant and Cryptex.
+- Paste one requirement per line in [Job Intelligence](screenshots/job.png). Use **Print / PDF** for a discussion guide with supporting links.
+- In [Interview Studio](screenshots/studio.png), pick a skill and follow its connections to a project. Switch between technical, systems and recruiter questions.
+- In [chat](screenshots/mobile.png), edit a prompt, retry an answer or export the conversation. Dictation and playback depend on browser support, device voices and permissions. EN and हिंदी select voice settings. Local evidence remains in English. Speech services may process audio remotely.
 
 ## Run locally
 
@@ -47,7 +57,7 @@ Open [localhost on port 5173](http://127.0.0.1:5173). Vite forwards API requests
 ## How answers are grounded
 
 1. FastAPI validates the question and bounded conversation history. The knowledge loader accepts records with recognized sources and publication status.
-2. Local retrieval finds relevant records. With a server-side Groq key, the model can select from those records. The server validates identifiers and streams curated text and source links over NDJSON.
+2. Local retrieval finds relevant records. With a server-side Groq key, the model can draft passages tied to those records. The API buffers the model stream for validation, checks record IDs and numeric claims, and supplies source links itself. It streams the result over NDJSON. Provider errors fall back to curated text. These checks cannot guarantee the meaning of every generated sentence. Verify claims against the linked sources.
 3. The browser decodes UTF-8 chunks, shows interrupted streams and supports cancellation. Conversation state lives in tab memory. Job matching uses the API’s local rules.
 
 Project capabilities come from project documentation and code. CI notes describe the commits reviewed on 13 December 2026. Check the linked runs for more recent changes.
@@ -87,8 +97,8 @@ The browser test refreshes the [comparison](screenshots/compare.png), [mobile](s
 Use the same repository for both services. Keep the production URLs free of trailing slashes.
 
 1. Import the repository into Vercel with **frontend** as the root directory. Record its production origin. The frontend needs the API URL before it can answer questions.
-2. Create a Render Blueprint from [render.yaml](render.yaml). Enter the Vercel production origin as ECHO_ORIGIN. The Blueprint selects a free Python web service. Confirm availability in the hosting account.
-3. Set VITE_API_URL to the Render service origin in Vercel and redeploy the frontend. Add GROQ_API_KEY only in the Render environment for provider-backed selection.
-4. Check /health for ready=true and review=false. In the deployed browser, open a comparison, stop a response and map a sample requirement. For a live Groq check, verify the engine indicator and request a candidate overview.
+2. For a fresh installation, create a Render Blueprint from [render.yaml](render.yaml). The hosted instance already uses a Render web service in Singapore. Enter the Vercel production origin as ECHO_ORIGIN. The Blueprint selects a free Python web service. Confirm availability in the hosting account.
+3. Set VITE_API_URL to the Render service origin in Vercel and redeploy the frontend. Add GROQ_API_KEY only in the Render environment for model-generated passages.
+4. Check /health for ready=true and review=false. In the deployed browser, open a comparison, stop a response and map a sample requirement. For a live Groq check, ask how Agentic RAG Assistant works and check for a sourced answer without a fallback notice. The health indicator only reports key configuration.
 
 Free services can take time to start. The API limits requests per client per process. Review proxy identity handling and shared throttling before scaling horizontally.

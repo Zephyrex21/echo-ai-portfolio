@@ -1,14 +1,31 @@
-# ECHO v1 · Release decisions
-Based on ECHO Project Handoff, 13 Dec 2026. WolfPixel remains read-only through acceptance. Own repository, build, credentials and deployment. No embedded code or automatic portfolio integration.
+# ECHO 2.0 release decisions
 
-## Product and acceptance
-A recruiter should reach a cited summary in one click. An engineer should be able to compare two implementations and follow their sources. A recruiter can paste requirements, inspect matches and gaps, and ask specific interview questions without a score or hiring decision. Unsupported claims must abstain. No accounts, persistent chat, résumé uploads, voice, vector store or interview studio in v1.
+The standalone product follows the 13 December 2026 handoff and the subsequent expansion of its scope. WolfPixel remains separate. Integration requires owner acceptance.
 
-## Interaction design
-A quiet off-white canvas with dark ink, cobalt controls and an original layered waveform. Header includes three views and a theme toggle. Chat opens with a candidate introduction, wide composer, suggested prompts and external links. Conversation replaces the introduction and docks the composer below responses. Enter sends, Shift+Enter adds a line. Pending, cancelled, interrupted, empty and copied states are explicit. Source links accompany each response. Searchable project cards expose implementation details with two-way comparison. Job Intelligence displays editable input and evidence rows. Mobile stacks controls with keyboard focus and reduced motion support.
+## Experience
 
-## System
-React + TypeScript + Vite → Fetch → FastAPI + Pydantic → curated JSON. Each record groups facts sharing a source and status. Education and skills are inline. Unsupported modules stay absent. Local review permits reviewed evidence on loopback. Production must require explicit approval. No client secrets. Only server-mapped URLs. Chat uses bounded turns and NDJSON events (text, sources, error, done). Groq selects source records via streamed IDs. Server validates IDs before streaming curated prose to prevent fabricated claims. Without a key use deterministic retrieval, clearly labelled. Job mapping is local to the API, using transparent term rules. Keep evidence separate from free-form user instructions. No persistence of chat or job text.
+A recruiter can open a sourced overview from the first screen. An engineer can trace implementation choices to repositories. A hiring team can print a requirement map with open questions. Status labels describe the coverage of available records. ECHO does not rank candidates or make hiring decisions.
 
-## Release gates
-Test grounding, malformed streams, browser and mobile interactions, and production builds. Then verify Groq with a server credential, confirm approved records, create a separate remote, validate hosting limits, CORS, streaming and live smoke tests. Only integrate after owner accepts the standalone release.
+The home screen pairs a responsive shader with a keyboard-first composer. The orb has a CSS fallback and supports reduced motion. Chat replaces the introduction on submission. Enter sends, Shift+Enter inserts a line and Ctrl or Command K opens navigation. Users can interrupt generation and inspect partial output.
+
+## Implementation sequence
+
+| Phase | Decision |
+| --- | --- |
+| 01 | Serve the approved dataset through FastAPI on Render. Connect Vercel at build time and retry startup during cold starts. |
+| 02–04 | Use light and dark themes, a custom WebGL orb and a command menu. |
+| 05–07 | Keep conversation state in the tab. Resolve follow-ups against prior questions. Use local term matching and optional Groq synthesis. |
+| 08–09 | Show project evidence, architecture notes and a two-project comparison. |
+| 10 | Match job requirements using local rules on the API and print results from the browser. |
+| 11 | Connect skills to projects and surface interview questions with evidence. |
+| 12 | Offer opt-in browser dictation and playback. Retain keyboard input on unsupported devices. |
+| 13–14 | Test API behavior, validate the TypeScript build, exercise Chromium workflows and verify the deployed origins. |
+| 15 | Reserve portfolio integration for separate approval. |
+
+## Trust and verification
+
+The API validates bounded inputs using Pydantic and loads approved JSON records with registered sources. Production review mode stays off. The browser sends questions and limited history to the API. The application has no persistent conversation or job database.
+
+When configured, Groq receives a question and selected records. The server checks structured passages before emitting text and source events. Local fallback keeps evidence available if the provider fails. This adds latency before the first generated word. Model paraphrases still need human review. Job matching does not call Groq.
+
+CI exercises provider fixtures without secrets. A credentialed provider check and real-device speech checks are separate acceptance steps. Review source freshness before changing candidate claims. Test a cold start after hosting changes and confirm that the public API reports ready with review disabled.
