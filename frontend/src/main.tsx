@@ -1,4 +1,4 @@
-import {Library,useChats} from "./Library";
+import { Library, useChats } from "./Library";
 import { Choice } from "./Choice";
 import { Voice, ReadAloud } from "./Voice";
 import { Studio } from "./Studio";
@@ -29,6 +29,9 @@ import {
   CodeXml,
   GitCompare,
   ArrowDown,
+  Database,
+  Network,
+  ShieldCheck,
   FileText,
 } from "lucide-react";
 import "./style.css";
@@ -119,8 +122,10 @@ function App() {
       toggleSpeech(false);
     }
   }, [tab, messages.length]);
-  const chats=useChats()
-  useEffect(()=>{if(!busy&&messages.length)chats.record(messages)},[messages,busy,chats.saved!==null])
+  const chats = useChats();
+  useEffect(() => {
+    if (!busy && messages.length) chats.record(messages);
+  }, [messages, busy, chats.saved !== null]);
   const [historyOpen, toggleHistory] = useState(false);
   const editor = useRef<HTMLTextAreaElement>(null);
   const stick = useRef(true);
@@ -232,7 +237,7 @@ function App() {
     const history = prior
       .filter((m) => !m.error)
       .slice(-8)
-      .map(({ role, content }) => ({ role, content:content.slice(0,4000) }));
+      .map(({ role, content }) => ({ role, content: content.slice(0, 4000) }));
     const turns: Turn[] = [
       ...prior,
       { role: "user", content: question.trim() },
@@ -328,12 +333,29 @@ function App() {
       document.documentElement.style.removeProperty("--visible-height");
     };
   }, [chatting]);
-  const filtered = cards.filter((c) =>
-    [c.name, c.value, ...c.skills]
-      .join(" ")
-      .toLowerCase()
-      .includes(filter.toLowerCase()),
-  );
+  const [category, selectCategory] = useState("All");
+  function group(c: Card) {
+    if (
+      /ai-|rag-|vision|heat-|context-|kaira|pulselab|mind-forge|chatsite|fuzzy/.test(
+        c.id,
+      )
+    )
+      return "AI & data";
+    if (/visualizer|simulator|cfg-|csp-|cadence/.test(c.id)) return "Systems";
+    return "Web & tools";
+  }
+  const filtered = cards
+    .filter(
+      (c) =>
+        category === "All" ||
+        (category === "Featured" ? c.featured : group(c) === category),
+    )
+    .filter((c) =>
+      [c.name, c.value, ...c.skills]
+        .join(" ")
+        .toLowerCase()
+        .includes(filter.toLowerCase()),
+    );
   return (
     <div
       className={"app" + (dark ? " night" : "") + (chatting ? " chatting" : "")}
@@ -383,7 +405,17 @@ function App() {
           })}
         </nav>
         <aside>
-          <Library busy={busy||listening} chats={chats} load={turns=>{toggleHistory(false);latest();page(0);type("");set(turns)}}/>
+          <Library
+            busy={busy || listening}
+            chats={chats}
+            load={(turns) => {
+              toggleHistory(false);
+              latest();
+              page(0);
+              type("");
+              set(turns);
+            }}
+          />
           <Palette
             actions={{
               ...Object.fromEntries(
@@ -394,6 +426,7 @@ function App() {
                 cards.map((c) => [
                   c.name,
                   () => {
+                    selectCategory("All");
                     search(c.name);
                     page(1);
                   },
@@ -717,7 +750,10 @@ function App() {
       ) : tab === 1 ? (
         <main className="explore">
           <h2>Projects</h2>
-          <p>Search by technology or select two projects to compare.</p>
+          <p>
+            Choose two projects to compare, or open a walkthrough to explore the
+            design.
+          </p>
           <div className="tools">
             <label>
               <Search size={18} />
@@ -739,6 +775,20 @@ function App() {
               Compare ({pair.length}/2)
             </button>
           </div>
+          <div className="slices">
+            {["All", "Featured", "AI & data", "Systems", "Web & tools"].map(
+              (k) => (
+                <button
+                  key={k}
+                  aria-pressed={category === k}
+                  onClick={() => selectCategory(k)}
+                >
+                  {k}
+                </button>
+              ),
+            )}
+            <small>{filtered.length} projects</small>
+          </div>
           {pair.length > 0 && (
             <button onClick={() => pick([])}>
               Clear selection · {pair.join(" + ")}
@@ -750,6 +800,18 @@ function App() {
           <div className="grid">
             {filtered.map((c) => (
               <section key={c.id} className={c.featured ? "spotlight" : ""}>
+                {c.featured && (
+                  <div className={"featureMark " + c.id}>
+                    {c.id === "ai-data-analyst-agent" ? (
+                      <Database />
+                    ) : c.id === "agentic-rag-assistant" ? (
+                      <Network />
+                    ) : (
+                      <ShieldCheck />
+                    )}{" "}
+                    {group(c)}
+                  </div>
+                )}
                 <label>
                   <input
                     type="checkbox"
@@ -765,21 +827,23 @@ function App() {
                   />
                   {c.name}
                 </label>
-                {c.featured && <div className="featured">Featured project</div>}
-                <p>{c.value}</p>
-                <small>{c.skills.join(" · ")}</small>
-                <ProjectDetails
-                  project={c}
-                  ask={(text) => send(text, "Technical")}
-                />
-                <Sources links={c.links} />
-                <button
-                  className="askProject"
-                  disabled={busy}
-                  onClick={() => send("Explain " + c.name, "Technical")}
-                >
-                  Ask ECHO <ArrowUpRight size={15} />
-                </button>
+
+                <p>{c.value.split(". ")[0].replace(/\.$/, "")}.</p>
+                <small>{c.skills.slice(0, 4).join(" · ")}</small>
+                <div className="projectActions">
+                  <ProjectDetails
+                    project={c}
+                    ask={(text) => send(text, "Technical")}
+                  />
+
+                  <button
+                    className="askProject"
+                    disabled={busy}
+                    onClick={() => send("Explain " + c.name, "Technical")}
+                  >
+                    Ask ECHO <ArrowUpRight size={15} />
+                  </button>
+                </div>
               </section>
             ))}
           </div>
