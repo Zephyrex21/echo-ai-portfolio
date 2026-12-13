@@ -1,3 +1,4 @@
+import {Studio} from "./Studio";
 import {Report,type Requirement as Row} from "./Report";
 import {Comparison,ProjectDetails,type Project as Card} from "./Project";
 import {lazy,Suspense} from "react";
@@ -39,7 +40,7 @@ type Turn = {
   fallback?: string;
 };
 const api = import.meta.env.VITE_API_URL || "";
-const tabs = ["Ask ECHO", "Projects", "Job Intelligence"];
+const tabs = ["Ask ECHO", "Projects", "Job Intelligence", "Studio"];
 const suggestions = [
   [UserRound, "Candidate overview", "Give me a candidate overview"],
   [CodeXml, "Featured projects", "Show the flagship projects"],
@@ -161,7 +162,7 @@ function App() {
     try {
       const r = await get(
         "/api/chat",
-        { question: question.trim(), history, mode: view },
+        { question: question.trim(), history, mode: view==="Project Expert"?"Technical":view==="General"?"Recruiter":view },
         ctrl.signal,
       );
       const reader = r.body!.pipeThrough(new TextDecoderStream()).getReader();
@@ -227,7 +228,7 @@ function App() {
         </button>
         <nav>
           {tabs.map((t, i) => {
-            const Icon = [MessageSquare, Layers, BriefcaseBusiness][i];
+            const Icon = [MessageSquare, Layers, BriefcaseBusiness, CodeXml][i];
             return (
               <button
                 key={t}
@@ -380,10 +381,13 @@ function App() {
                 <select
                   aria-label="Answer mode"
                   value={mode}
-                  onChange={(e) => setMode(e.target.value)}
+                  onChange={e=>{const selection=e.target.value;if(selection==="Interview Studio")page(3);else if(selection==="Job Intelligence")page(2);else setMode(selection)}}
                 >
-                  <option>Recruiter</option>
+                  <option>General</option><option>Recruiter</option>
                   <option>Technical</option>
+                  <option>Project Expert</option>
+                  <option>Job Intelligence</option>
+                  <option>Interview Studio</option>
                 </select>
                 <ChevronDown size={14} />
               </label>
@@ -486,7 +490,7 @@ function App() {
           </div>
           {!filtered.length && <p>No matching projects.</p>}
         </main>
-      ) : (
+      ) : tab===3 ? <Studio cards={cards} ask={text=>send(text,"Technical")}/> : (
         <main className="jobs">
           <h2>Job Intelligence</h2>
           <p>
