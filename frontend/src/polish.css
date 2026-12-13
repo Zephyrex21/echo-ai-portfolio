@@ -26,3 +26,10 @@ button:not(:disabled):hover {transform:translateY(-1px)}
 h2{font-weight:570}
 header,footer{max-width:1640px;margin-inline:auto;width:100%}
 @media(prefers-reduced-motion:reduce){.app *, .app *::before,.app *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.pearl{display:block;position:relative;width:clamp(165px,26vh,246px);aspect-ratio:1;margin:0 auto 4px;isolation:isolate;animation:float 9s ease-in-out infinite alternate;filter:drop-shadow(0 13px 20px #6152ff36)}
+.pearl canvas {width:100%;height:100%;display:block}
+.pearl canvas:not(.painted){border-radius:50%;scale:.81;background:radial-gradient(ellipse at 26% 17%,#fff,transparent 31%),radial-gradient(circle at 70% 69%,#ff98e2,transparent 54%),conic-gradient(from 40deg,#5590ff,#713bee,#78dcff,#5590ff);box-shadow:inset 0 0 10px #fff;animation:drift 7s ease-in-out infinite alternate}
+@keyframes drift{to{transform:rotate(65deg);border-radius:46% 55% 44% 57%}}
+.pearl.compact{width:40px;margin:0 8px 0 0;filter:none}
+.pearl canvas[data-state=thinking]{filter:saturate(1.4)}
+@media(max-height:780px){.pearl:not(.compact){width:165px}.home{padding-block:12px 32px}}

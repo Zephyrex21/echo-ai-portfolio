@@ -263,7 +263,7 @@ function App() {
         <main className={active ? "chat" : "home"}>
           {!active ? (
             <section className="hero">
-              <Orb />
+              <Orb state={input ? "typing" : "idle"} />
               <h1>
                 Ask about <em>Saurabh.</em>
               </h1>
@@ -275,7 +275,7 @@ function App() {
           ) : (
             <>
               <div className="bar">
-                <strong>Conversation</strong>
+                <strong><Orb small state={busy?"thinking":"idle"}/>Conversation</strong>
                 <button
                   onClick={() => {
                     controller.current?.abort();
