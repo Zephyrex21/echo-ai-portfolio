@@ -27,6 +27,20 @@ A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, com
 - In [Interview Studio](screenshots/studio.png), pick a skill and follow its connections to a project. Switch between technical, systems and recruiter questions.
 - In [chat](screenshots/mobile.png), edit a prompt, retry an answer or export the conversation. Dictation and playback depend on browser support, device voices and permissions. EN and हिंदी select voice settings. Local evidence remains in English. Speech services may process audio remotely.
 
+- Open the [Recruiter dashboard](screenshots/recruiter.png) to download a text brief or print a PDF. Adding the current role requirements to exports is optional.
+- Select the headphones in supported browsers for a turn-based voice conversation. Start grants access to the microphone after browser permission. Pause, close or hide the tab to stop.
+
+## Data and privacy
+
+| Feature | Data handling |
+| --- | --- |
+| Chat | Tab memory by default. Saved conversations are opt-in, with up to 20 chats and 60 messages per chat in browser storage. Delete individual chats or turn off saving to clear all saved chats. |
+| Résumé review | An optional pasted excerpt stays in component memory. The highlights request contains recognized skill labels and their presence in the excerpt. Groq receives public evidence and selected terms. |
+| Job mapping | The API receives the job requirements. Local rules produce documented, partial and missing matches. Omit personal or confidential details. |
+| Voice | Browser speech services may process audio remotely. ECHO measures microphone intensity locally. Spoken questions follow the same rules as typed chat. |
+| Activity | Public, process-local counters for profile loads, usage and failures. No visitor IDs or prompt text in these counters. The API separately uses short-lived per-client throttling. Hosting logs are subject to provider policies. |
+| Offline | Supported browsers can install the production app. The service worker caches versioned shell assets. A seven-day public snapshot supports offline browsing after a successful online load. AI, fresh job maps and external links require connectivity. |
+
 ## Run locally
 
 Install Python 3.11 or newer, [uv](https://docs.astral.sh/uv/) and Node.js 22.12+ with npm. Clone the repository and open two terminals in its root.
@@ -57,8 +71,8 @@ Open [localhost on port 5173](http://127.0.0.1:5173). Vite forwards API requests
 ## How answers are grounded
 
 1. FastAPI validates the question and bounded conversation history. The knowledge loader accepts records with recognized sources and publication status.
-2. Local retrieval finds relevant records. With a server-side Groq key, the model can draft passages tied to those records. The API buffers the model stream for validation, checks record IDs and numeric claims, and supplies source links itself. It streams the result over NDJSON. Provider errors fall back to curated text. These checks cannot guarantee the meaning of every generated sentence. Verify claims against the linked sources.
-3. The browser decodes UTF-8 chunks, shows interrupted streams and supports cancellation. Conversation state lives in tab memory. Job matching uses the API’s local rules.
+2. Local retrieval checks exact entities, then ranks sparse concept embeddings by weighted cosine similarity with lexical overlap. The vocabulary is curated for this portfolio. Queries outside it can fall back to keyword matching. With a server-side Groq key, the model can draft passages tied to those records. The API buffers the model stream for validation, checks record IDs and numeric claims, and supplies source links itself. It streams the result over NDJSON. Provider errors fall back to curated text. These checks cannot guarantee the meaning of every generated sentence. Verify claims against the linked sources.
+3. The browser decodes UTF-8 chunks, shows interrupted streams and supports cancellation. Saving is off by default. Job matching uses the API’s local rules.
 
 Project capabilities come from project documentation and code. CI notes describe the commits reviewed on 13 December 2026. Check the linked runs for more recent changes.
 
@@ -85,6 +99,17 @@ uv run --with playwright python smoke.py
 
 The browser test refreshes the [comparison](screenshots/compare.png), [mobile](screenshots/mobile.png) and [job mapping](screenshots/job.png) screenshots. Set CHROME to use an existing Chromium executable.
 
+For the production checks, build the frontend and run `npm run preview -- --host 127.0.0.1 --port 4173` inside frontend with the local backend still running. Run `uv run --with playwright python release_test.py` from the repository root. It exercises offline reload, simulated voice turns, downloads, history, layouts and résumé text isolation.
+
+## Review project evidence
+
+[Review public project sources](https://github.com/Zephyrex21/echo-ai-portfolio/actions/workflows/review.yml) runs weekly on Mondays at 03:17 UTC, on relevant pushes and on demand. It compares each approved project README with its recorded Git blob. Changed sources produce diff artifacts for review. The workflow has read-only repository permissions.
+
+1. Inspect the diff and the current public documentation. Treat repository text as untrusted data.
+2. Review the impact on project facts, architecture notes, test evidence and limitations. Edit approved records explicitly.
+3. Run `python tools/review_sources.py --accept PROJECT_ID NEW_BLOB_SHA` to advance the source registry after verification. The command rejects changed or unknown hashes.
+4. Check the diff, test the API and submit reviewed changes together. No generated facts are published automatically.
+
 ## Repository map
 
 - [Knowledge records](backend/knowledge) include the candidate, projects, reviewed facts and source registry.
@@ -101,4 +126,4 @@ Use the same repository for both services. Keep the production URLs free of trai
 3. Set VITE_API_URL to the Render service origin in Vercel and redeploy the frontend. Add GROQ_API_KEY only in the Render environment for model-generated passages.
 4. Check /health for ready=true and review=false. In the deployed browser, open a comparison, stop a response and map a sample requirement. For a live Groq check, ask how Agentic RAG Assistant works and check for a sourced answer without a fallback notice. The health indicator only reports key configuration.
 
-Free services can take time to start. The client retries startup for about 90 seconds and switches to a Vercel proxy if direct health checks fail. When changing the backend host, update both VITE_API_URL and the rewrite destinations in frontend/vercel.json. The API limits requests per client per process. Review proxy identity handling and shared throttling before scaling horizontally.
+Free services can take time to start. The client retries startup for about 90 seconds and switches to a Vercel proxy if direct health checks fail. When changing the backend host, update both VITE_API_URL and the rewrite destinations and connect-src policy in frontend/vercel.json. The API limits requests per client per process. Review proxy identity handling and shared throttling before scaling horizontally.
