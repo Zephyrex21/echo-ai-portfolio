@@ -86,3 +86,22 @@ def test_evaluation():
         for r in result["rows"]
     )
     assert result["p95"] >= result["median"]
+
+
+def test_practice(monkeypatch):
+    monkeypatch.setattr(main, "key", None)
+    data = dict(
+        project="agentic-rag-assistant",
+        answer="Test retrieval",
+        role="Technical",
+        question="Why?",
+    )
+    assert client.post("/api/interview", json=data).status_code == 503
+    assert (
+        client.post("/api/interview", json={**data, "answer": " " * 2}).status_code
+        == 422
+    )
+    assert (
+        client.post("/api/interview", json={**data, "project": "unlisted"}).status_code
+        == 422
+    )

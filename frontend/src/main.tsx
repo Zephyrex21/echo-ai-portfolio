@@ -1027,6 +1027,7 @@ function App() {
         )
       ) : tab === 3 ? (
         <Studio
+          request={get}
           disabled={!ready || busy}
           cards={rank(cards, focus)}
           initial={

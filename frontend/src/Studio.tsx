@@ -1,3 +1,4 @@
+import { Interview } from "./Interview";
 import { Choice } from "./Choice";
 import { useState } from "react";
 import type { Project } from "./Project";
@@ -21,12 +22,14 @@ const prompts: Record<string, string[]> = {
   ],
 };
 export function Studio({
+  request,
   initial,
   disabled,
   cards,
   ask,
 }: {
   disabled: boolean;
+  request: (path: string, body: unknown) => Promise<Response>;
   initial?: string;
   cards: Project[];
   ask: (q: string) => void;
@@ -115,6 +118,13 @@ export function Studio({
             >
               Explore with ECHO
             </button>
+            <Interview
+              key={skill}
+              role={labels[role]}
+              project={project.id}
+              start={questions[role]}
+              request={request}
+            />
           </section>
         )}
       </div>
