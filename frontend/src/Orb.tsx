@@ -46,8 +46,8 @@ void main(){
 }`;
 
 function drawOrb(canvas:HTMLCanvasElement){
- const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false});
- if(!gl)return;
+ const context=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false});
+ if(!context)return; const gl=context;
  const program=gl.createProgram()!;
  for(const [kind,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]] as const){
    const shader=gl.createShader(kind)!;
