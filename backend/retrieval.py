@@ -84,7 +84,7 @@ class Index:
     def norm(self, vec):
         return sum(self.weights[i] ** 2 for i in vec)
 
-    def search(self, text):
+    def search(self, text, matches=None):
         query, words = embed(text), set(tokens(text))
         if not query:
             return []
@@ -97,5 +97,7 @@ class Index:
             score = cosine + min(0.15, len(words & terms) * 0.03)
             if score >= 0.39:
                 scores.append((score, key))
+                if matches is not None:
+                    matches[key] = round(cosine, 4)
         scores.sort(reverse=True)
         return [key for score, key in scores if score >= scores[0][0] * 0.75][:3]

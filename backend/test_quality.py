@@ -92,3 +92,17 @@ def test_limits_and_cache():
     )
     main.hits.clear()
     assert client.get("/api/profile").headers["cache-control"] == "no-store"
+
+
+def test_answer_trace(monkeypatch):
+    monkeypatch.setattr(main, "key", None)
+    events = [
+        json.loads(row)
+        for row in client.post(
+            "/api/chat", json={"question": "Can it query a spreadsheet?"}
+        ).text.splitlines()
+    ]
+    trace = events[-1]["data"]
+    assert trace["records"][0]["selected"] and trace["records"][0]["cosine"] > 0
+    assert trace["sources"] == len(events[-2]["data"])
+    assert "spreadsheet" not in str(trace)

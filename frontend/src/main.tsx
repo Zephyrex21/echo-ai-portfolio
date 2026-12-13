@@ -1,3 +1,4 @@
+import { Inspector, type Trace } from "./Inspector";
 import { Headline, ProjectIcon } from "./Identity";
 import { snapshot, cached } from "./offline";
 import { Activity } from "./Activity";
@@ -52,6 +53,7 @@ export type Turn = {
   links?: Link[];
   error?: string;
   fallback?: string;
+  trace?: Trace;
 };
 const api = import.meta.env.VITE_API_URL || "";
 let origin = api;
@@ -343,9 +345,10 @@ function App() {
           else if (e.type === "fallback") reply.fallback = e.data;
           else if (e.type === "sources" && Array.isArray(e.data))
             reply.links = e.data;
-          else if (e.type === "done" && reply.links && reply.content)
+          else if (e.type === "done" && reply.links && reply.content) {
+            reply.trace = e.data;
             complete = true;
-          else
+          } else
             throw Error(e.type === "error" ? e.data : "Unexpected response.");
         }
         update();
@@ -686,6 +689,7 @@ function App() {
                       )}
                       {m.error && <p role="alert">{m.error}</p>}
                       {m.links && <Sources links={m.links} />}
+                      {m.trace && <Inspector trace={m.trace} />}
                       {m.content && (!busy || i < messages.length - 1) && (
                         <button
                           className="copy"
