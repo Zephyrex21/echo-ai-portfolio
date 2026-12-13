@@ -320,6 +320,8 @@ function App() {
         "/api/chat",
         {
           question: question.trim(),
+          language:
+            language === "hi-IN" ? "hi" : language === "es-ES" ? "es" : "auto",
           history,
           mode:
             view === "Project Expert"

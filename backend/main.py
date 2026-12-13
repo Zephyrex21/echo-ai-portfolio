@@ -1,3 +1,4 @@
+from languages import detect, translations
 import evaluation
 from functools import lru_cache
 from threading import Lock
@@ -209,6 +210,7 @@ class Turn(Strict):
 
 
 class Query(Strict):
+    language: Literal["auto", "en", "hi", "es"] = "auto"
     question: str = Field(min_length=1, max_length=1800)
     history: list[Turn] = Field(default_factory=list, max_length=8)
     mode: Literal["Recruiter", "Technical"] = "Recruiter"
@@ -220,8 +222,30 @@ def has(text, term):
 
 def normalize(text):
     replacements = {
-        "परियोजनाएं": "projects",
-        "प्रोजेक्ट": "projects",
+        "परियोजनाएँ": "featured projects",
+        "प्रोजेक्ट्स": "featured projects",
+        "दिखाओ": "show",
+        "बताओ": "show",
+        "कौन हैं": "overview",
+        "फ़ोन": "phone",
+        "फोन": "phone",
+        "पता": "address",
+        "वेतन": "salary",
+        "तुलना": "compare",
+        "तकनीक": "stack",
+        "proyectos?": "featured projects",
+        "habilidades": "skills",
+        "(?:estudia|educación|estudios)": "education",
+        "quién es": "who is",
+        "promedio": "cgpa",
+        "problemas resueltos": "dsa",
+        "teléfono": "phone",
+        "dirección": "address",
+        "salario": "salary",
+        "compara": "compare",
+        "tecnologías": "stack",
+        "परियोजनाएं": "featured projects",
+        "प्रोजेक्ट": "featured projects",
         "सौरभ": "Saurabh",
         "पढ़ाई": "education",
         "कौशल": "skills",
@@ -400,7 +424,13 @@ async def select(q, pool, mode, trace=None):
         "and text (one or two focused sentences supported by that record). Use each ID once. "
         "Return an empty array for missing information. Preserve qualifications and limits. "
         "No URLs, invented metrics, private details, hiring advice or unsupported experience. "
-        "Use the language of the question. "
+        + (
+            "Respond in "
+            + {"en": "English", "hi": "Hindi in Devanagari", "es": "Spanish"}.get(
+                (trace or {}).get("language"), "the language of the question"
+            )
+            + ". "
+        )
         + (
             "Explain implementation choices with specific technologies."
             if mode == "Technical"
@@ -461,12 +491,16 @@ def event(kind, data=None):
 
 async def stream(query):
     q = query.question
+    language = detect(q) if query.language == "auto" else query.language
+    local = translations.get(language, {})
     follow_up = re.search(
         r"\b(it|those|them|its|these|that one|first one|second one|tell me more|go deeper|what about the stack|how does that work)\b",
         q,
         re.I,
     )
-    if follow_up:
+    if follow_up or re.search(
+        r"इसके|उसकी|इसकी|और बताओ|más detalles|sus tecnologías", q, re.I
+    ):
         for turn in reversed(query.history):
             if turn.role != "user":
                 continue
@@ -481,7 +515,7 @@ async def stream(query):
                 q = " and ".join(r.name for r in previous) + "\n" + q
             break
     start = time.perf_counter()
-    trace = {"engine": "Local", "scores": {}, "fallback": False}
+    trace = {"language": language, "engine": "Local", "scores": {}, "fallback": False}
     pool = lookup(q, trace)
     trace["retrievalMs"] = round((time.perf_counter() - start) * 1000, 2)
     candidates = pool
@@ -501,11 +535,14 @@ async def stream(query):
         evaluation.record(trace)
         return event("done", trace)
 
-    compare = bool(re.search(r"\b(compare|versus|vs|difference)\b", q, re.I))
+    compare = bool(re.search(r"\b(compare|versus|vs|difference)\b", normalize(q), re.I))
     if compare and len(pool) < 2:
         yield event(
             "text",
-            "Which two projects would you like to compare? Choose two in Projects or enter their names.",
+            local.get(
+                "compare",
+                "Which two projects would you like to compare? Choose two in Projects or enter their names.",
+            ),
         )
         yield event("sources", [])
         yield finish([])
@@ -540,6 +577,8 @@ async def stream(query):
     parts = []
     for r in pool:
         detail = r.value
+        if local and trace["engine"] == "Local":
+            detail = local.get(r.id, local["extract"] + " · " + r.value)
         if r.flow and (
             query.mode == "Technical"
             or re.search(r"architecture|flow|trade.off|design|how does", q, re.I)
@@ -549,22 +588,33 @@ async def stream(query):
             )
         if r.skills and (
             query.mode == "Technical"
-            or re.search(r"stack|skills|technolog|languages", q, re.I)
+            or re.search(r"stack|skills|technolog|languages", normalize(q), re.I)
         ):
             detail += "\n" + " · ".join(r.skills)
         parts.append((r.name + "\n" if r.id != "candidate" else "") + detail)
     if len(pool) == 2 and compare and all(r.skills for r in pool):
         shared = [s for s in pool[0].skills if s in pool[1].skills]
         parts.append(
-            "Shared technologies\n"
-            + (", ".join(shared) or "No overlap in the listed technologies.")
+            local.get("shared", "Shared technologies")
+            + "\n"
+            + (
+                ", ".join(shared)
+                or local.get("none", "No overlap in the listed technologies.")
+            )
         )
         for project in pool:
             distinct = [s for s in project.skills if s not in shared]
             if distinct:
-                parts.append(f"Listed only for {project.name}\n" + ", ".join(distinct))
+                parts.append(
+                    local.get("only", "Listed only for")
+                    + " "
+                    + project.name
+                    + "\n"
+                    + ", ".join(distinct)
+                )
     answer = (
         "\n\n".join(parts)
+        or local.get("empty")
         or "I couldn’t find that in Saurabh’s documented profile. Try asking about a specific project or technology."
     )
     for chunk in re.findall(r"\S+\s*", answer):

@@ -77,9 +77,9 @@ export function Voice({
         value={language}
         disabled={listening}
         onChange={change}
-        options={["en-IN", "hi-IN"]}
-        names={{ "en-IN": "English", "hi-IN": "हिन्दी" }}
-        short={language === "hi-IN" ? "हिं" : "EN"}
+        options={["en-IN", "hi-IN", "es-ES"]}
+        names={{ "en-IN": "English", "hi-IN": "हिन्दी", "es-ES": "Español" }}
+        short={language === "hi-IN" ? "हिं" : language === "es-ES" ? "ES" : "EN"}
       />
       {Recognition && (
         <button

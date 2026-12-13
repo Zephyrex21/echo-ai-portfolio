@@ -105,3 +105,23 @@ def test_practice(monkeypatch):
         client.post("/api/interview", json={**data, "project": "unlisted"}).status_code
         == 422
     )
+
+
+@pytest.mark.parametrize(
+    "q,language,expected",
+    [
+        ("उनकी पढ़ाई", "auto", "सौरभ"),
+        ("¿Cuál es su promedio?", "auto", "7.36"),
+        ("DSA", "hi", "450+"),
+        ("¿Cuál es su teléfono?", "auto", "No encontré"),
+        ("Show projects", "es", "Extracto en inglés"),
+    ],
+)
+def test_local_languages(monkeypatch, q, language, expected):
+    monkeypatch.setattr(main, "key", None)
+    response = client.post("/api/chat", json=dict(question=q, language=language))
+    assert expected in "".join(
+        e["data"]
+        for e in map(json.loads, response.text.splitlines())
+        if e["type"] == "text"
+    )
