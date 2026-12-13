@@ -200,7 +200,34 @@
     font-size: 12px;
   }
 }
-.thread .inspector{font-size:13px;border-radius:16px;padding:10px 14px;margin-top:12px;box-shadow:none}
-.inspector p{margin:10px 0}
-.inspector .bar{border-bottom:1px solid var(--line);padding:6px 0}
-.inspector .bar small{margin:0}
+.thread .inspector {
+  font-size: 13px;
+  border-radius: 16px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  box-shadow: none;
+}
+.inspector p {
+  margin: 10px 0;
+}
+.inspector .bar {
+  border-bottom: 1px solid var(--line);
+  padding: 6px 0;
+}
+.inspector .bar small {
+  margin: 0;
+}
+.labPanel progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--accent);
+  margin: 8px 0 18px;
+}
+.labPanel summary {
+  cursor: pointer;
+  color: var(--accent);
+  margin: 12px 0;
+}
+.labPanel {
+  overflow-wrap: anywhere;
+}

@@ -1,3 +1,6 @@
+import evaluation
+from functools import lru_cache
+from threading import Lock
 import asyncio
 import json
 import os
@@ -495,6 +498,7 @@ async def stream(query):
         ]
         trace.pop("scores", None)
         trace["sources"] = len(refs(used))
+        evaluation.record(trace)
         return event("done", trace)
 
     compare = bool(re.search(r"\b(compare|versus|vs|difference)\b", q, re.I))
@@ -731,3 +735,20 @@ async def brief(data: Brief):
             for r in selected
         ],
     }
+
+
+benchmark_lock = Lock()
+
+
+@lru_cache(maxsize=1)
+def benchmark(bucket):
+    return evaluation.run(
+        read("evaluation"), [*cards.values(), *evidence.values()], lookup, refs
+    )
+
+
+@app.get("/api/evaluation")
+def evaluate():
+    with benchmark_lock:
+        result = benchmark(int(time.monotonic() // 60))
+    return {**result, "observed": evaluation.observed()}

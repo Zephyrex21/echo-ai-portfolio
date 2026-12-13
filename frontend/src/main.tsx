@@ -874,7 +874,7 @@ function App() {
         <main className="explore">
           <h2>Projects</h2>
           <div className="labTabs" aria-label="Project views">
-            {["Catalog", "Playgrounds", "Decisions"].map((v) => (
+            {["Catalog", "Playgrounds", "Decisions", "Benchmarks"].map((v) => (
               <button
                 key={v}
                 aria-pressed={v === view}
@@ -886,7 +886,7 @@ function App() {
           </div>
           {view !== "Catalog" ? (
             <Suspense fallback={<p>Loading tools…</p>}>
-              <Lab view={view} cards={cards} />
+              <Lab request={get} view={view} cards={cards} />
             </Suspense>
           ) : (
             <>
