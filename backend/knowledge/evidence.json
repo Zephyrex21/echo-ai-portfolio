@@ -1,0 +1,68 @@
+[
+  {
+    "id": "cgpa",
+    "name": "CGPA",
+    "value": "Saurabh’s CGPA is 7.36/10, as listed in his portfolio résumé and confirmed by him.",
+    "skills": [],
+    "sources": [
+      "cv"
+    ],
+    "status": "approved",
+    "limitation": "Source snapshot reviewed 13 December 2026."
+  },
+  {
+    "id": "dsa",
+    "name": "Problem solving",
+    "value": "Saurabh has solved 450+ coding problems. His Codolio profile showed 499 total questions solved on 13 December 2026.",
+    "skills": [],
+    "sources": [
+      "codolio"
+    ],
+    "status": "approved",
+    "limitation": "Source snapshot reviewed 13 December 2026."
+  },
+  {
+    "id": "ai-data-analyst-agent-ci",
+    "name": "AI Data Analyst Agent CI",
+    "value": "No GitHub check runs were returned for current main commit e4926e0. The latest listed main Actions run failed on older commit 753051f. Job steps were unavailable and GitHub no longer serves the job log.",
+    "skills": [],
+    "sources": [
+      "ai-data-analyst-agent-ci"
+    ],
+    "status": "approved",
+    "limitation": "Source snapshot reviewed 13 December 2026."
+  },
+  {
+    "id": "agentic-rag-assistant-ci",
+    "name": "Agentic RAG Assistant CI",
+    "value": "Frontend and backend CI passed for current main commit bc14698. Checks included retrieval, citations, verification, frontend unit and component tests, type checking and production build.",
+    "skills": [],
+    "sources": [
+      "agentic-rag-assistant-ci"
+    ],
+    "status": "approved",
+    "limitation": "Source snapshot reviewed 13 December 2026."
+  },
+  {
+    "id": "cryptex-file-sharing-ci",
+    "name": "Cryptex CI",
+    "value": "CI failed for current main commit fc347d4. Node 20, 22 and 24 test jobs failed while lint, end-to-end tests and the production dependency audit passed. The Node 22 log reports 547 passes and one test timing out at 5 seconds.",
+    "skills": [],
+    "sources": [
+      "cryptex-file-sharing-ci"
+    ],
+    "status": "approved",
+    "limitation": "Source snapshot reviewed 13 December 2026."
+  },
+  {
+    "id": "context-ci",
+    "name": "Context Engineering Toolkit CI",
+    "value": "Both the server and client jobs failed during dependency installation on current main commit bf5217e. The test steps did not run.",
+    "skills": [],
+    "sources": [
+      "context-ci"
+    ],
+    "status": "approved",
+    "limitation": "Source snapshot reviewed 13 December 2026."
+  }
+]

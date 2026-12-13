@@ -1,0 +1,564 @@
+import { useState, useRef, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  AudioLines,
+  ArrowUp,
+  ArrowUpRight,
+  Sun,
+  Moon,
+  MessageSquare,
+  Layers,
+  BriefcaseBusiness,
+  Square,
+  Copy,
+  Check,
+  Trash2,
+  Search,
+  UserRound,
+  CodeXml,
+  GitCompare,
+  ChevronDown,
+  FileText,
+} from "lucide-react";
+import "./style.css";
+
+type Link = { label: string; url: string };
+type Card = {
+  featured: boolean;
+  id: string;
+  name: string;
+  value: string;
+  skills: string[];
+  links: Link[];
+};
+type Turn = {
+  role: "assistant" | "user";
+  content: string;
+  links?: Link[];
+  error?: string;
+};
+type Row = {
+  requirement: string;
+  status: string;
+  discussion: string;
+  evidence: { link: Link; name: string; terms: string[] }[];
+};
+const api = import.meta.env.VITE_API_URL || "";
+const tabs = ["Ask ECHO", "Projects", "Job Intelligence"];
+const suggestions = [
+  [UserRound, "Candidate overview", "Give me a candidate overview"],
+  [CodeXml, "Featured projects", "Show the flagship projects"],
+  [
+    GitCompare,
+    "Compare projects",
+    "Compare AI Data Analyst Agent and Agentic RAG Assistant",
+  ],
+] as const;
+
+function Wave() {
+  return (
+    <svg className="wave" viewBox="0 0 420 100" aria-hidden="true">
+      {Array.from({ length: 40 }, (_, i) => (
+        <path
+          key={i}
+          fill="none"
+          stroke="currentColor"
+          opacity=".38"
+          strokeWidth=".82"
+          d={Array.from({ length: 211 }, (_, j) => {
+            const x = j * 2,
+              u = (x - 210) / 210,
+              k = i / 39;
+            const y =
+              50 +
+              Math.pow(Math.cos((u * Math.PI) / 2), 2) *
+                (38 * Math.sin(9 * u + 3.9 * k - 1.4) +
+                  10 * Math.sin(17 * u - 5 * k));
+            return (j ? "L" : "M") + x + " " + y.toFixed(1);
+          }).join(" ")}
+        />
+      ))}
+    </svg>
+  );
+}
+function Sources({ links }: { links: Link[] }) {
+  return (
+    <div className="links">
+      {links.map((l) => (
+        <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
+          <FileText size={14} />
+          {l.label}
+          <ArrowUpRight size={13} />
+        </a>
+      ))}
+    </div>
+  );
+}
+async function get(path: string, body?: unknown, signal?: AbortSignal) {
+  const res = await fetch(
+    api + path,
+    body
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal,
+        }
+      : {},
+  );
+  if (!res.ok)
+    throw Error(
+      res.status === 429
+        ? "Please wait a minute before trying again."
+        : res.status === 422
+          ? "Check the input length and use up to 60 requirements."
+          : "ECHO is unavailable. Check the API and review settings.",
+    );
+  return res;
+}
+function App() {
+  const [dark, theme] = useState(false),
+    [tab, page] = useState(0),
+    [mode, setMode] = useState("Recruiter");
+  const [cards, setCards] = useState<Card[]>([]),
+    [status, setStatus] = useState("Connecting"),
+    [ready, setReady] = useState(false);
+  const [messages, set] = useState<Turn[]>([]),
+    [input, type] = useState(""),
+    [busy, loading] = useState(false),
+    [copied, copy] = useState(-1);
+  const [filter, search] = useState(""),
+    [pair, pick] = useState<string[]>([]);
+  const [jd, edit] = useState(""),
+    [report, show] = useState<Row[]>([]),
+    [jobState, notice] = useState("");
+  const controller = useRef<AbortController | null>(null),
+    end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    Promise.all(
+      ["/health", "/api/projects", "/api/profile"].map((p) =>
+        get(p).then((r) => r.json()),
+      ),
+    )
+      .then(([h, c]) => {
+        setCards(c);
+        setReady(h.ready);
+        setStatus(
+          (h.review ? "Review · " : "") +
+            h.engine +
+            (h.engine === "Local" ? " search" : ""),
+        );
+      })
+      .catch(() => setStatus("API unavailable or awaiting approval"));
+  }, []);
+  useEffect(() => {
+    if (messages.length && tab === 0)
+      end.current?.scrollIntoView({ block: "end" });
+  }, [messages, tab]);
+  async function send(question: string, view = mode) {
+    if (!question.trim() || busy || !ready) return;
+    const ctrl = new AbortController();
+    controller.current = ctrl;
+    const history = messages
+      .filter((m) => !m.error)
+      .slice(-8)
+      .map(({ role, content }) => ({ role, content }));
+    const turns: Turn[] = [
+      ...messages,
+      { role: "user", content: question.trim() },
+    ];
+    const reply: Turn = { role: "assistant", content: "" };
+    function update() {
+      if (controller.current === ctrl) set([...turns, { ...reply }]);
+    }
+    loading(true);
+    type("");
+    page(0);
+    update();
+    try {
+      const r = await get(
+        "/api/chat",
+        { question: question.trim(), history, mode: view },
+        ctrl.signal,
+      );
+      const reader = r.body!.pipeThrough(new TextDecoderStream()).getReader();
+      let buf = "",
+        complete = false;
+      while (!complete) {
+        const { value, done } = await reader.read();
+        if (done) throw Error("Response interrupted.");
+        buf += value;
+        const lines = buf.split("\n");
+        buf = lines.pop()!;
+        for (const line of lines) {
+          const e = JSON.parse(line);
+          if (e.type === "text" && typeof e.data === "string")
+            reply.content += e.data;
+          else if (e.type === "sources" && Array.isArray(e.data))
+            reply.links = e.data;
+          else if (e.type === "done" && reply.links && reply.content)
+            complete = true;
+          else
+            throw Error(e.type === "error" ? e.data : "Unexpected response.");
+        }
+        update();
+      }
+    } catch (e) {
+      reply.error = ctrl.signal.aborted
+        ? "Stopped · incomplete"
+        : e instanceof SyntaxError
+          ? "Invalid response."
+          : (e as Error).message;
+      update();
+    } finally {
+      if (controller.current === ctrl) loading(false);
+    }
+  }
+  async function analyze() {
+    show([]);
+    notice("Reading requirements…");
+    try {
+      show(await (await get("/api/job-match", { description: jd })).json());
+      notice("");
+    } catch (e) {
+      notice((e as Error).message);
+    }
+  }
+  const active = !!messages.length;
+  const filtered = cards.filter((c) =>
+    [c.name, c.value, ...c.skills]
+      .join(" ")
+      .toLowerCase()
+      .includes(filter.toLowerCase()),
+  );
+  return (
+    <div className={dark ? "app night" : "app"}>
+      <header>
+        <button className="brand" onClick={() => page(0)}>
+          <b>
+            <AudioLines />
+          </b>
+          ECHO
+        </button>
+        <nav>
+          {tabs.map((t, i) => {
+            const Icon = [MessageSquare, Layers, BriefcaseBusiness][i];
+            return (
+              <button
+                key={t}
+                aria-current={tab === i ? "page" : undefined}
+                onClick={() => page(i)}
+              >
+                <Icon size={16} />
+                {t}
+              </button>
+            );
+          })}
+        </nav>
+        <aside>
+          <button
+            title="Toggle theme"
+            aria-label="Toggle theme"
+            onClick={() => theme(!dark)}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </button>
+          <a
+            href="https://saurabhraj.is-a.dev/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Portfolio <ArrowUpRight size={16} />
+          </a>
+        </aside>
+      </header>
+      {tab === 0 ? (
+        <main className={active ? "chat" : "home"}>
+          {!active ? (
+            <section className="hero">
+              <Wave />
+              <h1>
+                Ask about <em>Saurabh.</em>
+              </h1>
+              <p>
+                I’m ECHO, Saurabh Raj Shekhar’s AI representative.
+                <br />
+                Explore his projects, technical skills and background.
+              </p>
+            </section>
+          ) : (
+            <>
+              <div className="bar">
+                <strong>Conversation</strong>
+                <button
+                  onClick={() => {
+                    controller.current?.abort();
+                    controller.current = null;
+                    loading(false);
+                    set([]);
+                    type("");
+                  }}
+                >
+                  <Trash2 size={15} />
+                  Clear chat
+                </button>
+              </div>
+              <section className="thread" aria-label="Conversation">
+                {messages.map((m, i) =>
+                  m.role === "user" ? (
+                    <div className="question" key={i}>
+                      {m.content}
+                    </div>
+                  ) : (
+                    <article key={i}>
+                      <strong>
+                        <AudioLines size={19} /> ECHO
+                      </strong>
+                      <div className="answer">
+                        {m.content || (!m.error ? "Searching evidence…" : "")}
+                      </div>
+                      {m.error && <p role="alert">{m.error}</p>}
+                      {m.links && <Sources links={m.links} />}
+                      {m.content && (!busy || i < messages.length - 1) && (
+                        <button
+                          className="copy"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(m.content);
+                              copy(i);
+                              setTimeout(() => copy(-1), 1600);
+                            } catch {
+                              copy(-2);
+                            }
+                          }}
+                        >
+                          {copied === i ? (
+                            <Check size={15} />
+                          ) : (
+                            <Copy size={15} />
+                          )}
+                          {copied === i
+                            ? "Copied"
+                            : copied === -2
+                              ? "Select text to copy"
+                              : "Copy"}
+                        </button>
+                      )}
+                    </article>
+                  ),
+                )}
+                <div ref={end} />
+              </section>
+            </>
+          )}
+          <div className="composer">
+            <textarea
+              aria-label="Ask ECHO"
+              placeholder="Ask a question about Saurabh…"
+              maxLength={1800}
+              value={input}
+              onChange={(e) => type(e.target.value)}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing
+                ) {
+                  e.preventDefault();
+                  send(input);
+                }
+              }}
+            />
+            <div className="bar">
+              <label>
+                {mode === "Recruiter" ? (
+                  <UserRound size={16} />
+                ) : (
+                  <CodeXml size={16} />
+                )}
+                <select
+                  aria-label="Answer mode"
+                  value={mode}
+                  onChange={(e) => setMode(e.target.value)}
+                >
+                  <option>Recruiter</option>
+                  <option>Technical</option>
+                </select>
+                <ChevronDown size={14} />
+              </label>
+              <button
+                className="primary send"
+                disabled={!busy && (!input.trim() || !ready)}
+                aria-label={busy ? "Stop" : "Send"}
+                onClick={() =>
+                  busy ? controller.current?.abort() : send(input)
+                }
+              >
+                {busy ? <Square size={17} /> : <ArrowUp />}
+              </button>
+            </div>
+          </div>
+          {!active && (
+            <div className="suggest">
+              {suggestions.map(([Icon, t, q]) => (
+                <button key={t} disabled={!ready} onClick={() => send(q)}>
+                  <Icon size={16} />
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
+          <small role="status">
+            {status} ·{" "}
+            {busy
+              ? "Generating…"
+              : status.endsWith("Groq")
+                ? "Questions may be sent to Groq."
+                : "Answers use documented evidence."}
+          </small>
+        </main>
+      ) : tab === 1 ? (
+        <main className="explore">
+          <h2>Projects</h2>
+          <p>Search by technology or select two projects to compare.</p>
+          <div className="tools">
+            <label>
+              <Search size={18} />
+              <input
+                aria-label="Search projects"
+                placeholder="Search projects"
+                value={filter}
+                onChange={(e) => search(e.target.value)}
+              />
+            </label>
+            <button
+              className="primary"
+              disabled={pair.length !== 2 || busy}
+              onClick={() => {
+                setMode("Technical");
+                send("Compare " + pair.join(" and "), "Technical");
+              }}
+            >
+              Compare ({pair.length}/2)
+            </button>
+          </div>
+          {pair.length > 0 && (
+            <button onClick={() => pick([])}>
+              Clear selection · {pair.join(" + ")}
+            </button>
+          )}
+          <div className="grid">
+            {filtered.map((c) => (
+              <section key={c.id}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={pair.includes(c.name)}
+                    disabled={pair.length === 2 && !pair.includes(c.name)}
+                    onChange={(e) =>
+                      pick(
+                        e.target.checked
+                          ? [...pair, c.name]
+                          : pair.filter((n) => n !== c.name),
+                      )
+                    }
+                  />
+                  {c.name}
+                </label>
+                {c.featured && <div className="featured">Featured project</div>}
+                <p>{c.value}</p>
+                <small>{c.skills.join(" · ")}</small>
+                <Sources links={c.links} />
+              </section>
+            ))}
+          </div>
+          {!filtered.length && <p>No matching projects.</p>}
+        </main>
+      ) : (
+        <main className="jobs">
+          <h2>Job Intelligence</h2>
+          <p>
+            Paste one requirement per line. ECHO checks listed technologies
+            against public evidence. Omit personal or confidential information.
+          </p>
+          <textarea
+            aria-label="Requirements"
+            placeholder={
+              "Python and SQL\nReact with Kubernetes\n3 years of FastAPI"
+            }
+            maxLength={10000}
+            value={jd}
+            disabled={jobState.startsWith("Reading")}
+            onChange={(e) => {
+              edit(e.target.value);
+              show([]);
+            }}
+          />
+          <div className="bar">
+            <button
+              onClick={() => {
+                edit("");
+                show([]);
+                notice("");
+              }}
+              disabled={jobState.startsWith("Reading")}
+            >
+              Clear
+            </button>
+            <button
+              className="primary"
+              disabled={!ready || !jd.trim() || jobState.startsWith("Reading")}
+              onClick={analyze}
+            >
+              Map requirements <ArrowUpRight size={17} />
+            </button>
+          </div>
+          <p role="status">{jobState}</p>
+          {report.length > 0 && (
+            <>
+              <h3>
+                {report.filter((r) => r.status === "Documented").length}{" "}
+                documented ·{" "}
+                {report.filter((r) => r.status === "Partial").length} partial ·{" "}
+                {report.filter((r) => r.status === "Not documented").length} not
+                documented
+              </h3>
+              <p>
+                Keyword matches only. Missing evidence doesn’t establish a lack
+                of skill. Discuss scope and experience directly.
+              </p>
+            </>
+          )}
+          {report.map((r) => (
+            <section key={r.requirement}>
+              <strong>{r.status}</strong>
+              <h3>{r.requirement}</h3>
+              {r.evidence.map((e) => (
+                <a
+                  key={e.name}
+                  href={e.link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {e.name} · {e.terms.join(", ")} <ArrowUpRight size={15} />
+                </a>
+              ))}
+              <p>{r.discussion}</p>
+            </section>
+          ))}
+        </main>
+      )}
+      <footer>
+        <span>Saurabh Raj Shekhar</span>
+        <a
+          href="https://github.com/Zephyrex21"
+          target="_blank"
+          rel="noreferrer"
+        >
+          GitHub <ArrowUpRight size={14} />
+        </a>
+      </footer>
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

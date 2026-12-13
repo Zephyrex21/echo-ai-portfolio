@@ -1,0 +1,24 @@
+{
+  "id": "candidate",
+  "name": "Saurabh Raj Shekhar",
+  "value": "Saurabh Raj Shekhar studies Computer Science and Data Science at Netaji Subhas University of Technology (NSUT), Delhi. His B.Tech spans 2024–2028, with graduation expected in 2028. His projects cover applied AI, data analysis and full-stack development.",
+  "skills": [
+    "C++",
+    "Python",
+    "JavaScript",
+    "TypeScript",
+    "SQL",
+    "Git",
+    "GitHub Actions",
+    "Pandas",
+    "NumPy",
+    "Playwright",
+    "Vitest"
+  ],
+  "sources": [
+    "cv",
+    "profile"
+  ],
+  "status": "approved",
+  "limitation": "Résumé and public profile, self-reported."
+}

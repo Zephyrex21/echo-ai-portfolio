@@ -1,0 +1,393 @@
+[
+  {
+    "id": "ai-data-analyst-agent",
+    "name": "AI Data Analyst Agent",
+    "value": "Turns CSV questions into SQL, Python or a narrative based on computed statistics. DuckDB-WASM handles SQL and Pyodide runs Python in a browser worker. The README documents five LLM providers and bounded retries for generated code.",
+    "skills": [
+      "React",
+      "TypeScript",
+      "SQL",
+      "Python",
+      "DuckDB-WASM",
+      "Pyodide",
+      "Groq"
+    ],
+    "sources": [
+      "ai-data-analyst-agent"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "featured": true
+  },
+  {
+    "id": "agentic-rag-assistant",
+    "name": "Agentic RAG Assistant",
+    "value": "A tool-calling RAG assistant that combines keyword and vector retrieval using reciprocal rank fusion, reranks passages and checks answer support against citations. The generation code uses Groq with optional Mistral fallback.",
+    "skills": [
+      "RAG",
+      "React",
+      "TypeScript",
+      "Node.js",
+      "Express",
+      "Groq",
+      "Pinecone",
+      "Supabase",
+      "reranking",
+      "Mistral"
+    ],
+    "sources": [
+      "agentic-rag-assistant",
+      "llm"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "featured": true
+  },
+  {
+    "id": "cryptex-file-sharing",
+    "name": "Cryptex",
+    "value": "A token-based file-sharing app with public and private visibility controls, optional end-to-end encryption and support for MongoDB and Supabase storage. Upload limits and optional known-hash screening help control abuse.",
+    "skills": [
+      "Node.js",
+      "Express",
+      "MongoDB",
+      "Supabase"
+    ],
+    "sources": [
+      "cryptex-file-sharing"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "featured": true
+  },
+  {
+    "id": "vision-interpretability-studio",
+    "name": "Vision Interpretability Studio",
+    "value": "Explores ResNet-18 predictions in the browser using Grad-CAM and occlusion. TensorFlow.js supports gradient-based views alongside ONNX inference.",
+    "skills": [
+      "PyTorch",
+      "ONNX Runtime Web",
+      "TensorFlow.js",
+      "React",
+      "TypeScript",
+      "computer vision"
+    ],
+    "sources": [
+      "vision-interpretability-studio"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "urban-heat-mitigation",
+    "name": "HeatWatch India",
+    "value": "Models urban heat across 20 Indian cities with XGBoost. SHAP explains feature contributions and the map simulates cooling scenarios. The résumé describes a hackathon submission.",
+    "skills": [
+      "Python",
+      "FastAPI",
+      "React",
+      "GeoPandas",
+      "XGBoost",
+      "SHAP",
+      "machine learning"
+    ],
+    "sources": [
+      "urban-heat-mitigation",
+      "cv"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "context-engineering-toolkit",
+    "name": "Context Engineering Toolkit",
+    "value": "Selects, compresses and summarizes context for language models, with tools to evaluate the result.",
+    "skills": [
+      "React",
+      "Node.js",
+      "Express",
+      "context engineering"
+    ],
+    "sources": [
+      "context-engineering-toolkit"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "kaira-ai-agent",
+    "name": "KAIRA",
+    "value": "Connects Gemini Live to a desktop voice assistant with persistent memory and tools for Windows. The project is under development.",
+    "skills": [
+      "Gemini",
+      "Electron",
+      "WebSockets",
+      "FastAPI"
+    ],
+    "sources": [
+      "kaira-ai-agent"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "pulselab-rough-fuzzy-ecg",
+    "name": "PulseLab",
+    "value": "Studies ECG and respiratory signals using rough sets and fuzzy logic with patient-disjoint evaluation. Respiratory error was close to the median baseline. This academic prototype lacks clinical validation.",
+    "skills": [
+      "Python",
+      "fuzzy logic",
+      "rough sets"
+    ],
+    "sources": [
+      "pulselab-rough-fuzzy-ecg"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "mind-forge",
+    "name": "MindForge",
+    "value": "Pairs wellness journals with trend insights and grounded reflections. It is a journaling tool with no clinical claims.",
+    "skills": [
+      "MongoDB",
+      "Express",
+      "React",
+      "Node.js"
+    ],
+    "sources": [
+      "mind-forge"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "chatsite-ai",
+    "name": "ChatSite",
+    "value": "Answers questions using content retrieved from a supplied website.",
+    "skills": [
+      "Next.js",
+      "TypeScript",
+      "PostgreSQL",
+      "Tailwind CSS"
+    ],
+    "sources": [
+      "chatsite-ai"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "github-contribution-radar",
+    "name": "UpStream",
+    "value": "Helps developers find open-source contribution opportunities by matching issues to skills.",
+    "skills": [
+      "React",
+      "Vite",
+      "Node.js",
+      "Express"
+    ],
+    "sources": [
+      "github-contribution-radar"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "smart-city-fuzzy-platform",
+    "name": "Smart City Fuzzy Platform",
+    "value": "Compares Mamdani, Sugeno and Tsukamoto inference across six urban decision problems.",
+    "skills": [
+      "Python",
+      "FastAPI",
+      "React",
+      "fuzzy logic"
+    ],
+    "sources": [
+      "smart-city-fuzzy-platform"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "routelab-network-routing-simulator",
+    "name": "RouteLab",
+    "value": "Visualizes how distance vector and link state algorithms compute routes in a network.",
+    "skills": [
+      "React",
+      "TypeScript",
+      "Vite"
+    ],
+    "sources": [
+      "routelab-network-routing-simulator"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "cadence-hospital-scheduling",
+    "name": "Cadence",
+    "value": "Models priority-aware hospital scheduling when patients compete for limited resources.",
+    "skills": [
+      "React",
+      "TypeScript",
+      "Python",
+      "FastAPI",
+      "SQLAlchemy"
+    ],
+    "sources": [
+      "cadence-hospital-scheduling"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "dev-tools-suite",
+    "name": "DevKit",
+    "value": "Brings JSON, encoding and token utilities into a single developer workspace.",
+    "skills": [
+      "JSON",
+      "JWT"
+    ],
+    "sources": [
+      "dev-tools-suite"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "git-scope",
+    "name": "GitScope",
+    "value": "Provides a web interface for exploring GitHub profiles.",
+    "skills": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "sources": [
+      "git-scope"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "cors-toolkit",
+    "name": "AllowOrigin",
+    "value": "Translates a CORS error into framework-specific configuration guidance.",
+    "skills": [
+      "React",
+      "Vite"
+    ],
+    "sources": [
+      "cors-toolkit"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "rbt-visualizer",
+    "name": "Red-Black Tree Visualizer",
+    "value": "Visualizes red-black trees in the browser.",
+    "skills": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "sources": [
+      "rbt-visualizer"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "task-scheduler-visualizer",
+    "name": "Task Scheduler Visualizer",
+    "value": "Simulates CPU scheduling algorithms in an interactive web view.",
+    "skills": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "sources": [
+      "task-scheduler-visualizer"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "automata-visualizer",
+    "name": "Automata Lab",
+    "value": "Lets students design and simulate finite automata including DFAs and NFAs.",
+    "skills": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "sources": [
+      "automata-visualizer"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "cfg-studio",
+    "name": "CFG Studio",
+    "value": "Provides an interactive editor for exploring context-free grammars.",
+    "skills": [
+      "JavaScript"
+    ],
+    "sources": [
+      "cfg-studio"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "csp-playground",
+    "name": "CSP Playground",
+    "value": "Shows how constraint solvers tackle puzzles such as N-Queens.",
+    "skills": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "sources": [
+      "csp-playground"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "rosea-product-landing",
+    "name": "Roséa",
+    "value": "Uses scroll-driven animation for a rose milk product page.",
+    "skills": [
+      "React",
+      "TypeScript",
+      "Vite",
+      "Tailwind CSS",
+      "GSAP"
+    ],
+    "sources": [
+      "rosea-product-landing"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  },
+  {
+    "id": "aethera-sanctuary",
+    "name": "Aethera Sanctuary",
+    "value": "Presents a browsable collection of rare flowers.",
+    "skills": [
+      "React",
+      "Vite",
+      "Node.js",
+      "Express"
+    ],
+    "sources": [
+      "aethera-sanctuary"
+    ],
+    "status": "approved",
+    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+  }
+]

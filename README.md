@@ -1,0 +1,83 @@
+# ECHO
+
+A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, compare implementation choices, or map a role’s requirements to documented work. Answers link to the underlying evidence.
+
+[Portfolio](https://saurabhraj.is-a.dev/) · [GitHub](https://github.com/Zephyrex21) · [Coding profile](https://codolio.com/profile/Zephyrex21)
+
+![ECHO on desktop](screenshots/home.png)
+
+## Explore the portfolio
+
+| Ask ECHO | What to look for |
+| --- | --- |
+| Compare AI Data Analyst Agent and Agentic RAG Assistant | Browser-side computation, retrieval and verification |
+| How does Cryptex handle sharing? | Access tokens, visibility and encryption options |
+| What is Saurabh’s CGPA? | A direct answer with a résumé link |
+| Did Cryptex pass CI? | A dated review of the relevant workflow and test results |
+
+**Projects** searches by technology and compares two selected projects. **Job Intelligence** maps pasted requirements to evidence and suggests discussion questions. Its labels measure documented coverage. A gap means the available material leaves a question open.
+
+## Run locally
+
+Install Python 3.11 or newer, [uv](https://docs.astral.sh/uv/) and Node.js 22.12+ with npm. Clone the repository and open two terminals in its root.
+
+```sh
+git clone https://github.com/Zephyrex21/echo-ai-portfolio.git
+cd echo-ai-portfolio
+```
+
+Start the FastAPI service in the first terminal.
+
+```sh
+cd backend
+uv sync --locked
+uv run uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+Start the React application in the second terminal.
+
+```sh
+cd frontend
+npm ci
+npm run dev -- --host 127.0.0.1 --strictPort
+```
+
+Open [localhost on port 5173](http://127.0.0.1:5173). Vite forwards API requests to port 8000. Local retrieval works without credentials.
+
+## How answers are grounded
+
+1. FastAPI validates the question and bounded conversation history. The knowledge loader accepts records with recognized sources and publication status.
+2. Local retrieval finds relevant records. With a server-side Groq key, the model can select from those records. The server validates identifiers and streams curated text and source links over NDJSON.
+3. The browser decodes UTF-8 chunks, shows interrupted streams and supports cancellation. Conversation state lives in tab memory. Job matching uses the API’s local rules.
+
+Project capabilities come from project documentation and code. CI notes describe the commits reviewed on 13 December 2026. Check the linked runs for more recent changes.
+
+## Configuration
+
+| Variable | Where | Purpose |
+| --- | --- | --- |
+| GROQ_API_KEY | backend/.env | Optional model access. Keep this value private. |
+| GROQ_MODEL | Backend | Defaults to openai/gpt-oss-20b. |
+| ECHO_ORIGIN | Backend | Exact frontend origin for cross-origin requests. |
+| ECHO_REVIEW | Backend | Set to 1 only for local review of unpublished records. |
+| VITE_API_URL | Frontend build | API origin without a trailing slash for separate hosting. |
+
+With Groq enabled, questions and relevant evidence may reach the provider. Keep confidential information out of prompts. The browser receives only rendered answers and source links from chat.
+
+## Verification
+
+Run `uv run --locked python -m pytest -q` in backend and `npm run build` in frontend. The API tests use simulated provider responses. For a browser smoke test, start both local services without a key, then run these commands from the repository root.
+
+```sh
+uv run --with playwright python -m playwright install chromium
+uv run --with playwright python smoke.py
+```
+
+The browser test refreshes the [comparison](screenshots/compare.png), [mobile](screenshots/mobile.png) and [job mapping](screenshots/job.png) screenshots. Set CHROME to use an existing Chromium executable.
+
+## Repository map
+
+- [Knowledge records](backend/knowledge) include the candidate, projects, reviewed facts and source registry.
+- [FastAPI service](backend/main.py) exposes health, profile, projects, chat and job matching.
+- [React client](frontend/src) contains the interface and stream handling.
+- [Architecture decisions](DESIGN.md) describe scope and release criteria.
