@@ -882,6 +882,7 @@ function App() {
               "Decisions",
               "Benchmarks",
               "Timeline",
+              "Skill graph",
             ].map((v) => (
               <button
                 key={v}
