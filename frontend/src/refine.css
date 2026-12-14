@@ -272,3 +272,16 @@ header nav button:not([aria-current]):hover {
 .stations button[aria-pressed="true"] small {
   color: inherit;
 }
+.app .barge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 48ch;
+  margin: 14px auto;
+  font-size: 13px;
+  text-align: left;
+}
+.app .barge input {
+  width: auto;
+  accent-color: var(--accent);
+}

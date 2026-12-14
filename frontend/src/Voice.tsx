@@ -166,6 +166,7 @@ export function Talk({
   const [caption, display] = useState("");
   const [questionText, questionCaption] = useState(""),
     [wide, expand] = useState(true);
+  const [handsFree, auto] = useState(false);
   const interrupt = useRef(() => {});
   const meter = useRef<HTMLDivElement>(null);
 
@@ -195,6 +196,10 @@ export function Talk({
       pending = false,
       frame = 0,
       timer = 0;
+    let canInterrupt = false,
+      hotSince = 0,
+      speakingSince = 0,
+      turn = 0;
     let capture: MediaStream | undefined,
       ctx: AudioContext | undefined,
       listener: Recognizer | undefined;
@@ -214,6 +219,7 @@ export function Talk({
     }
     end.current = finish;
     display("");
+    questionCaption("");
     show("Starting microphone…");
     try {
       ctx = new AudioContext();
@@ -242,12 +248,26 @@ export function Talk({
             "--voice",
             String(Math.min(1, audioLevel.current * 5)),
           );
-        frame = requestAnimationFrame(tick);
+        if (
+          handsFree &&
+          canInterrupt &&
+          performance.now() - speakingSince > 550
+        ) {
+          if (rms > 16) {
+            hotSince ||= performance.now();
+            if (performance.now() - hotSince > 240) interrupt.current();
+          } else hotSince = 0;
+        }
+        if (!closed) frame = requestAnimationFrame(tick);
       }
       tick();
       function listen() {
         if (closed || !Recognition) return;
         if (document.hidden) return finish();
+        canInterrupt = false;
+        hotSince = 0;
+        const id = ++turn;
+        interrupt.current = () => {};
         try {
           const rec = new Recognition();
           listener = rec;
@@ -255,15 +275,15 @@ export function Talk({
           rec.interimResults = true;
           let received = false;
           rec.onend = () => {
-            if (!received)
+            if (!received && id === turn && !closed)
               finish("No speech detected. Start again when ready.");
           };
           rec.onerror = () => {
-            if (!received)
+            if (!received && id === turn && !closed)
               finish("Speech input stopped. Check permissions or use text.");
           };
           rec.onresult = async (e) => {
-            if (received || closed) return;
+            if (received || closed || id !== turn) return;
             const question = e.results[0][0].transcript.trim().slice(0, 1800);
             if (e.results[0].isFinal === false) {
               display(question);
@@ -276,14 +296,29 @@ export function Talk({
             display(question);
             show("Thinking");
             pending = true;
+            interrupt.current = () => {
+              if (closed || !pending || id !== turn) return;
+              cancel();
+              show("Stopping…");
+              interrupt.current = () => {};
+              pending = false;
+            };
             const text = await latest.current(question);
+            const interrupted = !pending;
             pending = false;
-            if (closed) return;
+            if (closed || id !== turn) return;
+            if (interrupted) {
+              listen();
+              return;
+            }
             if (!text) return finish("Answer interrupted. Try again.");
             display(text);
             show("Speaking");
+            canInterrupt = true;
+            speakingSince = performance.now();
             interrupt.current = () => {
-              if (!closed) {
+              if (!closed && canInterrupt && id === turn) {
+                canInterrupt = false;
                 silence();
                 clearTimeout(timer);
                 listen();
@@ -293,7 +328,11 @@ export function Talk({
               text,
               language,
               () => {
-                if (!closed) timer = window.setTimeout(listen, 350);
+                if (!closed && id === turn) {
+                  canInterrupt = false;
+                  show("Resuming…");
+                  timer = window.setTimeout(listen, 220);
+                }
               },
               finish,
             );
@@ -360,7 +399,18 @@ export function Talk({
         {questionText && caption !== questionText && (
           <small>You · {questionText}</small>
         )}
-        {status === "Speaking" && (
+        {!running.current && (
+          <label className="barge">
+            <input
+              type="checkbox"
+              checked={handsFree}
+              onChange={(e) => auto(e.target.checked)}
+            />{" "}
+            Interrupt by speaking · Use headphones. Loud sounds can also trigger
+            listening.
+          </label>
+        )}
+        {(status === "Speaking" || status === "Thinking") && (
           <button className="cutIn" onClick={() => interrupt.current()}>
             Interrupt and listen
           </button>
