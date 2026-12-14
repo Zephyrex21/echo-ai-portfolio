@@ -159,3 +159,56 @@
 .hero .topic em.current {
   animation-duration: 4.4s;
 }
+header nav {
+  background: var(--glass);
+  backdrop-filter: blur(28px) saturate(150%);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+header nav .rail {
+  background: linear-gradient(115deg, #15152a, #422864);
+  box-shadow:
+    inset 0 1px 2px #ffffff30,
+    0 4px 12px #42187b33;
+}
+header nav button svg {
+  transition: transform 0.35s var(--curve);
+}
+header nav button:hover svg {
+  transform: translateY(-2px) rotate(-8deg);
+}
+@media (min-width: 900px) {
+  .app:not(.landing, .chatting) header {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    background: linear-gradient(var(--bg), transparent);
+  }
+}
+@media (max-width: 640px) and (min-height: 550px) {
+  .app:not(.chatting) header nav {
+    position: fixed;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: 50%;
+    translate: -50% 0;
+    z-index: 30;
+    width: 96%;
+    background: color-mix(in srgb, var(--panel) 92%, transparent);
+  }
+  .app:not(.chatting) header nav button {
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 0;
+  }
+  .app:not(.chatting) header nav svg {
+    display: block;
+  }
+  .app:not(.chatting) header {
+    height: 58px;
+    flex: none;
+    z-index: 10;
+  }
+  .app:not(.chatting) {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+}

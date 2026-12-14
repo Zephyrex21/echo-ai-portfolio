@@ -424,6 +424,16 @@ function App() {
       document.documentElement.style.removeProperty("--visible-height");
     };
   }, [chatting]);
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (e.altKey && /^[1-5]$/.test(e.key)) {
+        e.preventDefault();
+        page(Number(e.key) - 1);
+      }
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
   const [focus, choose] = useState("General");
   const [view, openView] = useState("Catalog");
   const [category, selectCategory] = useState("All");
@@ -521,6 +531,7 @@ function App() {
               <button
                 key={t}
                 aria-label={t}
+                title={t + " · Alt+" + (i + 1)}
                 aria-current={tab === i ? "page" : undefined}
                 onClick={() => page(i)}
               >
