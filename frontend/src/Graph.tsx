@@ -5,6 +5,9 @@ export function Graph({ cards }: { cards: Project[] }) {
   const [node, pick] = useState("Python"),
     [yaw, turn] = useState(0),
     [pitch, tilt] = useState(0.16);
+  const [expanded, expand] = useState(false),
+    [flat, flatten] = useState(false),
+    [search, find] = useState("");
   const drag = useRef<number[] | null>(null);
   const skills = [...new Set(cards.flatMap((c) => c.skills))].sort();
   const project = cards.find((c) => c.name === node);
@@ -24,15 +27,57 @@ export function Graph({ cards }: { cards: Project[] }) {
       return {
         name,
         i,
-        x: 220 + 154 * x * scale,
-        y: 180 + 137 * v * scale,
+        x: flat
+          ? 220 + 150 * Math.cos((2 * Math.PI * i) / edges.length)
+          : 220 + 154 * x * scale,
+        y: flat
+          ? 180 + 140 * Math.sin((2 * Math.PI * i) / edges.length)
+          : 180 + 137 * v * scale,
         d,
-        scale,
+        scale: flat ? 1 : scale,
       };
     })
     .sort((a, b) => a.d - b.d);
   return (
-    <section className="labPanel">
+    <section
+      className={"labPanel constellation" + (expanded ? " enlarged" : "")}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") expand(false);
+      }}
+    >
+      <div className="chips">
+        <button aria-pressed={flat} onClick={() => flatten(!flat)}>
+          {flat ? "Perspective view" : "Flat view"}
+        </button>
+        <button onClick={() => expand(!expanded)}>
+          {expanded ? "Exit full screen" : "Full screen"}
+        </button>
+      </div>
+      <input
+        type="search"
+        placeholder="Find a skill or project"
+        aria-label="Find a connection"
+        value={search}
+        onChange={(e) => find(e.target.value)}
+      />
+      {search && (
+        <div className="chips">
+          {[...skills, ...cards.map((c) => c.name)]
+            .filter((s) => s.toLowerCase().includes(search.toLowerCase()))
+            .slice(0, 6)
+            .map((s) => (
+              <button
+                key={s}
+                onClick={() => {
+                  pick(s);
+                  find("");
+                }}
+              >
+                {s}
+              </button>
+            ))}
+        </div>
+      )}
       <h3>Skill graph</h3>
       <p>
         Drag or use arrow keys to rotate. Select a numbered connection to follow
@@ -108,17 +153,29 @@ export function Graph({ cards }: { cards: Project[] }) {
             />
           ))}
           {points.map((p) => (
-            <line
+            <path
               key={p.name}
-              x1={220}
-              y1={180}
-              x2={p.x}
-              y2={p.y}
+              d={`M220 180 Q${(220 + p.x) / 2 + 24} ${(180 + p.y) / 2 - 20} ${p.x} ${p.y}`}
+              fill="none"
               stroke="var(--accent)"
-              opacity={0.36 + p.d * 0.18}
+              className="flowing"
+              opacity={flat ? 0.6 : 0.54 + p.d * 0.26}
             />
           ))}
-          <circle cx={220} cy={180} r={19} fill="var(--accent)" />
+          <defs>
+            <radialGradient id="star">
+              <stop stopColor="#fff" />
+              <stop offset=".36" stopColor="#e3a5ff" />
+              <stop offset="1" stopColor="#7644e5" />
+            </radialGradient>
+          </defs>
+          <circle
+            cx={220}
+            cy={180}
+            r={23}
+            fill="url(#star)"
+            style={{ filter: "drop-shadow(0 0 15px #a377ec)" }}
+          />
           {points.map((p) => (
             <g
               data-node={p.name}

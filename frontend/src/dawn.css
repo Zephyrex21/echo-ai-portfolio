@@ -423,3 +423,26 @@ header nav button:hover svg {
     stroke-dashoffset: -33;
   }
 }
+.constellation.enlarged {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--bg);
+  overflow: auto;
+}
+.constellation input {
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+  border-radius: 18px;
+  max-width: 100%;
+}
+.graph svg {
+  background: radial-gradient(closest-side, #b679ff35, transparent);
+  max-height: 65vh;
+}
+.graph g {
+  transition: opacity 0.2s;
+}
+.graph svg:has(g:hover) g:not(:hover) {
+  opacity: 0.44;
+}

@@ -1,5 +1,5 @@
 import { Artwork } from "./Artwork";
-import { LayoutGrid, List, GalleryHorizontalEnd, Github } from "lucide-react";
+import { LayoutGrid, List, GalleryHorizontalEnd, GitFork } from "lucide-react";
 import { Visual } from "./Visual";
 import { Focus, rank } from "./Focus";
 import { Inspector, type Trace } from "./Inspector";
@@ -1046,7 +1046,7 @@ function App() {
                         rel="noreferrer"
                         aria-label={"Open source for " + c.name}
                       >
-                        <Github size={16} />
+                        <GitFork size={16} />
                       </a>
                       <ProjectIcon id={c.id} />
                       <span>{group(c)}</span>
