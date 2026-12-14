@@ -1152,6 +1152,8 @@ function App() {
       ) : tab === 4 ? (
         profile ? (
           <Recruiter
+            ask={(q) => send(q, "Technical")}
+            disabled={!ready || busy}
             focus={focus}
             choose={choose}
             profile={profile}

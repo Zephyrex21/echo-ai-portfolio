@@ -1,3 +1,4 @@
+import { Resume } from "./Resume";
 import { Focus, rank, type FocusProps } from "./Focus";
 import { useState } from "react";
 import { ArrowUpRight, Download, Printer } from "lucide-react";
@@ -5,6 +6,8 @@ import type { Project } from "./Project";
 import type { Requirement } from "./Report";
 export type Profile = Project & { facts: Project[] };
 export function Recruiter({
+  ask,
+  disabled,
   focus,
   choose,
   profile,
@@ -12,11 +15,14 @@ export function Recruiter({
   rows,
   navigate,
 }: FocusProps & {
+  ask: (q: string) => void;
+  disabled: boolean;
   profile: Profile;
   cards: Project[];
   rows: Requirement[];
   navigate: (tab: number) => void;
 }) {
+  const [resume, view] = useState(false);
   const [include, toggle] = useState(false);
   const portfolio =
     focus === "General"
@@ -90,80 +96,98 @@ export function Recruiter({
           </button>
         </div>
       </div>
-      <Focus focus={focus} choose={choose} />
-      <div className="briefLayout">
-        <div>
-          <p>{profile.value}</p>
-          <div className="links">
-            {profile.links.map((l) => (
-              <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
-                {l.label}
-                <ArrowUpRight size={13} />
-              </a>
-            ))}
-          </div>
-          <h3>
-            {focus === "General" ? "Featured work" : focus + " · Selected work"}
-          </h3>
-          {portfolio.map((c) => (
-            <article key={c.id}>
-              <a href={c.links[0].url} target="_blank" rel="noreferrer">
-                {c.name}
-                <ArrowUpRight size={15} />
-              </a>
-              <p>{c.value}</p>
-              <small>{c.skills.join(" · ")}</small>
-            </article>
-          ))}
-        </div>
-        <div>
-          <section>
-            <h3>At a glance</h3>
-            {profile.facts.map((c) => (
-              <div key={c.id}>
-                <p>{c.value}</p>
-                <a href={c.links[0].url} target="_blank" rel="noreferrer">
-                  {c.links[0].label}
-                  <ArrowUpRight size={14} />
-                </a>
-              </div>
-            ))}
-            <p>{cards.length} documented projects</p>
-            <button onClick={() => navigate(1)}>Browse work →</button>
-          </section>
-          <section>
-            <h3>Role requirements</h3>
-            <p>
-              {rows.length
-                ? coverage +
-                  " of " +
-                  rows.length +
-                  " requirements have full term matches."
-                : "Map a job description to the portfolio and bring the results into your brief."}
-            </p>
-            {rows.length > 0 && (
-              <label>
-                <input
-                  type="checkbox"
-                  checked={include}
-                  onChange={(e) => toggle(e.target.checked)}
-                />
-                Include pasted requirements in exports
-              </label>
-            )}
-            <button onClick={() => navigate(2)}>Open Job Intelligence →</button>
-          </section>
-        </div>
+      <div className="chips">
+        <button aria-pressed={!resume} onClick={() => view(false)}>
+          Brief
+        </button>
+        <button aria-pressed={resume} onClick={() => view(true)}>
+          Interactive résumé
+        </button>
       </div>
-      {include &&
-        rows.map((r) => (
-          <article key={r.requirement}>
-            <h3>{r.requirement}</h3>
-            <p>
-              {r.status} · {r.discussion}
-            </p>
-          </article>
-        ))}
+      {resume ? (
+        <Resume cards={cards} profile={profile} ask={ask} disabled={disabled} />
+      ) : (
+        <>
+          <Focus focus={focus} choose={choose} />
+          <div className="briefLayout">
+            <div>
+              <p>{profile.value}</p>
+              <div className="links">
+                {profile.links.map((l) => (
+                  <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
+                    {l.label}
+                    <ArrowUpRight size={13} />
+                  </a>
+                ))}
+              </div>
+              <h3>
+                {focus === "General"
+                  ? "Featured work"
+                  : focus + " · Selected work"}
+              </h3>
+              {portfolio.map((c) => (
+                <article key={c.id}>
+                  <a href={c.links[0].url} target="_blank" rel="noreferrer">
+                    {c.name}
+                    <ArrowUpRight size={15} />
+                  </a>
+                  <p>{c.value}</p>
+                  <small>{c.skills.join(" · ")}</small>
+                </article>
+              ))}
+            </div>
+            <div>
+              <section>
+                <h3>At a glance</h3>
+                {profile.facts.map((c) => (
+                  <div key={c.id}>
+                    <p>{c.value}</p>
+                    <a href={c.links[0].url} target="_blank" rel="noreferrer">
+                      {c.links[0].label}
+                      <ArrowUpRight size={14} />
+                    </a>
+                  </div>
+                ))}
+                <p>{cards.length} documented projects</p>
+                <button onClick={() => navigate(1)}>Browse work →</button>
+              </section>
+              <section>
+                <h3>Role requirements</h3>
+                <p>
+                  {rows.length
+                    ? coverage +
+                      " of " +
+                      rows.length +
+                      " requirements have full term matches."
+                    : "Map a job description to the portfolio and bring the results into your brief."}
+                </p>
+                {rows.length > 0 && (
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={include}
+                      onChange={(e) => toggle(e.target.checked)}
+                    />
+                    Include pasted requirements in exports
+                  </label>
+                )}
+                <button onClick={() => navigate(2)}>
+                  Open Job Intelligence →
+                </button>
+              </section>
+            </div>
+          </div>
+          {include &&
+            rows.map((r) => (
+              <article key={r.requirement}>
+                <h3>{r.requirement}</h3>
+                <p>
+                  {r.status} · {r.discussion}
+                </p>
+              </article>
+            ))}
+        </>
+      )}
       <small>
         Based on public project descriptions and self-reported profile
         information. Review the linked sources before relying on a claim.
