@@ -1081,6 +1081,8 @@ function App() {
                     <small>{c.skills.slice(0, 4).join(" · ")}</small>
                     <div className="projectActions">
                       <ProjectDetails
+                        cards={cards}
+                        collection={filtered}
                         disabled={!ready || busy}
                         project={c}
                         ask={(text) => send(text, "Technical")}

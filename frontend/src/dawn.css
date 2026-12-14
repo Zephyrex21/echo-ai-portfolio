@@ -367,3 +367,37 @@ header nav button:hover svg {
     margin: 0;
   }
 }
+.app .sheet.blueprint {
+  width: min(95vw, 960px);
+  max-width: 96vw;
+  height: 92dvh;
+  max-height: 96dvh;
+  padding: clamp(16px, 4vw, 46px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+}
+.app .blueprint[open] {
+  animation: caseIn 0.4s var(--curve);
+}
+.app .blueprint .artwork {
+  height: clamp(100px, 21vh, 185px);
+  margin-block: 18px;
+  animation: letterIn 0.5s var(--curve);
+}
+.app .blueprint .bar:first-child {
+  position: sticky;
+  top: -1px;
+  z-index: 3;
+  background: var(--bg);
+}
+.blueprint .bar h3 {
+  font-size: clamp(20px, 3vw, 32px);
+  margin: 0;
+}
+@keyframes caseIn {
+  from {
+    opacity: 0;
+    transform: translateY(4%) scale(0.95);
+  }
+}

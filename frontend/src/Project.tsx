@@ -1,4 +1,5 @@
-import { useState, useRef } from "react";
+import { Artwork } from "./Artwork";
+import { useState, useRef, useEffect, lazy, Suspense } from "react";
 import { ArrowRight, ExternalLink, X } from "lucide-react";
 export type Project = {
   id: string;
@@ -11,17 +12,40 @@ export type Project = {
   analysis?: string;
   limitation?: string;
 };
+const Sample = lazy(async () => {
+  const { demos } = await import("./Play");
+  return {
+    default: ({ id, cards }: { id: string; cards: Project[] }) => {
+      const Demo = demos[id];
+      return Demo ? <Demo cards={cards} /> : null;
+    },
+  };
+});
 export function ProjectDetails({
   disabled,
-  project,
+  project: initial,
+  cards,
+  collection,
   ask,
 }: {
   disabled: boolean;
   project: Project;
+  cards: Project[];
+  collection: Project[];
   ask: (text: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [stage, setStage] = useState(0);
+  const [project, show] = useState(initial),
+    [sample, run] = useState(false);
+  const start = useRef(0);
+  function move(step: number) {
+    const index = collection.findIndex((c) => c.id === project.id);
+    show(collection[(index + step + collection.length) % collection.length]);
+    setStage(0);
+    run(false);
+    dialog.current?.scrollTo(0, 0);
+  }
   const notes: Record<string, string[]> = {
     "ai-data-analyst-agent": [
       "A CSV provides the rows and columns behind a question.",
@@ -56,6 +80,8 @@ export function ProjectDetails({
         aria-haspopup="dialog"
         onClick={() => {
           setStage(0);
+          show(initial);
+          run(false);
           dialog.current?.showModal();
         }}
       >
@@ -65,6 +91,15 @@ export function ProjectDetails({
       <dialog
         ref={dialog}
         className="sheet blueprint"
+        onTouchStart={(e) => (start.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          const diff = start.current - e.changedTouches[0].clientX;
+          if (!sample && Math.abs(diff) > 90) move(Math.sign(diff));
+        }}
+        onKeyDown={(e) => {
+          if (!sample && e.key === "ArrowLeft") move(-1);
+          if (!sample && e.key === "ArrowRight") move(1);
+        }}
         aria-label={project.name + " details"}
       >
         <div className="bar">
@@ -76,6 +111,14 @@ export function ProjectDetails({
             <X size={18} />
           </button>
         </div>
+        <div className="bar">
+          <button onClick={() => move(-1)}>← Previous</button>
+          <small>
+            {collection.indexOf(project) + 1} / {collection.length}
+          </small>
+          <button onClick={() => move(1)}>Next →</button>
+        </div>
+        <Artwork key={project.id} id={project.id} />
         <p>{project.value}</p>
         <small>{project.skills.join(" · ")}</small>
         <div className="deep">
@@ -101,7 +144,56 @@ export function ProjectDetails({
               <p>{project.analysis}</p>
             </>
           ) : null}
+          <h3>Scope and evidence</h3>
           <p>{project.limitation}</p>
+          <div className="chips">
+            <button
+              disabled={disabled}
+              onClick={() => {
+                dialog.current?.close();
+                ask("Explain " + project.name);
+              }}
+            >
+              Ask about this project
+            </button>
+            {(project.featured ||
+              [
+                "vision-interpretability-studio",
+                "routelab-network-routing-simulator",
+              ].includes(project.id)) && (
+              <button aria-pressed={sample} onClick={() => run(!sample)}>
+                {sample ? "Close example" : "Try example here"}
+              </button>
+            )}
+          </div>
+          {sample && (
+            <div className="labPanel">
+              <small>Interactive example · Sample data</small>
+              <Suspense fallback="Loading…">
+                <Sample id={project.id} cards={cards} />
+              </Suspense>
+            </div>
+          )}
+          <h3>Related work</h3>
+          <div className="chips">
+            {collection
+              .filter(
+                (p) =>
+                  p !== project &&
+                  p.skills.some((s) => project.skills.includes(s)),
+              )
+              .slice(0, 3)
+              .map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() =>
+                    move(collection.indexOf(p) - collection.indexOf(project))
+                  }
+                >
+                  {p.name}
+                </button>
+              ))}
+          </div>
           {project.links.map((l) => (
             <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
               {l.label}
