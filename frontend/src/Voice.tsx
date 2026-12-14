@@ -160,6 +160,11 @@ export function Talk({
 }) {
   const [status, show] = useState("Ready");
   const [caption, display] = useState("");
+  const [questionText, questionCaption] = useState(""),
+    [wide, expand] = useState(true);
+  const interrupt = useRef(() => {});
+  const meter = useRef<HTMLDivElement>(null);
+
   const popup = useRef<HTMLDialogElement>(null);
   const end = useRef<() => void>(() => {});
   const latest = useRef(send);
@@ -228,6 +233,11 @@ export function Talk({
         );
         audioLevel.current =
           0.7 * audioLevel.current + 0.3 * Math.min(1, rms / 16);
+        if (meter.current)
+          meter.current.style.setProperty(
+            "--voice",
+            String(Math.min(1, audioLevel.current * 5)),
+          );
         frame = requestAnimationFrame(tick);
       }
       tick();
@@ -253,6 +263,7 @@ export function Talk({
             if (!question) return finish();
             received = true;
             rec.abort();
+            questionCaption(question);
             display(question);
             show("Thinking");
             pending = true;
@@ -262,6 +273,13 @@ export function Talk({
             if (!text) return finish("Answer interrupted. Try again.");
             display(text);
             show("Speaking");
+            interrupt.current = () => {
+              if (!closed) {
+                silence();
+                clearTimeout(timer);
+                listen();
+              }
+            };
             narrate(
               text,
               language,
@@ -301,12 +319,15 @@ export function Talk({
       </button>
       <dialog
         ref={popup}
-        className="sheet talk"
+        className={"sheet talk" + (wide ? " immersive" : "")}
         onClose={() => end.current()}
         aria-label="Voice conversation"
       >
         <div className="bar">
           <h3>Voice conversation</h3>
+          <button onClick={() => expand(!wide)}>
+            {wide ? "Compact" : "Full screen"}
+          </button>
           <button
             aria-label="Close voice"
             onClick={() => popup.current?.close()}
@@ -316,6 +337,22 @@ export function Talk({
         </div>
         <Orb state={status.toLowerCase()} />
         <strong role="status">{status}</strong>
+        <div ref={meter} className="signal" aria-hidden="true">
+          {Array.from({ length: 25 }, (_, i) => (
+            <i
+              key={i}
+              style={{ height: 8 + 30 * Math.abs(Math.sin(i * 1.45)) }}
+            />
+          ))}
+        </div>
+        {questionText && caption !== questionText && (
+          <small>You · {questionText}</small>
+        )}
+        {status === "Speaking" && (
+          <button className="cutIn" onClick={() => interrupt.current()}>
+            Interrupt and listen
+          </button>
+        )}
         <p>
           {caption ||
             "Spoken questions are sent automatically until paused. Browser speech services may process audio remotely. ECHO uses the microphone level locally to animate the orb."}

@@ -1,3 +1,4 @@
+import "./v3.css";
 import { Heading, Templates, Lines, Matches, type Drill } from "./Workspace";
 import { configureVoice, silence } from "./Speech";
 import { Tour } from "./Tour";

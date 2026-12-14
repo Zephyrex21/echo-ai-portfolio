@@ -1,0 +1,51 @@
+.app .talk.immersive[open] {
+  margin: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  padding: clamp(16px, 5vw, 80px);
+  background:
+    radial-gradient(ellipse 55% 65% at 50% 35%, #be8aff40, transparent),
+    radial-gradient(ellipse at 72% 38%, #ff956223, transparent 54%), var(--bg);
+  overflow: auto;
+}
+.talk.immersive .bar {
+  max-width: 920px;
+  margin: auto;
+  flex-wrap: wrap;
+}
+.app .talk.immersive .pearl:not(.compact) {
+  width: min(38dvh, 70vw, 360px);
+  margin: 2vh auto;
+}
+.app .talk.immersive p {
+  max-width: 56ch;
+  margin: 18px auto;
+  font-size: clamp(16px, 2vw, 23px);
+  max-height: 24dvh;
+}
+.signal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  gap: 4px;
+}
+.signal i {
+  width: 3px;
+  border-radius: 4px;
+  background: var(--spectrum);
+  transform: scaleY(calc(0.13 + var(--voice, 0)));
+  transition: transform 0.12s;
+}
+.app .talk .primary,
+.cutIn {
+  margin: 12px auto;
+}
+.talk small {
+  display: block;
+  overflow-wrap: anywhere;
+}
