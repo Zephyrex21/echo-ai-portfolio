@@ -11,7 +11,7 @@ A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, com
 ## December 2026 release
 
 - **Projects → Library** searches reviewed excerpts from 24 project READMEs. Try *Query a spreadsheet* or *Shortest paths*, then open the linked lines. Technical answers include implementation notes where available.
-- **Projects → Timeline** separates education and portfolio milestones from recent ECHO commits. GitHub availability and rate limits can affect the live panel. **Benchmarks** separates 29 retrieval cases from nine answer checks.
+- **Projects → Timeline** separates education and portfolio milestones from recent ECHO commits. When GitHub is unavailable, the panel labels its cached data or bundled release snapshot and links to the original run. **Benchmarks** separates 29 retrieval cases from nine answer checks.
 - **Recruiter → Guided recruiter review** walks through three projects by role. **Job Intelligence → Build a role presentation** uses mapped requirements to choose projects. Shared slides contain public project identifiers and the selected track.
 - **Studio → Personal interview** keeps a draft in memory until you leave Studio. Export it before navigating away. Publication requires a separate evidence review. Adaptive practice uses response cues to adjust the next question.
 - **Voice conversation** supports manual interruption and optional sound detection during playback. Use headphones to limit feedback. Ambient noise can trigger another turn.

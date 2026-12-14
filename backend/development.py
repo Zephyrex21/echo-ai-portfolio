@@ -1,12 +1,17 @@
 """Bounded public ECHO repository snapshot. Never send visitor data to GitHub."""
 
 import asyncio
+import json
+from pathlib import Path
 import re
 import time
 
 import httpx
 
 ROOT = "https://api.github.com/repos/Zephyrex21/echo-ai-portfolio"
+snapshot = json.loads(
+    Path(__file__).with_name("release_snapshot.json").read_text(encoding="utf-8")
+)
 cached = None
 retry_at = 0
 lock = asyncio.Lock()
@@ -27,7 +32,7 @@ async def read():
                     ),
                 )
                 history.raise_for_status()
-                checks.raise_for_status()
+
                 commits = [
                     {
                         "sha": c["sha"],
@@ -42,7 +47,9 @@ async def read():
                 run = next(
                     (
                         r
-                        for r in checks.json()["workflow_runs"]
+                        for r in (
+                            checks.json()["workflow_runs"] if checks.is_success else []
+                        )
                         if r["head_sha"] == head
                     ),
                     None,
@@ -54,7 +61,9 @@ async def read():
                     "run": int(run["id"]) if run else None,
                     "status": (run["conclusion"] or run["status"])
                     if run
-                    else "No matching run",
+                    else (
+                        "No matching run" if checks.is_success else "Checks unavailable"
+                    ),
                 }
                 retry_at = time.monotonic() + 300
         except (
@@ -67,5 +76,5 @@ async def read():
             AttributeError,
         ):
             retry_at = time.monotonic() + 60
-            cached = {**(cached or {"commits": []}), "stale": True}
+            cached = {**(cached or snapshot), "stale": True}
         return cached

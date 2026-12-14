@@ -93,3 +93,17 @@ def test_health_never_inherits_another_commits_result(monkeypatch):
     )
     old = asyncio.run(development.read())
     assert old["stale"] and old["commits"] == data["commits"]
+
+
+def test_snapshot_on_cold_github_outage(monkeypatch):
+    monkeypatch.setattr(development, "cached", None)
+    monkeypatch.setattr(development, "retry_at", 0)
+
+    def unavailable(**kwargs):
+        raise httpx.ConnectTimeout("offline")
+
+    monkeypatch.setattr(httpx, "AsyncClient", unavailable)
+    data = asyncio.run(development.read())
+    assert data["snapshot"] and data["stale"] and data["commits"]
+    assert data["commits"][0]["sha"] == "525c4869f9ced89519a9b4770004148966ad36d9"
+    assert data["run"] == 49258067465 and data["status"] == "success"

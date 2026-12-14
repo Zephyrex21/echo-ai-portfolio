@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 const repo = "https://github.com/Zephyrex21/echo-ai-portfolio";
 type Data = {
   checked: number;
+  snapshot?: boolean;
   stale: boolean;
   status: string;
   run?: number;
@@ -38,7 +39,11 @@ export function Development({
       </div>
       {error || data?.stale ? (
         <p role="status">
-          GitHub is unavailable. Showing the last snapshot available.{" "}
+          {data?.snapshot
+            ? "Live history unavailable. Showing the verified release snapshot."
+            : data?.commits.length
+              ? "Live history unavailable. Showing the last successful check."
+              : "Live history unavailable."}{" "}
           <a href={repo + "/actions"} target="_blank" rel="noreferrer">
             Check runs ↗
           </a>
@@ -49,11 +54,12 @@ export function Development({
       {data && data.commits.length > 0 && (
         <>
           <small>
-            Checked {new Date(data.checked * 1000).toLocaleString()} ·
-            Five-minute cache
+            {data.snapshot ? "Run updated" : "Checked"}{" "}
+            {new Date(data.checked * 1000).toLocaleString()}
           </small>
           <p>
-            Main · {data.commits[0].sha.slice(0, 7)} ·{" "}
+            {data.stale || error ? "Snapshot" : "Main"} ·{" "}
+            {data.commits[0].sha.slice(0, 7)} ·{" "}
             {data.run ? (
               <a
                 target="_blank"

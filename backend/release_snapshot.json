@@ -1,0 +1,45 @@
+{
+  "commits": [
+    {
+      "sha": "525c4869f9ced89519a9b4770004148966ad36d9",
+      "title": "Phase 80: document ECHO 4.0 standalone release, verification and evidence boundaries",
+      "at": "2026-12-14T09:48:09Z",
+      "signed": false
+    },
+    {
+      "sha": "f778b8feedbd74ed2e4f3ebb33b8a0d9ce3d8752",
+      "title": "Phase 79: fix search ranking, stale turns and duplicate prompts and test keyboard, privacy and voice paths",
+      "at": "2026-12-14T09:47:43Z",
+      "signed": false
+    },
+    {
+      "sha": "b2127a6857bcf662799cd3d42b8b385db0c59a89",
+      "title": "Phase 78: guide recruiters through animated role-specific project reviews",
+      "at": "2026-12-14T09:47:39Z",
+      "signed": false
+    },
+    {
+      "sha": "6a3106c0e918145e3bb1ce20245f368e8f9f0768",
+      "title": "Phase 77: exercise answer accuracy and unsupported-claim rejection alongside retrieval tests",
+      "at": "2026-12-14T09:43:29Z",
+      "signed": false
+    },
+    {
+      "sha": "3afadb93eac8749d4218b125e92e276d7da8e09f",
+      "title": "Phase 76: show rolling aggregate feature usage without visitor identifiers",
+      "at": "2026-12-14T09:43:27Z",
+      "signed": false
+    },
+    {
+      "sha": "e8206004fff4cbd9158be8cc9a272fb4e17c5b57",
+      "title": "Phase 75: check public ECHO commits and match GitHub verification to the exact head",
+      "at": "2026-12-14T09:43:24Z",
+      "signed": false
+    }
+  ],
+  "checked": 1797241791,
+  "run": 49258067465,
+  "status": "success",
+  "stale": true,
+  "snapshot": true
+}
