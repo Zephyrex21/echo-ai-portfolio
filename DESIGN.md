@@ -46,7 +46,7 @@ The home screen pairs a responsive shader with a keyboard-first composer. The or
 | 42–43 | Resolve answer links against project records and support three gallery layouts. |
 | 44–45 | Navigate source-backed case studies and play ordered stages on a user-controlled timer. |
 | 46–47 | Search skill neighborhoods, inspect job matches and practice in a focused view. |
-| 48–49 | Support an alternate dark palette and an eight-chapter tour with optional browser narration. |
+| 48–49 | Support an alternate dark palette and a silent eight-chapter tour. |
 | 50 | Exercise the new controls on the production build in Chromium. |
 | 51–53 | Select Indian English device voices, connect role evidence to practice and review answers in Studio. |
 | 54 | Default to user-triggered Indian English and Hindi narration with Sarvam Ishita through a bounded server endpoint. |

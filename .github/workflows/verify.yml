@@ -37,3 +37,4 @@ jobs:
           uv run --with playwright python lab_test.py
           uv run --with playwright python evolution_test.py
           uv run --with playwright python v3_test.py
+          uv run --with playwright python tour_test.py

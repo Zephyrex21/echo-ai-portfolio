@@ -18,7 +18,11 @@ A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, com
 
 ## Voice and interview practice
 
-Open **Studio → Voice settings** to hear a sample and set the speaking rate. ECHO prioritizes recognized female English (India) voices across tour narration, read-aloud, spoken conversation and practice questions. Voice availability varies by browser and operating system. If no voice is recognized, install an English (India) voice or preview an available Indian voice and confirm it manually. Hindi and Spanish playback use their own language-specific voices. Browser speech services may process text or audio remotely. Voice preferences stay on the device.
+Open **Studio → Interview questions** to search 38 profile, behaviour and role-fit prompts and 12 aptitude examples. Use **Ask in chat** for the same response with its linked evidence. Missing personal stories, compensation and employment terms require confirmation from Saurabh. Practice figures are hypothetical. The curated bank is in English.
+
+All 24 project details include an illustrated workflow, a source link and engineering analysis. The diagrams summarise documented features. Their artwork and animation timing are illustrative.
+
+Open **Studio → Voice settings** to hear a sample and set the speaking rate. The tour is silent. Read-aloud, spoken conversation and interview practice share the selected voice. Voice availability varies by browser and operating system. If no voice is recognized, install an English (India) voice or preview an available Indian voice and confirm it manually. Hindi and Spanish playback use their own language-specific voices. Browser speech services may process text or audio remotely. Voice preferences stay on the device.
 
 To enable Indian English and Hindi narration, create a [Sarvam API key](https://indus.sarvam.ai/) and set `SARVAM_API_KEY` on the API server. After redeploying, Ishita is the default in **Studio → Voice settings** unless the visitor previously chose Device. Playback sends narration text to Sarvam and consumes credits. Only the two fixed English and Hindi previews are cached in tab memory for replay. The health flag indicates configuration only. The public speech endpoint accepts up to 2,600 characters per request and 4,000 per rolling day per process. Restarts reset this limit. Avoid paid top-ups for free-only use and turn off Ishita to use device speech.
 
@@ -28,7 +32,7 @@ In **Job Intelligence**, start with a sample role or enter one requirement per l
 
 ## Meet Saurabh in 60 seconds
 
-Start the guided tour below the headline. Eight chapters cover education, the three featured projects, skills, milestones and the recruiter brief. The tour pauses in a hidden tab and starts paused when reduced motion is enabled. Narration is off by default and follows English voice settings.
+Start the guided tour below the headline. Eight chapters cover education, the three featured projects, skills, milestones and the recruiter brief. The tour pauses in a hidden tab and starts paused when reduced motion is enabled. There is no voice control or audio playback in this tour.
 
 - **Ask ECHO** displays linked project summaries when the answer cites a matching record. Branch from an earlier reply to explore a different follow-up. Enable local history to keep both paths.
 - **Projects** offers Grid, List and Showcase layouts. Open Architecture to navigate with the arrow keys, play the documented stages, inspect source material or try an illustrative sample. Playback timing is for reading and does not measure execution.
