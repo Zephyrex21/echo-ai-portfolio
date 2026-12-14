@@ -801,7 +801,14 @@ function App() {
               </section>
             </>
           )}
-          <div className="composer">
+          <div className="composer" data-writing={!!input}>
+            {listening && (
+              <div className="wave" aria-label="Listening">
+                {Array.from({ length: 11 }, (_, i) => (
+                  <i key={i} style={{ animationDelay: -i * 0.13 + "s" }} />
+                ))}
+              </div>
+            )}
             {active && away && (
               <button
                 className="latest"
@@ -818,7 +825,11 @@ function App() {
               placeholder={
                 active
                   ? "Ask a follow-up…"
-                  : "Ask about projects, skills or experience…"
+                  : mode === "Technical"
+                    ? "How does the RAG assistant rank sources?"
+                    : mode === "Project Expert"
+                      ? "Compare two project architectures…"
+                      : "Ask about projects, skills or experience…"
               }
               maxLength={1800}
               value={input}

@@ -212,3 +212,54 @@ header nav button:hover svg {
     padding-bottom: calc(68px + env(safe-area-inset-bottom));
   }
 }
+.app .composer {
+  background: color-mix(in srgb, var(--panel) 89%, transparent);
+  box-shadow:
+    0 14px 46px -19px #66338e40,
+    0 2px 6px #34166309;
+  transition:
+    box-shadow 0.35s,
+    border-color 0.35s;
+}
+.app .composer:focus-within {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--panel), var(--panel)) padding-box,
+    linear-gradient(115deg, #a98aff, #fa86c9, #ffad79, #a98aff) border-box;
+  background-size: 200% 100%;
+  animation: glide 4s ease-in-out infinite alternate;
+  box-shadow:
+    0 0 0 5px #b75bed12,
+    0 18px 42px -20px #8a58c952;
+}
+.composer textarea {
+  field-sizing: content;
+  overflow-y: auto;
+}
+.composer[data-writing="true"] .send {
+  animation: lift 0.4s;
+}
+.wave {
+  position: absolute;
+  right: 22px;
+  top: 16px;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  height: 26px;
+}
+.wave i {
+  background: var(--accent);
+  width: 3px;
+  height: 20px;
+  border-radius: 8px;
+  animation: listen 0.7s infinite alternate;
+}
+@keyframes listen {
+  from {
+    scale: 1 0.18;
+  }
+  to {
+    scale: 1 1;
+  }
+}
