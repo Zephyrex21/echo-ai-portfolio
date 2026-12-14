@@ -254,3 +254,20 @@
     display: none !important;
   }
 }
+.discover .related {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 10px;
+}
+.discover .related button {
+  display: grid;
+  text-align: left;
+  justify-content: start;
+  white-space: normal;
+  border-radius: 18px;
+  padding: 16px;
+  gap: 6px;
+}
+.discover .slide > svg {
+  height: clamp(80px, 14vh, 150px);
+}

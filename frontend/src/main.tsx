@@ -22,6 +22,7 @@ import { Studio } from "./Studio";
 import { Report, type Requirement as Row } from "./Report";
 import { Comparison, ProjectDetails, type Project as Card } from "./Project";
 import { lazy, Suspense } from "react";
+const Discover = lazy(() => import("./Discover"));
 const Lab = lazy(() => import("./Lab"));
 const Answer = lazy(() => import("./Answer"));
 import { Palette } from "./Palette";
@@ -994,6 +995,7 @@ function App() {
           <div className="labTabs" aria-label="Project views">
             {[
               "Catalog",
+              "Discover",
               "Playgrounds",
               "Decisions",
               "Benchmarks",
@@ -1011,7 +1013,17 @@ function App() {
           </div>
           {view !== "Catalog" ? (
             <Suspense fallback={<p>Loading tools…</p>}>
-              <Lab request={get} view={view} cards={cards} />
+              {view === "Discover" ? (
+                <Discover
+                  cards={cards}
+                  focus={focus}
+                  choose={choose}
+                  ask={(q) => send(q, "Technical")}
+                  disabled={!ready || busy}
+                />
+              ) : (
+                <Lab request={get} view={view} cards={cards} />
+              )}
             </Suspense>
           ) : (
             <>
