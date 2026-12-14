@@ -1,3 +1,4 @@
+import { Visual } from "./Visual";
 import { Focus, rank } from "./Focus";
 import { Inspector, type Trace } from "./Inspector";
 import { Headline, ProjectIcon } from "./Identity";
@@ -727,8 +728,29 @@ function App() {
                         <small>{m.fallback} Showing local evidence.</small>
                       )}
                       {m.error && <p role="alert">{m.error}</p>}
+                      {m.links?.length ? (
+                        <Visual
+                          cards={cards}
+                          profile={profile}
+                          question={messages[i - 1]?.content || ""}
+                          links={m.links}
+                          ask={(q) => send(q, "Technical")}
+                        />
+                      ) : null}
                       {m.links && <Sources links={m.links} />}
                       {m.trace && <Inspector trace={m.trace} />}
+                      {m.links && !busy && i < messages.length - 1 && (
+                        <button
+                          onClick={() => {
+                            chats.choose(crypto.randomUUID());
+                            set(messages.slice(0, i + 1));
+                            type("");
+                            editor.current?.focus();
+                          }}
+                        >
+                          Branch from here
+                        </button>
+                      )}
                       {m.content && (!busy || i < messages.length - 1) && (
                         <button
                           className="copy"

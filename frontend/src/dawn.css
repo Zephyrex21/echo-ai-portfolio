@@ -263,3 +263,48 @@ header nav button:hover svg {
     scale: 1 1;
   }
 }
+.insights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.insights details {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  font-size: 13px;
+}
+.insights summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.insights summary:after {
+  content: "+";
+  margin-left: auto;
+}
+.insights details[open] summary:after {
+  content: "−";
+}
+.insights .projectIcon {
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  flex: none;
+  border-radius: 9px;
+  color: white;
+}
+.insights ol {
+  padding-left: 20px;
+}
+.insights li::marker,
+.insights button {
+  color: var(--accent);
+}
+.thread article {
+  animation: letterIn 0.34s var(--curve);
+}
