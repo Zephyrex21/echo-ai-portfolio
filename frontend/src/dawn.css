@@ -401,3 +401,25 @@ header nav button:hover svg {
     transform: translateY(4%) scale(0.95);
   }
 }
+.diagram {
+  overflow: auto;
+  background: var(--wash);
+  border-radius: 18px;
+  margin: 12px 0;
+}
+.diagram svg {
+  display: block;
+  min-width: 420px;
+}
+.diagram g {
+  cursor: pointer;
+}
+.flowing {
+  stroke-dasharray: 6 5;
+  animation: current 1s linear infinite;
+}
+@keyframes current {
+  to {
+    stroke-dashoffset: -33;
+  }
+}

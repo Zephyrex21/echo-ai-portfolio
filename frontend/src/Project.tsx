@@ -1,3 +1,4 @@
+import { Flow } from "./Flow";
 import { Artwork } from "./Artwork";
 import { useState, useRef, useEffect, lazy, Suspense } from "react";
 import { ArrowRight, ExternalLink, X } from "lucide-react";
@@ -125,6 +126,12 @@ export function ProjectDetails({
           {project.flow?.length ? (
             <>
               <h3>How it works</h3>
+              <Flow
+                key={project.id}
+                steps={project.flow}
+                stage={stage}
+                setStage={setStage}
+              />
               <div className="pipeline" aria-label="Architecture stages">
                 {project.flow.map((step, i) => (
                   <button
