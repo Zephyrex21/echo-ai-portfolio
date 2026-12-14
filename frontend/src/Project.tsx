@@ -36,6 +36,10 @@ export function ProjectDetails({
   ask: (text: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [opened, open] = useState(false);
+  useEffect(() => {
+    if (opened) dialog.current?.showModal();
+  }, [opened]);
   const [stage, setStage] = useState(0);
   const [project, show] = useState(initial),
     [sample, run] = useState(false);
@@ -83,7 +87,7 @@ export function ProjectDetails({
           setStage(0);
           show(initial);
           run(false);
-          dialog.current?.showModal();
+          open(true);
         }}
       >
         {project.flow?.length ? "Architecture" : "View details"}{" "}
@@ -91,6 +95,7 @@ export function ProjectDetails({
       </button>
       <dialog
         ref={dialog}
+        onClose={() => open(false)}
         className="sheet blueprint"
         onTouchStart={(e) => (start.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
@@ -103,127 +108,133 @@ export function ProjectDetails({
         }}
         aria-label={project.name + " details"}
       >
-        <div className="bar">
-          <h3>{project.name}</h3>
-          <button
-            onClick={() => dialog.current?.close()}
-            aria-label="Close details"
-          >
-            <X size={18} />
-          </button>
-        </div>
-        <div className="bar">
-          <button onClick={() => move(-1)}>← Previous</button>
-          <small>
-            {collection.indexOf(project) + 1} / {collection.length}
-          </small>
-          <button onClick={() => move(1)}>Next →</button>
-        </div>
-        <Artwork key={project.id} id={project.id} />
-        <p>{project.value}</p>
-        <small>{project.skills.join(" · ")}</small>
-        <div className="deep">
-          {project.flow?.length ? (
-            <>
-              <h3>How it works</h3>
-              <Flow
-                key={project.id}
-                steps={project.flow}
-                stage={stage}
-                setStage={setStage}
-              />
-              <div className="pipeline" aria-label="Architecture stages">
-                {project.flow.map((step, i) => (
-                  <button
-                    key={step}
-                    aria-pressed={stage === i}
-                    onClick={() => setStage(i)}
-                  >
-                    <span>{i + 1}</span>
-                    {step}
-                  </button>
-                ))}
-              </div>
-              <p aria-live="polite" className="stepNote">
-                {notes[project.id]?.[stage] || project.flow[stage]}
-              </p>
-              <h3>Engineering trade-offs</h3>
-              <p>{project.analysis}</p>
-            </>
-          ) : null}
-          <h3>Scope and evidence</h3>
-          <p>{project.limitation}</p>
-          <div className="chips">
-            <button
-              disabled={disabled}
-              onClick={() => {
-                dialog.current?.close();
-                ask("Explain " + project.name);
-              }}
-            >
-              Ask about this project
-            </button>
-            {(project.featured ||
-              [
-                "vision-interpretability-studio",
-                "routelab-network-routing-simulator",
-              ].includes(project.id)) && (
-              <button aria-pressed={sample} onClick={() => run(!sample)}>
-                {sample ? "Close example" : "Try example here"}
+        {opened && (
+          <>
+            <div className="bar">
+              <h3>{project.name}</h3>
+              <button
+                onClick={() => dialog.current?.close()}
+                aria-label="Close details"
+              >
+                <X size={18} />
               </button>
-            )}
-          </div>
-          {sample && (
-            <div className="labPanel">
-              <small>Interactive example · Sample data</small>
-              <Suspense fallback="Loading…">
-                <Sample id={project.id} cards={cards} />
-              </Suspense>
             </div>
-          )}
-          <h3>Related work</h3>
-          <div className="chips">
-            {collection
-              .filter(
-                (p) =>
-                  p !== project &&
-                  p.skills.some((s) => project.skills.includes(s)),
-              )
-              .slice(0, 3)
-              .map((p) => (
+            <div className="bar">
+              <button onClick={() => move(-1)}>← Previous</button>
+              <small>
+                {collection.indexOf(project) + 1} / {collection.length}
+              </small>
+              <button onClick={() => move(1)}>Next →</button>
+            </div>
+            <Artwork key={project.id} id={project.id} />
+            <p>{project.value}</p>
+            <small>{project.skills.join(" · ")}</small>
+            <div className="deep">
+              {project.flow?.length ? (
+                <>
+                  <h3>How it works</h3>
+                  <Flow
+                    key={project.id}
+                    steps={project.flow}
+                    stage={stage}
+                    setStage={setStage}
+                  />
+                  <div className="pipeline" aria-label="Architecture stages">
+                    {project.flow.map((step, i) => (
+                      <button
+                        key={step}
+                        aria-pressed={stage === i}
+                        onClick={() => setStage(i)}
+                      >
+                        <span>{i + 1}</span>
+                        {step}
+                      </button>
+                    ))}
+                  </div>
+                  <p aria-live="polite" className="stepNote">
+                    {notes[project.id]?.[stage] || project.flow[stage]}
+                  </p>
+                  <h3>Engineering trade-offs</h3>
+                  <p>{project.analysis}</p>
+                </>
+              ) : null}
+              <h3>Scope and evidence</h3>
+              <p>{project.limitation}</p>
+              <div className="chips">
                 <button
-                  key={p.id}
-                  onClick={() =>
-                    move(collection.indexOf(p) - collection.indexOf(project))
-                  }
+                  disabled={disabled}
+                  onClick={() => {
+                    dialog.current?.close();
+                    ask("Explain " + project.name);
+                  }}
                 >
-                  {p.name}
+                  Ask about this project
                 </button>
+                {(project.featured ||
+                  [
+                    "vision-interpretability-studio",
+                    "routelab-network-routing-simulator",
+                  ].includes(project.id)) && (
+                  <button aria-pressed={sample} onClick={() => run(!sample)}>
+                    {sample ? "Close example" : "Try example here"}
+                  </button>
+                )}
+              </div>
+              {sample && (
+                <div className="labPanel">
+                  <small>Interactive example · Sample data</small>
+                  <Suspense fallback="Loading…">
+                    <Sample id={project.id} cards={cards} />
+                  </Suspense>
+                </div>
+              )}
+              <h3>Related work</h3>
+              <div className="chips">
+                {collection
+                  .filter(
+                    (p) =>
+                      p !== project &&
+                      p.skills.some((s) => project.skills.includes(s)),
+                  )
+                  .slice(0, 3)
+                  .map((p) => (
+                    <button
+                      key={p.id}
+                      onClick={() =>
+                        move(
+                          collection.indexOf(p) - collection.indexOf(project),
+                        )
+                      }
+                    >
+                      {p.name}
+                    </button>
+                  ))}
+              </div>
+              {project.links.map((l) => (
+                <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
+                  {l.label}
+                  <ExternalLink size={14} />
+                </a>
               ))}
-          </div>
-          {project.links.map((l) => (
-            <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
-              {l.label}
-              <ExternalLink size={14} />
-            </a>
-          ))}
-          {demo[project.id] && (
-            <a target="_blank" rel="noreferrer" href={demo[project.id]}>
-              Open demo <ExternalLink size={14} />
-            </a>
-          )}
-          {project.featured && (
-            <button
-              disabled={disabled}
-              onClick={() => {
-                dialog.current?.close();
-                ask(project.name + " CI results");
-              }}
-            >
-              Check recorded CI results
-            </button>
-          )}
-        </div>
+              {demo[project.id] && (
+                <a target="_blank" rel="noreferrer" href={demo[project.id]}>
+                  Open demo <ExternalLink size={14} />
+                </a>
+              )}
+              {project.featured && (
+                <button
+                  disabled={disabled}
+                  onClick={() => {
+                    dialog.current?.close();
+                    ask(project.name + " CI results");
+                  }}
+                >
+                  Check recorded CI results
+                </button>
+              )}
+            </div>
+          </>
+        )}
       </dialog>
     </>
   );

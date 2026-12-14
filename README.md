@@ -8,6 +8,15 @@ A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, com
 
 ![ECHO on desktop](screenshots/home.png)
 
+## Meet Saurabh in 60 seconds
+
+Start the guided tour below the headline. Eight chapters cover education, the three featured projects, skills, milestones and the recruiter brief. The tour pauses in a hidden tab and starts paused when reduced motion is enabled. Narration uses browser speech synthesis and is off by default.
+
+- **Ask ECHO** displays linked project summaries when the answer cites a matching record. Branch from an earlier reply to explore a different follow-up. Enable local history to keep both paths.
+- **Projects** offers Grid, List and Showcase layouts. Open Architecture to navigate with the arrow keys, play the documented stages, inspect source material or try an illustrative sample. Playback timing is for reading and does not measure execution.
+- **Skill graph** includes a flat view, search and full screen. **Studio** adds an optional timer, dictation and a focused practice layout.
+- **Keyboard** shortcuts Alt+1 through Alt+5 switch workspaces when the browser makes them available. Escape closes dialogs.
+
 ## Explore the portfolio
 
 | Ask ECHO | What to look for |

@@ -143,6 +143,25 @@ export function Tour({
           <h2>{title}</h2>
           <p>{caption}</p>
           {work && (
+            <div className="tourSteps">
+              {work.flow?.slice(0, 4).map((step, i) => (
+                <small
+                  key={step}
+                  aria-current={
+                    Math.min(
+                      3,
+                      Math.floor(((seconds - stops[index]) * 4) / 6),
+                    ) === i
+                      ? "step"
+                      : undefined
+                  }
+                >
+                  {step}
+                </small>
+              ))}
+            </div>
+          )}
+          {work && (
             <a target="_blank" rel="noreferrer" href={work.links[0].url}>
               Inspect source ↗
             </a>

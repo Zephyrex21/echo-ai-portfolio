@@ -41,6 +41,13 @@ The home screen pairs a responsive shader with a keyboard-first composer. The or
 | 33 | Run three practice rounds locally or send individual responses for optional structured coaching. |
 | 34 | Support English, Hindi and Spanish with partial local translations and registered source links. |
 | 35 | Limit concurrent provider calls to four per process, precompute concept phrases, and exercise the new views in CI. |
+| 36–38 | Use shared design tokens, distinct ambient colors and orbital motion with audio-level and connection states. |
+| 39–41 | Pause rotating text during composition, place navigation at the bottom on tall phones and expand the input within viewport constraints. |
+| 42–43 | Resolve answer links against project records and support three gallery layouts. |
+| 44–45 | Navigate source-backed case studies and play ordered stages on a user-controlled timer. |
+| 46–47 | Search skill neighborhoods, inspect job matches and practice in a focused view. |
+| 48–49 | Support an alternate dark palette and an eight-chapter tour with optional browser narration. |
+| 50 | Exercise the new controls on the production build in Chromium. |
 
 ## Measurement boundaries
 

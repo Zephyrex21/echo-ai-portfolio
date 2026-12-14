@@ -554,7 +554,7 @@ header nav button:hover svg {
     box-shadow: var(--shadow);
   }
 }
-.home .hero p.intro {
+.home .hero .intro {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -655,4 +655,85 @@ header nav button:hover svg {
   .tour button {
     font-size: 12px;
   }
+}
+.home .hero .intro {
+  flex: none;
+  color: var(--muted);
+  margin: clamp(6px, 1.35dvh, 15px) auto clamp(14px, 3.5dvh, 36px);
+}
+@media (max-height: 610px) {
+  .home .hero .intro {
+    margin: 4px auto 8px;
+  }
+}
+@media (max-height: 490px) and (min-width: 560px) {
+  .home .hero .intro {
+    margin: 0 auto;
+  }
+  .tourLaunch {
+    padding: 0 6px;
+  }
+}
+.grid .featureMark a svg {
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  background: none;
+  color: var(--muted);
+}
+.grid .featureMark a:hover svg {
+  color: var(--accent);
+}
+.explore .labTabs {
+  margin: 8px 0 12px;
+}
+.explore > p {
+  margin: 6px 0;
+}
+@media (max-width: 640px) {
+  .app header nav .rail {
+    transition-duration: 0.2s;
+  }
+  .app header nav button {
+    min-width: 0;
+  }
+}
+.galleryControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.galleryControls .layouts {
+  margin: 0;
+}
+.galleryControls .slices {
+  flex: 1 1 525px;
+}
+.app .tour .scene .artwork {
+  max-width: 100%;
+}
+.app:has(.enlarged, .practice [data-focus="true"]) header {
+  visibility: hidden;
+}
+body:has(dialog[open], .enlarged, .practice [data-focus="true"]) {
+  overflow: hidden;
+}
+.tourSteps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.tourSteps small {
+  background: var(--glass);
+  padding: 5px 10px;
+  border-radius: 15px;
+  transition: background 0.3s;
+}
+.tourSteps small[aria-current] {
+  background: var(--ink);
+  color: var(--bg);
 }

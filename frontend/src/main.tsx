@@ -647,10 +647,10 @@ function App() {
                 />
               </div>
               <Headline typing={!!input} />
-              <p className="intro">
+              <div className="intro">
                 <span>I’m ECHO, Saurabh’s AI representative.</span>
                 <Tour cards={cards} profile={profile} navigate={page} />
-              </p>
+              </div>
             </section>
           ) : (
             <>
@@ -1028,9 +1028,15 @@ function App() {
                   Compare ({pair.length}/2)
                 </button>
               </div>
-              <div className="slices">
-                {["All", "Featured", "AI & data", "Systems", "Web & tools"].map(
-                  (k) => (
+              <div className="galleryControls">
+                <div className="slices">
+                  {[
+                    "All",
+                    "Featured",
+                    "AI & data",
+                    "Systems",
+                    "Web & tools",
+                  ].map((k) => (
                     <button
                       key={k}
                       aria-pressed={category === k}
@@ -1038,9 +1044,23 @@ function App() {
                     >
                       {k}
                     </button>
-                  ),
-                )}
-                <small>{filtered.length} projects</small>
+                  ))}
+                  <small>{filtered.length} projects</small>
+                </div>
+                <div className="chips layouts">
+                  {[LayoutGrid, List, GalleryHorizontalEnd].map((Icon, i) => {
+                    const name = ["Grid", "List", "Showcase"][i];
+                    return (
+                      <button
+                        key={name}
+                        aria-pressed={layout === name}
+                        onClick={() => display(name)}
+                      >
+                        <Icon size={15} /> {name}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
               {pair.length > 0 && (
                 <button onClick={() => pick([])}>
@@ -1052,20 +1072,6 @@ function App() {
                   projects={cards.filter((c) => pair.includes(c.name))}
                 />
               )}
-              <div className="chips layouts">
-                {[LayoutGrid, List, GalleryHorizontalEnd].map((Icon, i) => {
-                  const name = ["Grid", "List", "Showcase"][i];
-                  return (
-                    <button
-                      key={name}
-                      aria-pressed={layout === name}
-                      onClick={() => display(name)}
-                    >
-                      <Icon size={15} /> {name}
-                    </button>
-                  );
-                })}
-              </div>
               <div className={"grid " + layout}>
                 {filtered.map((c) => (
                   <section key={c.id} className={c.featured ? "spotlight" : ""}>
