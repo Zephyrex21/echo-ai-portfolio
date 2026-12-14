@@ -1,3 +1,4 @@
+import { Career } from "./Career";
 import { useState } from "react";
 import type { Project } from "./Project";
 const history = [
@@ -231,6 +232,7 @@ export function Timeline({ cards }: { cards: Project[] }) {
   const [all, toggle] = useState(false);
   return (
     <section className="labPanel">
+      <Career cards={cards} />
       <div className="bar">
         <h3>ECHO milestones</h3>
         <a href={repo + "/commits/main/"} target="_blank" rel="noreferrer">

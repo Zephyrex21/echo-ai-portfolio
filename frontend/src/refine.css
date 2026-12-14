@@ -244,3 +244,31 @@ header nav button:not([aria-current]):hover {
   margin: 4px 0;
   font-weight: 600;
 }
+.career {
+  margin-bottom: 28px;
+}
+.stations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(134px, 100%), 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+.stations button {
+  display: grid;
+  justify-items: start;
+  text-align: left;
+  border: 1px solid var(--line);
+  padding: 13px;
+  white-space: normal;
+  border-radius: 16px;
+  background: var(--surface);
+  font-weight: 570;
+  gap: 6px;
+}
+.stations button[aria-pressed="true"] {
+  background: linear-gradient(130deg, #44228f, #8b3269);
+  color: white;
+}
+.stations button[aria-pressed="true"] small {
+  color: inherit;
+}
