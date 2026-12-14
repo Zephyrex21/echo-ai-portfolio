@@ -872,6 +872,16 @@ function App() {
                           >
                             Regenerate
                           </button>
+                          {m.links?.length === 0 && !m.error && (
+                            <button onClick={() => page(1)}>
+                              Browse project evidence
+                            </button>
+                          )}
+                          {m.links?.some((l) => l.label === "Résumé") && (
+                            <button onClick={() => page(4)}>
+                              Open recruiter brief
+                            </button>
+                          )}
                           {(m.links ?? [])
                             .filter((l) =>
                               cards.some((c) => c.name === l.label),
@@ -882,12 +892,21 @@ function App() {
                                 key={l.url}
                                 onClick={() =>
                                   send(
-                                    "Explain the stack of " + l.label,
+                                    (messages[i - 1].content
+                                      .toLowerCase()
+                                      .includes("stack")
+                                      ? "Explain the trade-offs in "
+                                      : "Explain the stack of ") + l.label,
                                     "Technical",
                                   )
                                 }
                               >
-                                {l.label} stack
+                                {l.label}{" "}
+                                {messages[i - 1].content
+                                  .toLowerCase()
+                                  .includes("stack")
+                                  ? "trade-offs"
+                                  : "stack"}
                               </button>
                             ))}
                         </div>
