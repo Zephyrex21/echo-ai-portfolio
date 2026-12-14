@@ -141,6 +141,7 @@ export function ReadAloud({
         {playing ? <Square size={14} /> : <Volume2 size={14} />}
         {playing ? "Stop voice" : "Read aloud"}
       </button>
+      {!playing && neural(language) && <small>Ishita · Sarvam AI</small>}
       {error && <small role="status">{error}</small>}
     </>
   );
@@ -343,6 +344,9 @@ export function Talk({
             <X size={18} />
           </button>
         </div>
+        {neural(language) && (
+          <small>Ishita · Narration text is sent to Sarvam AI</small>
+        )}
         <Orb state={status.toLowerCase()} />
         <strong role="status">{status}</strong>
         <div ref={meter} className="signal" aria-hidden="true">

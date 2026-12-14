@@ -240,7 +240,7 @@ export function Tour({
               onClick={() => sound(!audio)}
             >
               <Volume2 size={17} />
-              {audio ? "On" : "Off"}
+              {neural("en-IN")?"Ishita · Sarvam AI · ":""}{audio ? "On" : "Off"}
             </button>
           )}
           <button disabled={!index} onClick={() => seek(stops[index - 1])}>

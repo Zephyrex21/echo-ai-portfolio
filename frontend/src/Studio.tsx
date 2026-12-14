@@ -59,6 +59,7 @@ export function Studio({
       <Heading studio/>
       <div className="workbench">
         <div>
+          <VoiceSettings/>
           <strong className="stepLabel">Choose a topic</strong>
           <div className="chips">{["Python","SQL","RAG","React","TypeScript"].filter(s=>skills.includes(s)).map(s=>
             <button key={s} aria-pressed={skill===s} onClick={()=>{select(s);pick("")}}>{s}</button>)}</div>
@@ -89,7 +90,6 @@ export function Studio({
               ))}
             </div>
           </div>
-          <VoiceSettings/>
         </div>
         {project && questions && question && (
           <section className="practice" key={project.id + role}>

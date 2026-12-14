@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { Choice } from "./Choice";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Volume2, Square } from "lucide-react";
 
 const names: Record<string, string[]> = {
@@ -62,17 +63,36 @@ export const missing = (locale: string) =>
 let stopActive: (() => void) | undefined;
 export function silence() {
   stopActive?.();
+  resetButton?.();
 }
 
+let resetButton: (() => void) | undefined;
+const listeners = new Set<() => void>();
+function subscribe(fn: () => void) {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+function notify() {
+  listeners.forEach((fn) => fn());
+}
 let cloud = false;
-let opted = read("sarvam-v1") === "yes";
+let opted = read("sarvam-v1") !== "no";
 export function configureVoice(ready: boolean) {
   cloud = ready;
+  notify();
 }
 export function neural(language: string) {
   return (language === "en-IN" || language === "hi-IN") && cloud && opted;
 }
 
+// Only these public samples can enter the in-memory replay cache.
+const examples = new Map([
+  ["en-IN", "Welcome to Echo. Let's explore Saurabh’s projects."],
+  ["hi-IN", "नमस्ते! मैं इको हूँ। चलिए, सौरभ के प्रोजेक्ट्स के बारे में जानते हैं।"],
+]);
+const samples = new Map<string, Blob>();
 function streamAudio(
   text: string,
   language: string,
@@ -99,23 +119,29 @@ function streamAudio(
   async function play() {
     try {
       for (const chunk of text.match(/[\s\S]{1,2400}(?:\s|$)|\S+/g) || []) {
-        const response = await fetch("/api/speech", {
-          method: "POST",
-          body: JSON.stringify({ text: chunk, language }),
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-        });
-        if (!response.ok) {
-          if (response.status === 429 && !stopped) {
-            stop();
-            failed(
-              "Voice limit reached. Turn off Ishita in Studio to use a device voice.",
-            );
-            return;
+        const preview = examples.get(language) === chunk;
+        let blob = preview ? samples.get(language) : undefined;
+        if (!blob) {
+          const response = await fetch("/api/speech", {
+            method: "POST",
+            body: JSON.stringify({ text: chunk, language }),
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+          });
+          if (!response.ok) {
+            if (response.status === 429 && !stopped) {
+              stop();
+              failed(
+                "Voice limit reached. Choose Device in Studio to use a device voice.",
+              );
+              return;
+            }
+            throw Error();
           }
-          throw Error();
+          blob = await response.blob();
+          if (!blob.size || !blob.type.startsWith("audio/")) throw Error();
+          if (preview && !stopped) samples.set(language, blob);
         }
-        const blob = await response.blob();
         if (stopped) return;
         url = URL.createObjectURL(blob);
         audio.src = url;
@@ -135,9 +161,7 @@ function streamAudio(
     } catch {
       if (!stopped) {
         stop();
-        failed(
-          "Neural playback unavailable. Switch to device audio in Studio.",
-        );
+        failed("Neural playback unavailable. Choose Device in Studio.");
       }
     }
   }
@@ -223,11 +247,13 @@ export function Listen({
   disabled?: boolean;
   changed?: (v: boolean) => void;
 }) {
+  const usesIshita = useSyncExternalStore(subscribe, () => neural(language));
   const [playing, set] = useState(false),
     [error, warn] = useState("");
   useEffect(() => {
     if (!playing) return;
     const finish = () => {
+      if (resetButton === finish) resetButton = undefined;
       set(false);
       changed?.(false);
     };
@@ -236,7 +262,9 @@ export function Listen({
       warn(reason);
       finish();
     });
+    resetButton = finish;
     return () => {
+      if (resetButton === finish) resetButton = undefined;
       stop();
       changed?.(false);
     };
@@ -244,10 +272,11 @@ export function Listen({
   useEffect(() => {
     if (disabled) set(false);
   }, [disabled]);
-  if (!engine && !neural(language)) return null;
+  if (!engine && !usesIshita) return null;
   return (
     <>
       <button
+        title={usesIshita ? "Play with Ishita via Sarvam AI" : undefined}
         disabled={disabled}
         onClick={() => {
           warn("");
@@ -263,7 +292,15 @@ export function Listen({
 }
 
 export function VoiceSettings() {
-  const [enabled, enable] = useState(opted);
+  const enabled = useSyncExternalStore(subscribe, () => neural("en-IN"));
+  function chooseSource(value: boolean) {
+    if (value === enabled) return;
+    silence();
+    say("");
+    opted = value;
+    save("sarvam-v1", value ? "yes" : "no");
+    notify();
+  }
   const [list, update] = useState(() => available("en-IN"));
   const [choice, pick] = useState(""),
     [speed, adjust] = useState(rate),
@@ -280,76 +317,67 @@ export function VoiceSettings() {
   const current = selected("en-IN");
   const sample = list.find((v) => v.voiceURI === choice) || current || list[0];
   return (
-    <details className="voicePrefs">
-      <summary>Voice settings</summary>
-      {cloud ? (
-        <label>
-          <input
-            type="checkbox"
-            checked={enabled}
-            onChange={(e) => {
-              silence();
-              opted = e.target.checked;
-              enable(opted);
-              save("sarvam-v1", opted ? "yes" : "no");
-            }}
-          />
-          Use Ishita · Send English and Hindi narration text to Sarvam AI
-        </label>
-      ) : (
-        <small>Device mode · Sarvam voice is not configured.</small>
-      )}
-      {enabled && cloud ? (
-        <div className="bar">
-          <Listen
-            label="Preview English"
-            text="Welcome to Echo. Let's explore Saurabh’s projects."
-          />
-          <Listen
-            label="Preview Hindi"
-            language="hi-IN"
-            text="नमस्ते! मैं इको हूँ। चलिए, सौरभ के प्रोजेक्ट्स के बारे में जानते हैं।"
-          />
+    <section className="voicePrefs" aria-label="Voice settings">
+      <div className="voiceSource">
+        <div>
+          <strong>
+            <Volume2 size={18} />
+            Voice settings
+          </strong>
+          <small>
+            {enabled
+              ? "Ishita · Indian English & Hindi"
+              : cloud
+                ? "Device voice · Browser playback"
+                : "Device voice · Ishita unavailable"}
+          </small>
         </div>
+        <div className="sourceSwitch" role="group" aria-label="Voice provider">
+          <button
+            disabled={!cloud}
+            aria-pressed={enabled}
+            onClick={() => chooseSource(true)}
+          >
+            Ishita
+          </button>
+          <button aria-pressed={!enabled} onClick={() => chooseSource(false)}>
+            Device
+          </button>
+        </div>
+      </div>
+      {enabled ? (
+        <>
+          <div className="chips">
+            <Listen label="Preview English" text={examples.get("en-IN")!} />
+            <Listen
+              label="Preview Hindi"
+              language="hi-IN"
+              text={examples.get("hi-IN")!}
+            />
+          </div>
+          <small>
+            Playback sends narration text to Sarvam AI. Choose Device to use
+            your browser’s voices.
+          </small>
+        </>
       ) : (
         <>
-          <p>
-            {current ? current.name + " · English (India)" : missing("en-IN")}
-          </p>
+          <p>{current ? current.name : missing("en-IN")}</p>
           {sample && (
             <>
-              <label>
-                Indian English voices
-                <select
-                  value={sample.voiceURI}
-                  onChange={(e) => {
-                    silence();
-                    pick(e.target.value);
-                    say("");
-                  }}
-                >
-                  {list.map((v) => (
-                    <option key={v.voiceURI} value={v.voiceURI}>
-                      {v.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Speed · {speed.toFixed(2)}×
-                <input
-                  type="range"
-                  min=".75"
-                  max="1.15"
-                  step=".01"
-                  value={speed}
-                  onChange={(e) => {
-                    rate = Number(e.target.value);
-                    save("rate", String(rate));
-                    adjust(rate);
-                  }}
-                />
-              </label>
+              <Choice
+                label="Indian English voices"
+                value={sample.voiceURI}
+                options={list.map((v) => v.voiceURI)}
+                names={Object.fromEntries(
+                  list.map((v) => [v.voiceURI, v.name]),
+                )}
+                onChange={(id) => {
+                  silence();
+                  pick(id);
+                  say("");
+                }}
+              />
               <small>
                 Preview before choosing. Some devices omit gender labels.
                 Browser speech services may process text remotely.
@@ -397,7 +425,23 @@ export function VoiceSettings() {
           )}
         </>
       )}
-      <small role="status">{status}</small>
-    </details>
+      <label className="voiceSpeed">
+        Speed · {speed.toFixed(2)}×
+        <input
+          aria-label="Playback speed"
+          type="range"
+          min=".75"
+          max="1.15"
+          step=".01"
+          value={speed}
+          onChange={(e) => {
+            rate = Number(e.target.value);
+            save("rate", String(rate));
+            adjust(rate);
+          }}
+        />
+      </label>
+      {status && <small role="status">{status}</small>}
+    </section>
   );
 }
