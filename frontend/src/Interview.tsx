@@ -1,3 +1,4 @@
+import type { Project } from "./Project";
 import { Review, follow, cues } from "./Review";
 import { Listen } from "./Speech";
 import { download } from "./Workspace";
@@ -11,14 +12,17 @@ type Round = {
   seconds: number;
   feedback: string;
   followup: string;
+  depth: string;
   engine: string;
 };
 export function Interview({
+  card,
   project,
   role,
   start,
   request,
 }: {
+  card: Project;
   project: string;
   role: string;
   start: string;
@@ -40,7 +44,48 @@ export function Interview({
   }, [running, busy, log.length]);
   const [guide, help] = useState(false);
   const words = answer.trim().split(/\s+/).filter(Boolean).length;
-  const question = log.at(-1)?.followup || start;
+  const [difficulty, level] = useState("Adaptive");
+  const first = card.flow?.[0] || card.name;
+  const last = card.flow?.at(-1) || "the output";
+  const quality = log.length
+    ? cues(log[log.length - 1].response).filter((c) => c.hit).length
+    : 0;
+  const depth =
+    difficulty === "Adaptive"
+      ? log.length === 0
+        ? "Core"
+        : quality >= 3
+          ? "Advanced"
+          : quality <= 1
+            ? "Foundation"
+            : "Core"
+      : difficulty;
+  const step =
+    card.flow?.[Math.min(log.length + 1, (card.flow?.length || 1) - 1)] || last;
+  const question =
+    depth === "Foundation"
+      ? [
+          "Who would use " + card.name + " and what problem would it solve?",
+          "What goes into " + first + "? Give one concrete example.",
+          "What should someone see at " + last + "?",
+        ][log.length]
+      : depth === "Advanced"
+        ? [
+            "Walk through " +
+              card.name +
+              ". What could fail between " +
+              first +
+              " and " +
+              last +
+              "?",
+            "At " +
+              step +
+              ", which assumption would you test first? Define the metric and baseline.",
+            "What alternative to " +
+              step +
+              " would you evaluate, and what would make you reverse the decision?",
+          ][log.length]
+        : log.at(-1)?.followup || start;
   async function submit() {
     wait(true);
     const evidence = /test|measure|benchmark|metric|latency|\d/i.test(answer),
@@ -49,6 +94,7 @@ export function Interview({
       question,
       response: answer.trim(),
       seconds: time - log.reduce((t, r) => t + r.seconds, 0),
+      depth,
       engine: ai ? "Local guide · AI unavailable" : "Local guide",
       feedback:
         answer.trim().length < 60
@@ -88,12 +134,32 @@ export function Interview({
           {String(time % 60).padStart(2, "0")}
         </button>
       </div>
+      <div className="chips" aria-label="Interview difficulty">
+        {["Adaptive", "Foundation", "Core", "Advanced"].map((d) => (
+          <button
+            key={d}
+            disabled={busy || !!log.length || !!answer || listening}
+            aria-pressed={d === difficulty}
+            onClick={() => level(d)}
+          >
+            {d}
+          </button>
+        ))}
+      </div>
+      {log.length < 3 && (
+        <small>
+          Depth · {depth}{" "}
+          {difficulty === "Adaptive"
+            ? "· Adjusts to ownership, evidence, decisions and risks in the last answer. Keyword cues only."
+            : ""}
+        </small>
+      )}
       <progress max={3} value={log.length} aria-label="Practice progress" />
       <h3>Practice interview · {Math.min(3, log.length + 1)}/3</h3>
       {log.map((r, i) => (
         <article key={i}>
           <small>
-            {i + 1} · {r.engine}
+            {i + 1} · {r.depth} · {r.engine}
           </small>
           <p>{r.question}</p>
           <details>
@@ -121,7 +187,9 @@ export function Interview({
       ))}
       {log.length < 3 ? (
         <>
-          {log.length > 0 && <p>{question}</p>}
+          {(log.length > 0 || depth !== "Core") && (
+            <p className="promptCard">{question}</p>
+          )}
           <div className="chips">
             <Listen
               text={question}
@@ -223,6 +291,7 @@ export function Interview({
                   .map((r, i) =>
                     [
                       role + " · Round " + (i + 1),
+                      r.depth,
                       r.question,
                       r.response,
                       r.engine,

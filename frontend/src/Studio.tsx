@@ -152,6 +152,7 @@ export function Studio({
             <Interview
               key={skill}
               role={labels[role]}
+              card={project}
               project={project.id}
               start={question}
               request={request}
