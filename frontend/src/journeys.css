@@ -1,0 +1,62 @@
+.journeys {
+  margin-block: 1rem;
+  overflow: hidden;
+}
+.journeys summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.journeys .chips {
+  margin-top: 1rem;
+}
+.journeyScene {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+  margin-top: 1rem;
+  padding: clamp(0.9rem, 3vw, 2rem);
+  background: linear-gradient(125deg, #9558fa1f, #ed56a412, #fca55617);
+  border-radius: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.journeyScene .artwork {
+  width: 100%;
+  height: auto;
+}
+.journeyScene h3 {
+  margin: 0.4rem 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journeys[open] .journeyScene {
+    animation: journeyIn 0.46s ease-out both;
+  }
+  .journeys[open] .artwork {
+    animation: journeyZoom 1s ease-out both;
+  }
+}
+@keyframes journeyIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes journeyZoom {
+  from {
+    transform: scale(0.84) rotate(-4deg);
+  }
+}
+@media (max-width: 680px) {
+  .journeyScene {
+    grid-template-columns: 1fr;
+  }
+  .journeyScene .artwork {
+    max-height: 76px;
+  }
+}
+@media print {
+  .journeys,
+  .roleCue {
+    display: none !important;
+  }
+}

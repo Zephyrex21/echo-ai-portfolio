@@ -1,3 +1,4 @@
+import { Journeys } from "./Journeys";
 import { Presentation } from "./Presentation";
 import { Resume } from "./Resume";
 import { Focus, rank, type FocusProps } from "./Focus";
@@ -124,6 +125,13 @@ export function Recruiter({
       ) : (
         <>
           <Focus focus={focus} choose={choose} />
+          <Journeys
+            cards={cards}
+            apply={(track, ids) => {
+              choose(track);
+              pin(ids);
+            }}
+          />
           <Presentation rows={rows} portfolio={portfolio} focus={focus} />
           <details className="curate labPanel">
             <summary>
