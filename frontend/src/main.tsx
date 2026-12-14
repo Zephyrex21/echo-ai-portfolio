@@ -687,7 +687,10 @@ function App() {
               </div>
               <Headline typing={!!input} />
               <div className="intro">
-                <span>I’m ECHO. Ask me to explain Saurabh’s projects, trace a skill to the code or check a role against his work.</span>
+                <span>
+                  I’m ECHO. Ask me to explain Saurabh’s projects, trace a skill
+                  to the code or check a role against his work.
+                </span>
                 <Tour cards={cards} profile={profile} navigate={page} />
               </div>
             </section>
@@ -1023,6 +1026,7 @@ function App() {
             {[
               "Catalog",
               "Discover",
+              "Library",
               "Playgrounds",
               "Decisions",
               "Benchmarks",

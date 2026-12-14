@@ -1,3 +1,4 @@
+from sections import Sections
 import speech
 from languages import detect, translations
 import evaluation
@@ -941,3 +942,17 @@ async def coach(data: Practice):
             return reply
     except (ValueError, IndexError, TypeError, KeyError, httpx.HTTPError, TimeoutError):
         raise HTTPException(503, "Local practice available")
+
+
+sections = Sections(read("sections"), cards, sources)
+
+
+class Search(Strict):
+    query: str = Field(min_length=1, max_length=300)
+
+
+@app.post("/api/library")
+def library(body: Search):
+    return [dict(name=cards[k].name, id=k, title=sections.items[k][0]["title"],
+                 text=sections.items[k][0]["text"], link=refs([cards[k]])[0])
+            for k in sections.search(body.query)]

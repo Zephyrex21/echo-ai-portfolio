@@ -1,0 +1,146 @@
+{
+  "ai-data-analyst-agent": {
+    "title": "Browser execution",
+    "text": "DuckDB-WASM handles SQL and statistics. Python runs with Pyodide and pandas inside a web worker.",
+    "lines": "25-33",
+    "blob": "7e69247b0c719dd5a5b0c4b4096d07155c42d7fc"
+  },
+  "agentic-rag-assistant": {
+    "title": "Hybrid retrieval",
+    "text": "Pinecone vectors and PostgreSQL keyword results are fused by rank. A batched model call reranks the candidates.",
+    "lines": "46-51",
+    "blob": "4f00396d1082516356ffa1991415c423cfa0c3a3"
+  },
+  "cryptex-file-sharing": {
+    "title": "File privacy",
+    "text": "Optional browser encryption uses AES-256-GCM and distinct initialization vectors for the file, name and MIME type.",
+    "lines": "60-65",
+    "blob": "75b36087f63b62f8b3db6b96c85206512f30c0ca"
+  },
+  "vision-interpretability-studio": {
+    "title": "Visual explanations",
+    "text": "Occlusion measures confidence drops when parts of the image are hidden. It needs no access to gradients.",
+    "lines": "16-28",
+    "blob": "366e010a205100c08a9d14911870542ad0ea5450"
+  },
+  "urban-heat-mitigation": {
+    "title": "Heat scenarios",
+    "text": "XGBoost estimates heat drivers. SHAP explains predictions while tree cover and reflective roofs can be explored as scenarios.",
+    "lines": "22-27",
+    "blob": "69880b4a3d8483ad03f22757f1eebe0356087792"
+  },
+  "context-engineering-toolkit": {
+    "title": "Prompt compression",
+    "text": "Embeddings and maximal marginal relevance (MMR) select relevant chunks before extractive compression and summarization.",
+    "lines": "42-51",
+    "blob": "177f74f40cc4799b3e49609caa60a9aa651a47b8"
+  },
+  "kaira-ai-agent": {
+    "title": "Voice tools",
+    "text": "Gemini Live and an Electron interface communicate with a Node.js orchestrator and a local FastAPI agent.",
+    "lines": "9-19",
+    "blob": "0859f4fc0b7fa7b34d93811315b0ec50d638ce30"
+  },
+  "pulselab-rough-fuzzy-ecg": {
+    "title": "Signal datasets",
+    "text": "MIT-BIH supplies ECG arrhythmia data. The separate BIDMC work uses ECG, PPG and respiration signals.",
+    "lines": "7-26",
+    "blob": "c636358aa01daca0fff6561bb855910970367825"
+  },
+  "mind-forge": {
+    "title": "Journal reflections",
+    "text": "Gemini generates a reflection from a journal entry. Check-ins capture mood, sleep and energy.",
+    "lines": "24-31",
+    "blob": "1137a9eb816c813fa42318a4b3e48131234213fb"
+  },
+  "chatsite-ai": {
+    "title": "Website questions",
+    "text": "The Next.js stack includes Firecrawl, Gemini, PostgreSQL and Prisma. A visitor supplies a URL and receives streaming answers.",
+    "lines": "41-57",
+    "blob": "401c5c2ce18d0f1b77bb41437af6ca69a83bf703"
+  },
+  "github-contribution-radar": {
+    "title": "Issue matching",
+    "text": "GitHub issues are found using language, label and activity signals. Rules score their fit to developer preferences.",
+    "lines": "23-28",
+    "blob": "421938e5251350fde4cf75141500e3e4608b23cf"
+  },
+  "smart-city-fuzzy-platform": {
+    "title": "Inference comparison",
+    "text": "The platform applies Mamdani, Sugeno and Tsukamoto to the same fuzzy memberships for a controlled comparison.",
+    "lines": "31-43",
+    "blob": "be76e0f71eb6e6e8f704ad6180d6ea1dcf840760"
+  },
+  "routelab-network-routing-simulator": {
+    "title": "Routing algorithms",
+    "text": "The simulator uses synchronous Bellman-Ford updates for distance vector and LSA flooding followed by Dijkstra for link state.",
+    "lines": "137-142",
+    "blob": "dee0cf30782bd61e637c42da81eaff2b9994b474"
+  },
+  "cadence-hospital-scheduling": {
+    "title": "Queue management",
+    "text": "A priority queue estimates waiting times. Doctors can track consultation status.",
+    "lines": "37-43",
+    "blob": "3aca808e93be6eb3dfae2fd2665910b5fad078e8"
+  },
+  "dev-tools-suite": {
+    "title": "Developer utilities",
+    "text": "The JWT tools support token decoding, verification and signing in the developer workspace.",
+    "lines": "49-56",
+    "blob": "e8b457500871a319af54eaad0e507d6a776bbc24"
+  },
+  "git-scope": {
+    "title": "Profile search",
+    "text": "A GitHub profile search surfaces dynamic statistics and social links with light and dark themes.",
+    "lines": "12-20",
+    "blob": "72152707796dab6600e748317cae5b0119417735"
+  },
+  "cors-toolkit": {
+    "title": "Browser requests",
+    "text": "AllowOrigin supplies framework-specific guidance and predicts whether a browser request triggers a preflight check.",
+    "lines": "18-32",
+    "blob": "20f138f2650509ecfe6b03114f617f8d177d3dc7"
+  },
+  "rbt-visualizer": {
+    "title": "Tree balancing",
+    "text": "The browser visualizes node insertion, colour changes and rotations as a red-black tree is balanced.",
+    "lines": "14-20",
+    "blob": "c6ce742dba40f1b6fe9fe2eda267181cf50e34f2"
+  },
+  "task-scheduler-visualizer": {
+    "title": "CPU scheduling",
+    "text": "Policies include round robin, priority, shortest job first and first come first served. An animated Gantt chart displays execution.",
+    "lines": "8-30",
+    "blob": "ec4a5db0af0cdd5b367a5514ad850a37f0442ef7"
+  },
+  "automata-visualizer": {
+    "title": "Finite automata",
+    "text": "The lab supports finite state machines, NFA to DFA conversion and step-by-step evaluation of strings.",
+    "lines": "9-33",
+    "blob": "e7fe3b25a24d5690f48ed42fd7d368e8ae9aa083"
+  },
+  "cfg-studio": {
+    "title": "Grammar parsing",
+    "text": "The grammar editor supports alternative production syntax, derivations and Earley parsing.",
+    "lines": "15-58",
+    "blob": "f4489fbc6024fd6c6f04e245b5d2f94b81e0abb2"
+  },
+  "csp-playground": {
+    "title": "Constraint puzzles",
+    "text": "Backtracking powers Sudoku solving. The playground also includes N-Queens and a timetable generator.",
+    "lines": "8-23",
+    "blob": "f033ff6d120a06248eedcd8812e12e793aa66639"
+  },
+  "rosea-product-landing": {
+    "title": "Scroll animation",
+    "text": "A preloader handles 240 bottle rotation images used by the hero canvas during scrolling.",
+    "lines": "25-51",
+    "blob": "3fa8ee00914b7a65f39c0f680b66eb37208eb6e0"
+  },
+  "aethera-sanctuary": {
+    "title": "Botanical gallery",
+    "text": "The MERN collection presents 30 rare flowers including ghost orchids and corpse flowers.",
+    "lines": "1-5",
+    "blob": "ea79400c0c42752219099a3f6f69b2fb0be06655"
+  }
+}

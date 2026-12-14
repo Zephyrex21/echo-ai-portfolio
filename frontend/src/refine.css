@@ -180,3 +180,30 @@ header nav button:not([aria-current]):hover {
   border-radius: 14px;
   color: inherit;
 }
+.research form,
+.sourceRow .bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.research input {
+  min-width: 0;
+  flex: 1 1 220px;
+  border-radius: 16px;
+  padding: 12px 16px;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.sourceRow {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.sourceRow p {
+  max-width: 68ch;
+  line-height: 1.55;
+}
+.sourceRow a {
+  color: var(--accent);
+}

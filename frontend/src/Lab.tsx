@@ -1,3 +1,4 @@
+import { Research } from "./Research";
 import { Graph } from "./Graph";
 import { Timeline } from "./Timeline";
 import { Bench } from "./Bench";
@@ -10,10 +11,11 @@ export default function Lab({
   cards,
 }: {
   view: string;
-  request: (path: string) => Promise<Response>;
+  request: (path: string, body?: unknown) => Promise<Response>;
   cards: Project[];
 }) {
   if (!cards.length) return <p>Waiting for the portfolio…</p>;
+  if (view === "Library") return <Research request={request} />;
   if (view === "Benchmarks") return <Bench request={request} />;
   if (view === "Timeline") return <Timeline cards={cards} />;
   if (view === "Skill graph") return <Graph cards={cards} />;
