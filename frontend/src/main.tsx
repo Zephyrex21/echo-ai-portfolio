@@ -1318,7 +1318,24 @@ function App() {
                   </div>
                 </section>
               )}
-              {report.length > 0 && <Report rows={report} />}
+              {report.length > 0 && (
+                <>
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      pin([]);
+                      page(4);
+                    }}
+                  >
+                    Build a role presentation
+                  </button>
+                  <small>
+                    Uses the strongest project matches. Replaces manual picks in
+                    this tab.
+                  </small>
+                  <Report rows={report} />
+                </>
+              )}
               {report.length > 0 && (
                 <Tailor
                   rows={report}

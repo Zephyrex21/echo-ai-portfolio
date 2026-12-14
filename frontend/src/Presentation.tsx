@@ -1,3 +1,4 @@
+import type { Requirement } from "./Report";
 import { useEffect, useState, useRef } from "react";
 import {
   Presentation as Screen,
@@ -22,8 +23,10 @@ export const shared = {
 };
 export function Presentation({
   portfolio,
+  rows,
   focus,
 }: {
+  rows: Requirement[];
   portfolio: Project[];
   focus: string;
 }) {
@@ -53,6 +56,10 @@ export function Presentation({
     }
   }, [url, n]);
   if (!project) return <p>Select a project to present.</p>;
+  const matched = rows.flatMap((row) =>
+    row.evidence.filter((e) => e.name === project.name).flatMap((e) => e.terms),
+  );
+  const terms = Array.from(new Set(matched));
   function move(d: number) {
     set((index + n + d) % n);
     dialog.current?.scrollTo(0, 0);
@@ -107,6 +114,23 @@ export function Presentation({
             Project {(index % n) + 1} of {n}
           </small>
           <h2>{project.name}</h2>
+          {rows.length > 0 && (
+            <div className="roleCue">
+              <small>Role map · Private to this tab</small>
+              <p>
+                {terms.length
+                  ? "Matching skills · " + terms.join(" · ")
+                  : "No skills matched this project directly."}
+              </p>
+              {terms.length > 0 && (
+                <small>
+                  Ask how {terms[0]} fits into{" "}
+                  {project.flow?.[0] || project.name} and what the team would
+                  test.
+                </small>
+              )}
+            </div>
+          )}
           <p>{project.value}</p>
           <strong>{project.skills.join(" · ")}</strong>
           {project.limitation && <p>{project.limitation}</p>}

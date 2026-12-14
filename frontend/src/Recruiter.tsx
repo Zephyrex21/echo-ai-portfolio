@@ -124,7 +124,7 @@ export function Recruiter({
       ) : (
         <>
           <Focus focus={focus} choose={choose} />
-          <Presentation portfolio={portfolio} focus={focus} />
+          <Presentation rows={rows} portfolio={portfolio} focus={focus} />
           <details className="curate labPanel">
             <summary>
               Customise brief ·{" "}

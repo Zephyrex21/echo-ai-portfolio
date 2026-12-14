@@ -235,3 +235,12 @@ header nav button:not([aria-current]):hover {
     }
   }
 }
+.roleCue {
+  background: var(--wash);
+  padding: 16px;
+  border-radius: 18px;
+}
+.roleCue p {
+  margin: 4px 0;
+  font-weight: 600;
+}
