@@ -161,6 +161,19 @@ for data in [read("candidate"), *read("projects"), *read("evidence")]:
     destination[card.id] = card
 
 
+sections = Sections(read("sections"), cards, sources)
+
+
+def citation(key):
+    url = sources[key].url
+    if key == "llm" and "/blob/bc146980d042c3b36a04f20d008d16b2ca389469/" in url:
+        return url + "#L143-L171"
+    if key in sections.items:
+        start, end = sections.items[key][0]["lines"].split("-")
+        return f"{url}?plain=1#L{start}-L{end}"
+    return url
+
+
 def refs(records):
     return [
         {
@@ -170,7 +183,7 @@ def refs(records):
                 "llm": "Provider code",
                 "codolio": "Codolio profile",
             }.get(s, r.name),
-            "url": sources[s].url,
+            "url": citation(s),
         }
         for r in records
         for s in r.sources
@@ -944,7 +957,7 @@ async def coach(data: Practice):
         raise HTTPException(503, "Local practice available")
 
 
-sections = Sections(read("sections"), cards, sources)
+
 
 
 class Search(Strict):
@@ -954,5 +967,6 @@ class Search(Strict):
 @app.post("/api/library")
 def library(body: Search):
     return [dict(name=cards[k].name, id=k, title=sections.items[k][0]["title"],
-                 text=sections.items[k][0]["text"], link=refs([cards[k]])[0])
+                 text=sections.items[k][0]["text"], lines=sections.items[k][0]["lines"],
+                 reviewed=str(sources[k].retrieved), link=refs([cards[k]])[0])
             for k in sections.search(body.query)]

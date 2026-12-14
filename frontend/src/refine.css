@@ -207,3 +207,8 @@ header nav button:not([aria-current]):hover {
 .sourceRow a {
   color: var(--accent);
 }
+.sourceLine {
+  display: inline-block;
+  margin: 4px 16px 6px 0;
+  color: var(--accent);
+}

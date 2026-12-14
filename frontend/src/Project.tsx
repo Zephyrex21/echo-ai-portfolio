@@ -162,6 +162,20 @@ export function ProjectDetails({
                 </>
               ) : null}
               <h3>Scope and evidence</h3>
+              {project.links
+                .filter((l) => l.url.includes("#L"))
+                .map((l) => (
+                  <a
+                    className="sourceLine"
+                    key={l.url}
+                    href={l.url}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    {l.label === "Provider code" ? "Provider code" : "README"} ·{" "}
+                    {l.url.split("#")[1]} ↗
+                  </a>
+                ))}
               <p>{project.limitation}</p>
               <div className="chips">
                 <button

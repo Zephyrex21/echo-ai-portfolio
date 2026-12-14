@@ -1,5 +1,7 @@
 import { useState } from "react";
 type Hit = {
+  reviewed: string;
+  lines: string;
   id: string;
   name: string;
   title: string;
@@ -75,11 +77,13 @@ export function Research({
       <p role="status">{status}</p>
       {hits.map((h) => (
         <article className="sourceRow" key={h.id}>
-          <small>{h.name}</small>
+          <small>
+            {h.name} · Reviewed {h.reviewed}
+          </small>
           <h3>{h.title}</h3>
           <p>{h.text}</p>
           <a href={h.link.url} target="_blank" rel="noreferrer">
-            {h.link.label} ↗
+            README · lines {h.lines} ↗
           </a>
         </article>
       ))}
