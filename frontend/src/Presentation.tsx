@@ -30,6 +30,7 @@ export function Presentation({
   portfolio: Project[];
   focus: string;
 }) {
+  const [full, expand] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, set] = useState(0),
     [status, report] = useState("");
@@ -95,7 +96,8 @@ export function Presentation({
         />
       )}
       <dialog
-        className="deck"
+        className={"deck" + (full ? " wideDeck" : "")}
+        onClose={() => expand(false)}
         ref={dialog}
         aria-label="Project presentation"
         onKeyDown={(e) => {
@@ -106,7 +108,22 @@ export function Presentation({
         <div className="bar">
           <strong>Saurabh Raj Shekhar</strong>
           <small>{focus}</small>
+          <button aria-pressed={full} onClick={() => expand(!full)}>
+            {full ? "Exit full screen" : "Full screen"}
+          </button>
           <button onClick={() => dialog.current?.close()}>Close</button>
+        </div>
+        <div className="slideNav">
+          {slides.map((p, i) => (
+            <button
+              key={p.id}
+              aria-label={"Present " + p.name}
+              aria-current={p.id === project.id ? "step" : undefined}
+              onClick={() => move(i - (index % n))}
+            >
+              {i + 1}
+            </button>
+          ))}
         </div>
         <article key={project.id} className="slide" aria-live="polite">
           <Artwork id={project.id} />

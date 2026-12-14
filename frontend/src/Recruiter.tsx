@@ -106,6 +106,14 @@ export function Recruiter({
             <Printer size={16} />
             Print / PDF
           </button>
+          <button
+            onClick={async () => {
+              const { saveRoleBrief } = await import("./BriefFile");
+              saveRoleBrief(profile, portfolio, focus, include ? rows : []);
+            }}
+          >
+            Save printable brief
+          </button>
           <button className="primary" onClick={download}>
             <Download size={16} />
             Download brief

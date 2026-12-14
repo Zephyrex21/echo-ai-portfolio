@@ -1,4 +1,4 @@
-import { audioLevel } from "./level";
+import { audioLevel, voiceEnergy } from "./level";
 import { memo, useEffect, useRef } from "react";
 
 const vertex = `
@@ -135,12 +135,14 @@ function drawOrb(canvas: HTMLCanvasElement) {
     dx = (e.clientX / innerWidth) * 2 - 1;
     dy = 1 - (e.clientY / innerHeight) * 2;
   };
+  let amplitude = 0;
   function paint(now: number) {
     if (!visible || document.hidden) return;
     const dt = Math.min(60, now - last);
     if (dt >= 1000 / (innerWidth < 640 ? 30 : 60) || !last || motion.matches) {
       last = now;
       const state = canvas.dataset.state;
+      amplitude += (voiceEnergy() - amplitude) * 0.36;
       const power =
         state === "listening"
           ? 0.25 + audioLevel.current * 1.25
@@ -149,16 +151,16 @@ function drawOrb(canvas: HTMLCanvasElement) {
             : state === "typing"
               ? 0.52
               : state === "speaking"
-                ? 0.85
+                ? 0.32
                 : state === "responding"
                   ? 0.68
                   : 0;
       response += (target - response) * 0.12;
-      t += dt * (0.00084 + power * 0.0011 + response * 0.0016);
+      t += dt * (0.00084 + (power + amplitude) * 0.0011 + response * 0.0016);
       x += (dx - x) * 0.06;
       y += (dy - y) * 0.06;
       gl.uniform1f(clock, t);
-      gl.uniform1f(energy, power + response * 0.85);
+      gl.uniform1f(energy, power + amplitude * 1.2 + response * 0.85);
       gl.uniform2f(gaze, x, y);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);

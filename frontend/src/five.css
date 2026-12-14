@@ -1,0 +1,454 @@
+/* Hide the chrome only. Touch, keyboard and wheel scrolling remain native. */
+html,
+body,
+body * {
+  scrollbar-width: none !important;
+  scrollbar-gutter: auto !important;
+}
+::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+html,
+body,
+#root,
+.app {
+  overflow-x: clip;
+  max-inline-size: 100%;
+}
+.app main,
+.app
+  main
+  :is(
+    section,
+    article,
+    details,
+    fieldset,
+    .bar,
+    .chips,
+    .coverage,
+    .reportCard,
+    .roleResults,
+    .matchList,
+    .workspaceHeading > div,
+    .tools,
+    .templates,
+    .roleInput,
+    .bar > *
+  ) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.app main :is(pre, code) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.app main :is(textarea, input, select, progress) {
+  max-width: 100%;
+}
+.app :is(.jobs, .studio, .recruiter) .bar {
+  flex-wrap: wrap;
+}
+.app
+  :is(
+    .jobLayout,
+    .workbench,
+    .roleResults,
+    .reportCard,
+    .matchList,
+    .roleInput
+  ) {
+  max-width: 100%;
+}
+.app main textarea {
+  resize: vertical;
+}
+.app .talk.immersive[open] {
+  width: 100%;
+}
+.app .explore .tools label {
+  width: 100%;
+  flex: 1;
+}
+.app .explore .galleryControls {
+  scroll-margin-top: 106px;
+}
+.moreViews {
+  position: relative;
+  z-index: 5;
+}
+.moreViews > div {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  gap: 3px;
+  width: 170px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 20px;
+  box-shadow: 0 14px 36px -12px #38225252;
+}
+.app .moreViews > div button {
+  justify-content: flex-start;
+  border: none;
+}
+.app .moreViews > div button:hover,
+.app .skillLinks button:hover {
+  background: var(--wash);
+  color: var(--accent);
+}
+.miniPreview {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+}
+.app .miniPreview .previewStart {
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  background: var(--panel);
+  color: var(--accent);
+  font-size: 11px;
+  padding: 5px 8px;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.app .miniPreview [hidden] {
+  display: none;
+}
+.miniPreview .steps {
+  position: absolute;
+  inset: 0;
+  border-radius: 15px;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 30px;
+  align-items: center;
+  background: color-mix(in srgb, var(--panel) 93%, transparent);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  padding: 3px;
+}
+.app .steps button {
+  padding: 4px;
+  min-width: 0;
+  justify-content: center;
+  height: 29px;
+}
+.steps button:last-child {
+  position: absolute;
+  right: 4px;
+  top: 0;
+  height: 22px;
+}
+.steps div {
+  display: grid;
+  text-align: center;
+  font-size: 13px;
+  gap: 5px;
+  justify-items: center;
+  overflow-wrap: anywhere;
+}
+.app .steps small {
+  font-size: 11px;
+}
+.steps progress {
+  height: 4px;
+  width: 80%;
+  accent-color: var(--accent);
+}
+.grid.List .miniPreview {
+  min-height: 100px;
+}
+.grid.List .miniPreview .artwork {
+  display: block;
+  height: 100px;
+}
+.grid.List .steps div {
+  font-size: 11px;
+}
+.app .skillLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: auto;
+}
+.app .skillLinks button {
+  color: var(--muted);
+  font-size: 12px;
+  background: transparent;
+  padding: 4px 5px;
+  border-radius: 8px;
+  max-width: 100%;
+}
+.app .skillLinks button[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--accent);
+  font-weight: 650;
+}
+.skillResult,
+.compareTray,
+.compareTray > div,
+.mobileSteps,
+.slideNav,
+.depthSwitch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.skillResult {
+  justify-content: space-between;
+  color: var(--accent);
+}
+.app .compareTray {
+  position: fixed;
+  z-index: 24;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 22px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 38px -12px #26154560;
+  border-radius: 24px;
+  padding: 8px;
+  max-width: calc(100% - 172px);
+  width: max-content;
+}
+.compareTray > div,
+.compareTray > div button {
+  min-width: 0;
+}
+.app .compareTray button {
+  font-size: 13px;
+  padding: 9px 12px;
+  border-radius: 18px;
+}
+.compareTray button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.compareTray svg,
+.compareTray .primary {
+  flex-shrink: 0;
+}
+.app .explore:has(.compareTray) {
+  padding-bottom: 180px;
+}
+.app .compareTray > div button,
+.depthSwitch,
+.mobileSteps,
+.technicalNote {
+  background: var(--wash);
+}
+.depthSwitch,
+.mobileSteps {
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 18px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.app :is(.slideNav, .depthSwitch, .mobileSteps) button {
+  font-size: 12px;
+  padding: 7px 11px;
+  border-radius: 16px;
+}
+.app
+  :is(.slideNav, .depthSwitch, .mobileSteps)
+  :is([aria-current="step"], [aria-pressed="true"]) {
+  background: var(--ink);
+  color: var(--bg);
+}
+.technicalNote {
+  border-radius: 18px;
+  padding: 15px;
+  margin: 10px 0;
+  font-size: 14px;
+}
+.app dialog.deck.wideDeck {
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border-radius: 0;
+  padding: clamp(16px, 5vh, 60px) max(18px, calc((100% - 960px) / 2));
+  background: var(--bg);
+}
+.wideDeck .slide {
+  font-size: clamp(16px, 1.6vw, 24px);
+}
+.wideDeck .slide .artwork {
+  height: min(22vh, 210px);
+}
+.slideNav {
+  justify-content: center;
+  margin-top: 15px;
+}
+.mobileSteps {
+  display: none;
+}
+@media (max-width: 899px) {
+  .app .compareTray {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    max-width: calc(100% - 24px);
+    width: min(480px, 100%);
+    justify-content: space-between;
+  }
+  .app .compareTray > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .app .compareTray button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .app:has(.compareTray) .echoBot {
+    visibility: hidden;
+  }
+  .app .mobileSteps {
+    position: sticky;
+    top: 8px;
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--line);
+    z-index: 4;
+    margin: 12px auto;
+  }
+  .app .mobileSteps button {
+    flex: 1;
+    padding: 8px 3px;
+  }
+  .app :is(.workbench > *, .roleInput, .roleResults, .matchList, .story) {
+    scroll-margin-top: 86px;
+  }
+}
+@media (max-width: 560px) {
+  .explore .labTabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .labTabs .moreViews > button {
+    width: 100%;
+  }
+  .app .depthSwitch button {
+    padding: 6px;
+    font-size: 11px;
+  }
+  .app .grid:not(.List) .artwork {
+    height: 102px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes enterRoom {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes enterTool {
+    from {
+      opacity: 0;
+      scale: 0.98;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  .app > main {
+    animation: enterRoom 0.32s var(--curve);
+  }
+  .app
+    :is(.moreViews > div, .steps strong, .technicalNote, .slide, .compareTray) {
+    animation: enterTool 0.26s var(--curve);
+  }
+}
+@media print {
+  .app .mobileSteps,
+  .app .compareTray {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .app .explore .grid.List section {
+    grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1.5fr) 175px;
+  }
+  .app .explore .grid.List .featureMark {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .app .explore .grid.List .miniPreview {
+    grid-column: 1;
+    grid-row: 2/4;
+  }
+  .app .explore .grid.List label {
+    grid-column: 2;
+  }
+  .app .explore .grid.List .skillLinks {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .app .explore .grid.List p {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .app .explore .grid.List .projectActions {
+    flex-wrap: wrap;
+  }
+}
+/* Keep the launcher beside the footer on narrow workspaces, clear of form actions. */
+@media (max-width: 1040px) {
+  .app:not(.landing, .chatting) {
+    position: relative;
+  }
+  .app:not(.landing, .chatting) .echoBot {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+  }
+}
+@media (max-width: 640px) and (min-height: 550px) {
+  .app:not(.landing, .chatting) .echoBot {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+}
+.app .grid .miniPreview .steps > div {
+  max-height: 100%;
+  overflow-y: auto;
+}
+.app .steps .sampleStage {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.25;
+}
+.app .steps strong {
+  line-height: 1.2;
+}
+.app .grid.List .steps .sampleStage {
+  display: none;
+}
+.app .skillLinks button {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  text-underline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .app .moreViews > div {
+    max-width: calc(100vw - 36px);
+  }
+}

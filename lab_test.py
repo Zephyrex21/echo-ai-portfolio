@@ -14,6 +14,7 @@ with sync_playwright() as pw:
         p.get_by_role("button", name=n, exact=True).click()
 
     click("Projects")
+    click("Project tools")
     click("Playgrounds")
     click("Most units")
     assert "SUM(units)" in p.locator(".labPanel pre").first.inner_text()
@@ -31,17 +32,21 @@ with sync_playwright() as pw:
     assert "Cost 5" in p.locator(".labPanel output").inner_text()
     click("B–C")
     assert "Cost 7" in p.locator(".labPanel output").inner_text()
+    click("Project tools")
     click("Decisions")
     click("Proposed test")
     assert "memory" in p.locator(".labPanel output").inner_text()
     assert not errors, errors
     print("playgrounds and decisions passed")
+    click("Project tools")
     click("Benchmarks")
     p.get_by_text("Retrieval benchmarks", exact=True).wait_for()
     assert "29/29" in p.locator(".labPanel").inner_text()
+    click("Project tools")
     click("Timeline")
     assert p.locator(".milestones a").count() > 3
     assert p.locator(".labPanel p a").count() >= 3
+    click("Project tools")
     click("Skill graph")
     svg = p.locator("svg[aria-label='Rotate connections']")
     first = svg.locator("g").first
@@ -59,6 +64,8 @@ with sync_playwright() as pw:
         "Catalog",
     ]:
         p.set_viewport_size({"width": 320, "height": 700})
+        if view != "Catalog":
+            click("Project tools")
         click(view)
         p.wait_for_timeout(350)
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"), view

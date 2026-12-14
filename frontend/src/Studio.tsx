@@ -1,3 +1,4 @@
+import { Steps } from "./Five";
 import { Story } from "./Story";
 import { QuestionBank } from "./QuestionBank";
 import { Heading, type Drill } from "./Workspace";
@@ -63,6 +64,7 @@ export function Studio({
   return (
     <main className="studio">
       <Heading studio />
+      <Steps studio ready={!!project} />
       <QuestionBank request={request} ask={ask} disabled={disabled} />
       <div className="workbench">
         <div>

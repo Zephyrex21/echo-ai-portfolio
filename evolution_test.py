@@ -35,6 +35,7 @@ with sync_playwright() as pw:
     click("Next →")
     assert "Agentic RAG" in p.locator("dialog[open] h3").first.inner_text()
     click("Close details")
+    click("Project tools")
     click("Skill graph")
     click("Full screen")
     click("Flat view")

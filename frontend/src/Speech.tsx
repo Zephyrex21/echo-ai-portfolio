@@ -1,3 +1,4 @@
+import { measureVoice, releaseVoice } from "./level";
 import { Choice } from "./Choice";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Volume2, Square, Bot } from "lucide-react";
@@ -111,6 +112,8 @@ function streamAudio(
     stopped = true;
     controller.abort();
     audio.pause();
+    releaseVoice(audio);
+    audio.removeAttribute?.("src");
     audio.onended = null;
     audio.onerror = null;
     settle?.();
@@ -149,6 +152,7 @@ function streamAudio(
         if (stopped) return;
         url = URL.createObjectURL(blob);
         audio.src = url;
+        void measureVoice(audio, blob, url);
         audio.playbackRate = rate;
         await new Promise<void>((resolve, reject) => {
           settle = resolve;

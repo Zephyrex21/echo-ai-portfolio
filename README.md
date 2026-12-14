@@ -1,4 +1,4 @@
-# ECHO 4.1
+# ECHO 5.0
 
 [Open ECHO](https://echo-ai-portfolio.vercel.app) · [API health](https://echo-portfolio-api.onrender.com/health) · [Build and test history](https://github.com/Zephyrex21/echo-ai-portfolio/actions/workflows/verify.yml)
 
@@ -7,6 +7,14 @@ A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, com
 [Portfolio](https://saurabhraj.is-a.dev/) · [GitHub](https://github.com/Zephyrex21) · [Coding profile](https://codolio.com/profile/Zephyrex21)
 
 ![ECHO on desktop](screenshots/home.png)
+
+## What's new in 5.0
+
+- **Projects** has a workflow preview on every card. The three featured projects include illustrative examples. Use a skill to filter the catalog, select two projects in the floating tray or open **More** for Playgrounds, Decisions, Benchmarks, Timeline and Skill graph.
+- **Answer depth** switches locally. Detailed shows the original reply, Concise offers an excerpt when it can shorten the answer and Technical adds project flows and sources for linked work. Copy and narration use the full reply.
+- **Job Intelligence and Studio** offer sticky step navigation on mobile. Scroll vertically with touch, wheel or keyboard. Scrollbar tracks are hidden across the site.
+- **Recruiter** has a viewport-filling deck with direct slide selection. Save printable brief downloads a standalone HTML report with selected projects and evidence links. Open it in a browser to print or save as PDF. Requirements are opt-in and private notes stay out of the file.
+- **Motion** includes workspace transitions and an orb that responds to the playback clock and amplitude of supported online narration. The browser decodes a local copy for visualisation. Device voices retain the standard animation. Reduced motion skips these effects.
 
 ## December 2026 release
 
@@ -148,7 +156,7 @@ With online answers enabled, questions and relevant evidence may reach the provi
 
 ## Verification
 
-The [verification workflow](.github/workflows/verify.yml) runs the API suite, TypeScript build and nine Chromium scripts. Run the same commands locally with the API on port 8000, Vite development server on 5173 and production preview on 4173. The release script, `uv run --with playwright python final_test.py`, covers source ranking, keyboard access, private drafts, adaptive prompts and guided briefs. Run `uv run --with playwright python guide_test.py` to test the bot, featured project selection and external links.
+The [verification workflow](.github/workflows/verify.yml) runs the API suite, TypeScript build and ten Chromium scripts. Run the same commands locally with the API on port 8000, Vite development server on 5173 and production preview on 4173. The release script, `uv run --with playwright python final_test.py`, covers source ranking, keyboard access, private drafts, adaptive prompts and guided briefs. Run `uv run --with playwright python guide_test.py` to test the bot, featured project selection and external links.
 
 
 Run `uv run --locked python -m pytest -q` in backend and `npm run build` in frontend. The API tests use simulated provider responses. For a browser smoke test, start both local services without a key, then run these commands from the repository root.

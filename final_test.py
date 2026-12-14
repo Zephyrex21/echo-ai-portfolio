@@ -52,6 +52,7 @@ with sync_playwright() as pw:
         expect(hit).to_contain_text(name, timeout=15000)
         assert "#L" in hit.locator("a").get_attribute("href")
         fits()
+    click("Project tools")
     click("Timeline")
     click("Education")
     expect(p.locator(".career article")).to_contain_text(
@@ -59,6 +60,7 @@ with sync_playwright() as pw:
     )
     p.get_by_text("Repository health", exact=True).wait_for()
     fits()
+    click("Project tools")
     click("Benchmarks")
     p.get_by_text("Answer checks · 9/9").wait_for()
     print("Source ranking, anchors, timeline and answer checks passed")
