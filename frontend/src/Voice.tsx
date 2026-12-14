@@ -3,10 +3,13 @@ import { Choice } from "./Choice";
 import { useRef, useState, useEffect } from "react";
 import { Mic, MicOff, Volume2, Square } from "lucide-react";
 type Recognizer = {
+  interimResults?: boolean;
   lang: string;
   start(): void;
   abort(): void;
-  onresult: (e: { results: { transcript: string }[][] }) => void;
+  onresult: (e: {
+    results: ({ transcript: string }[] & { isFinal?: boolean })[];
+  }) => void;
   onerror: (e: { error: string }) => void;
   onend: () => void;
 };
@@ -113,7 +116,7 @@ export function ReadAloud({
   const [error, warn] = useState("");
   const stop = useRef<() => void>(() => {});
   useEffect(() => () => stop.current(), []);
-  if (!window.speechSynthesis) return null;
+  if (!window.speechSynthesis && !neural(language)) return null;
   function speak() {
     stop.current();
     warn("");
@@ -248,6 +251,7 @@ export function Talk({
           const rec = new Recognition();
           listener = rec;
           rec.lang = language;
+          rec.interimResults = true;
           let received = false;
           rec.onend = () => {
             if (!received)
@@ -260,6 +264,10 @@ export function Talk({
           rec.onresult = async (e) => {
             if (received || closed) return;
             const question = e.results[0][0].transcript.trim().slice(0, 1800);
+            if (e.results[0].isFinal === false) {
+              display(question);
+              return;
+            }
             if (!question) return finish();
             received = true;
             rec.abort();
@@ -302,7 +310,7 @@ export function Talk({
   }
   if (
     !Recognition ||
-    !window.speechSynthesis ||
+    (!window.speechSynthesis && !neural(language)) ||
     !navigator.mediaDevices?.getUserMedia
   )
     return null;

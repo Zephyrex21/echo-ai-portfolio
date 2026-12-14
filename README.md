@@ -1,4 +1,4 @@
-# ECHO
+# ECHO 3.0
 
 [Open ECHO](https://echo-ai-portfolio.vercel.app) · [API health](https://echo-portfolio-api.onrender.com/health) · [Build and test history](https://github.com/Zephyrex21/echo-ai-portfolio/actions/workflows/verify.yml)
 
@@ -8,15 +8,27 @@ A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, com
 
 ![ECHO on desktop](screenshots/home.png)
 
+## Three ways to explore
+
+- **Recruiter → Interactive résumé** connects skills to case studies. In Brief, use automatic project selection or choose up to five in order. Present with the arrow keys or copy a link. The link encodes the public project IDs and role in a URL fragment. Recipients see the current public records. Private notes live in the tab and are excluded from downloads, print and links.
+- **Projects → Discover** follows shared skills between projects. Expand an architecture diagram to pan, zoom and step through it. The four external demo links open independent sites. Embedded exercises use illustrative data.
+- **Job Intelligence → Import a full job description** classifies lines on the device using headings and keywords. Review priorities before using selected lines. Mapping sends the edited requirements to ECHO. The brief orders projects by how many requirements reference them, using the role selection to break ties.
+
+**Saved conversations → Personalise new conversations** stores an explicit snapshot of the answer mode, language, role and optional project in this browser. A short initial follow-up such as “How does it work?” can send the chosen project name as context. Forget defaults removes the saved snapshot. Remembering chat history is a separate choice.
+
 ## Voice and interview practice
 
 Open **Studio → Voice settings** to hear a sample and set the speaking rate. ECHO prioritizes recognized female English (India) voices across tour narration, read-aloud, spoken conversation and practice questions. Voice availability varies by browser and operating system. If no voice is recognized, install an English (India) voice or preview an available Indian voice and confirm it manually. Hindi and Spanish playback use their own language-specific voices. Browser speech services may process text or audio remotely. Voice preferences stay on the device.
+
+For optional English narration with Neerja, set `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` on the API server, then redeploy. Keep credentials out of the frontend. The health flag indicates configuration only. Enable playback in Studio to send English narration text to Azure Speech. The public speech endpoint accepts up to 2,600 characters per request and 12,000 per rolling hour per process. Restarts reset this limit. Set a provider budget before enabling paid use.
+
+Live conversation shows interim captions where supported. Practice follow-ups adapt to role and answer cues. The keyword checks are prompts for reflection. Retry from a round to replace subsequent answers.
 
 In **Job Intelligence**, start with a sample role or enter one requirement per line. Filter the results by evidence level and required wording. Export view includes the displayed requirement text. Choose **Practise in Studio** to rehearse a question from a linked project. Studio keeps your three answers in component memory for review. Download notes before leaving if you want a copy. The pacing estimate assumes 130 words per minute and the timer counts only the time you choose to record.
 
 ## Meet Saurabh in 60 seconds
 
-Start the guided tour below the headline. Eight chapters cover education, the three featured projects, skills, milestones and the recruiter brief. The tour pauses in a hidden tab and starts paused when reduced motion is enabled. Narration uses browser speech synthesis and is off by default.
+Start the guided tour below the headline. Eight chapters cover education, the three featured projects, skills, milestones and the recruiter brief. The tour pauses in a hidden tab and starts paused when reduced motion is enabled. Narration is off by default and follows English voice settings.
 
 - **Ask ECHO** displays linked project summaries when the answer cites a matching record. Branch from an earlier reply to explore a different follow-up. Enable local history to keep both paths.
 - **Projects** offers Grid, List and Showcase layouts. Open Architecture to navigate with the arrow keys, play the documented stages, inspect source material or try an illustrative sample. Playback timing is for reading and does not measure execution.
@@ -156,3 +168,5 @@ Use the same repository for both services. Keep the production URLs free of trai
 4. Check /health for ready=true and review=false. In the deployed browser, open a comparison, stop a response and map a sample requirement. For a live Groq check, ask how Agentic RAG Assistant works and check for a sourced answer without a fallback notice. The health indicator only reports key configuration.
 
 Free services can take time to start. The client retries startup for about 90 seconds and switches to a Vercel proxy if direct health checks fail. When changing the backend host, update both VITE_API_URL and the rewrite destinations and connect-src policy in frontend/vercel.json. The API limits requests per client per process. Review proxy identity handling and shared throttling before scaling horizontally.
+
+Run `uv run --with playwright python v3_test.py` against the same preview to check role import, public presentations, preference deletion and simulated cloud playback. The test needs no speech credentials.

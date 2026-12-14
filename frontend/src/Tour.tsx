@@ -1,4 +1,4 @@
-import {narrate} from "./Speech";
+import {neural,narrate} from "./Speech";
 import { useEffect, useRef, useState } from "react";
 import { CirclePlay, Pause, Play, X, RotateCcw, Volume2 } from "lucide-react";
 import { Artwork } from "./Artwork";
@@ -74,7 +74,7 @@ export function Tour({
     if (seconds === 60) run(false);
   }, [seconds]);
   useEffect(() => {
-    if (!running || !audio || !("speechSynthesis" in window)) return;
+    if (!running || !audio || !(neural("en-IN") || "speechSynthesis" in window)) return;
     warn("");
     return narrate(title+". "+caption,"en-IN",()=>{},error=>{warn(error);sound(false)});
   }, [index, running, audio, title, caption]);
@@ -233,7 +233,7 @@ export function Tour({
             {running ? <Pause /> : seconds === 60 ? <RotateCcw /> : <Play />}
           </button>
           <small>{seconds}s / 60s</small>
-          {"speechSynthesis" in window && (
+          {(neural("en-IN") || "speechSynthesis" in window) && (
             <button
               aria-label="Narration"
               aria-pressed={audio}

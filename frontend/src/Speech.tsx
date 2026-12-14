@@ -78,6 +78,7 @@ function streamAudio(
   done: () => void,
   failed: (e: string) => void,
 ) {
+  let settle: (() => void) | undefined;
   const controller = new AbortController(),
     audio = new Audio();
   let url = "",
@@ -87,14 +88,13 @@ function streamAudio(
     stopped = true;
     controller.abort();
     audio.pause();
+    audio.onended = null;
+    audio.onerror = null;
+    settle?.();
     if (url) URL.revokeObjectURL(url);
     stopActive = undefined;
   }
   stopActive = stop;
-  audio.onended = () => {
-    stop();
-    done();
-  };
   async function play() {
     try {
       for (const chunk of text.match(/[\s\S]{1,2400}(?:\s|$)|\S+/g) || []) {
@@ -111,6 +111,7 @@ function streamAudio(
         audio.src = url;
         audio.playbackRate = rate;
         await new Promise<void>((resolve, reject) => {
+          settle = resolve;
           audio.onended = () => resolve();
           audio.onerror = reject;
           audio.play().catch(reject);

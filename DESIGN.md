@@ -48,6 +48,19 @@ The home screen pairs a responsive shader with a keyboard-first composer. The or
 | 46–47 | Search skill neighborhoods, inspect job matches and practice in a focused view. |
 | 48–49 | Support an alternate dark palette and an eight-chapter tour with optional browser narration. |
 | 50 | Exercise the new controls on the production build in Chromium. |
+| 51–53 | Select Indian English device voices, connect role evidence to practice and review answers in Studio. |
+| 54 | Offer opt-in Neerja English narration through a bounded server endpoint. |
+| 55 | Show full-screen captions, microphone levels and playback interruption. |
+| 56 | Link résumé skills to matching project evidence. |
+| 57 | Rank and curate projects for briefs. Keep private notes in tab memory. |
+| 58 | Extract and review job requirements locally before submitting. |
+| 59 | Adapt follow-ups to coaching cues and support round retries. |
+| 60 | Expand diagrams and navigate stages by dragging or using the keyboard. |
+| 61 | Provide direct external demo links alongside illustrations and sample exercises. |
+| 62 | Share a role and ordered public project IDs as a presentation. |
+| 63 | Explore projects by role and follow common skills with motion preferences respected. |
+| 64 | Remember explicit defaults separately from conversation history. |
+| 65 | Load discovery on demand and exercise mobile, keyboard, privacy and voice paths in CI. |
 
 ## Measurement boundaries
 

@@ -122,7 +122,7 @@ with sync_playwright() as pw:
     click("Job Intelligence")
     p.get_by_label("Requirements").fill("Python and SQL\nKubernetes")
     click("Map requirements")
-    p.locator("summary").first.click()
+    p.locator(".tailor summary").click()
     p.get_by_label("Résumé excerpt").fill("Python private-marker")
     with p.expect_request("**/api/brief") as req:
         click("Generate highlights")
@@ -133,7 +133,9 @@ with sync_playwright() as pw:
     with p.expect_download() as dl:
         click("Download brief")
     data = dl.value.path().read_text()
-    assert "7.36" in data and "Cryptex" in data and "Kubernetes" not in data
+    choices = p.locator(".recruiter article > a").all_inner_texts()
+    assert len(choices)==3 and all(name in data for name in choices)
+    assert "7.36" in data and "Kubernetes" not in data
     p.get_by_label("Include pasted requirements in exports").check()
     with p.expect_download() as dl:
         click("Download brief")

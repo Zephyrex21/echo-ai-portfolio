@@ -53,7 +53,12 @@ export function Flow({
       }}
     >
       <div className="chips">
-        <button onClick={() => expand(!expanded)}>
+        <button
+          onClick={(e) => {
+            e.currentTarget.closest("dialog")?.scrollTo(0, 0);
+            expand(!expanded);
+          }}
+        >
           {expanded ? "Exit canvas" : "Expand canvas"}
         </button>
         <button
