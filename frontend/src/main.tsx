@@ -593,7 +593,15 @@ function App() {
             <section className="hero">
               <div className="orbFrame">
                 <Orb
-                  state={listening ? "listening" : input ? "typing" : "idle"}
+                  state={
+                    !online
+                      ? "offline"
+                      : listening
+                        ? "listening"
+                        : input
+                          ? "typing"
+                          : "idle"
+                  }
                 />
               </div>
               <Headline />
@@ -614,7 +622,9 @@ function App() {
                             ? messages.at(-1)?.content
                               ? "responding"
                               : "thinking"
-                            : "idle"
+                            : !online
+                              ? "offline"
+                              : "idle"
                     }
                   />
                   Conversation

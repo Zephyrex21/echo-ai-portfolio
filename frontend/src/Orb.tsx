@@ -178,7 +178,13 @@ export const Orb = memo(function Orb({
   useEffect(() => drawOrb(ref.current!), []);
   const size = small ? 90 : innerWidth < 600 ? 368 : 530;
   return (
-    <span aria-hidden="true" className={"pearl" + (small ? " compact" : "")}>
+    <span
+      data-mood={state}
+      aria-hidden="true"
+      className={"pearl" + (small ? " compact" : "")}
+    >
+      <i className="pulseRing" />
+      <i className="orbitDust" />
       <canvas ref={ref} width={size} height={size} data-state={state} />
     </span>
   );
