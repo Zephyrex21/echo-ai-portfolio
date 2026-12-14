@@ -212,3 +212,26 @@ header nav button:not([aria-current]):hover {
   margin: 4px 16px 6px 0;
   color: var(--accent);
 }
+.diagram .packet {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .diagram .sending .packet {
+    animation: deliver linear both;
+    filter: drop-shadow(0 0 3px var(--accent));
+  }
+  @keyframes deliver {
+    0% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+    15%,
+    90% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(61px);
+    }
+  }
+}

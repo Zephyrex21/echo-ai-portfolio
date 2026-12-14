@@ -22,11 +22,18 @@ export function Flow({
   }, [stage, zoom, steps.length, expanded]);
   useEffect(() => {
     if (!playing) return;
+    const pause = () => {
+      if (document.hidden) play(false);
+    };
+    document.addEventListener("visibilitychange", pause);
     const timer = setTimeout(() => {
       if (stage === steps.length - 1) play(false);
       else setStage(stage + 1);
     }, 2600 / speed);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", pause);
+    };
   }, [playing, stage, speed, setStage, steps.length]);
   return (
     <div
@@ -124,6 +131,7 @@ export function Flow({
           {steps.map((s, i) => (
             <g
               key={s}
+              className={playing && stage === i ? "sending" : ""}
               transform={`translate(${i * 110 + 55} 36)`}
               onClick={() => {
                 play(false);
@@ -137,6 +145,16 @@ export function Flow({
                   stroke={stage >= i ? "var(--accent)" : "var(--line)"}
                   strokeWidth="2"
                   className={stage === i ? "flowing" : ""}
+                />
+              )}
+              {i < steps.length - 1 && (
+                <circle
+                  className="packet"
+                  cx="24"
+                  cy="0"
+                  r="4"
+                  fill="var(--accent)"
+                  style={{ animationDuration: 2600 / speed + "ms" }}
                 />
               )}
               <circle
@@ -164,6 +182,7 @@ export function Flow({
           Stage {stage + 1} of {steps.length}
         </small>
         <strong>{steps[stage]}</strong>
+        {stage > 0 && <small>Input from {steps[stage - 1]} · </small>}
         {steps[stage + 1] && <small>Next · {steps[stage + 1]}</small>}
       </div>
     </div>
