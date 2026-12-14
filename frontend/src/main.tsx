@@ -1,3 +1,5 @@
+import { Artwork } from "./Artwork";
+import { LayoutGrid, List, GalleryHorizontalEnd, Github } from "lucide-react";
 import { Visual } from "./Visual";
 import { Focus, rank } from "./Focus";
 import { Inspector, type Trace } from "./Inspector";
@@ -436,6 +438,7 @@ function App() {
     return () => window.removeEventListener("keydown", shortcut);
   }, []);
   const [focus, choose] = useState("General");
+  const [layout, display] = useState("Grid");
   const [view, openView] = useState("Catalog");
   const [category, selectCategory] = useState("All");
   function group(c: Card) {
@@ -1019,16 +1022,39 @@ function App() {
                   projects={cards.filter((c) => pair.includes(c.name))}
                 />
               )}
-              <div className="grid">
+              <div className="chips layouts">
+                {[LayoutGrid, List, GalleryHorizontalEnd].map((Icon, i) => {
+                  const name = ["Grid", "List", "Showcase"][i];
+                  return (
+                    <button
+                      key={name}
+                      aria-pressed={layout === name}
+                      onClick={() => display(name)}
+                    >
+                      <Icon size={15} /> {name}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className={"grid " + layout}>
                 {filtered.map((c) => (
                   <section key={c.id} className={c.featured ? "spotlight" : ""}>
                     <div className="featureMark">
+                      <a
+                        href={c.links[0].url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={"Open source for " + c.name}
+                      >
+                        <Github size={16} />
+                      </a>
                       <ProjectIcon id={c.id} />
                       <span>{group(c)}</span>
                       {c.featured && (
                         <span className="featuredTag">Featured</span>
                       )}
                     </div>
+                    <Artwork id={c.id} />
                     <label>
                       <input
                         type="checkbox"

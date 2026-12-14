@@ -308,3 +308,62 @@ header nav button:hover svg {
 .thread article {
   animation: letterIn 0.34s var(--curve);
 }
+.artwork {
+  width: 100%;
+  height: 86px;
+  display: block;
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, currentColor 9%, transparent),
+    color-mix(in srgb, currentColor 3%, transparent)
+  );
+  border-radius: 15px;
+  transition: filter 0.4s;
+}
+.grid section:hover .artwork {
+  filter: saturate(1.4);
+}
+.grid section:hover .artwork g {
+  animation: letterIn 0.5s var(--curve);
+}
+.grid .featureMark a {
+  order: 5;
+  margin-left: auto;
+}
+.explore .grid:is(.List, .Showcase) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.grid.List .artwork {
+  display: none;
+}
+.grid.Showcase .artwork {
+  height: clamp(110px, 20vw, 216px);
+}
+.grid.Showcase label {
+  font-size: clamp(20px, 3vw, 34px);
+}
+@media (min-width: 900px) {
+  .explore .grid.List section {
+    display: grid;
+    grid-template-columns: 160px minmax(180px, 1fr) 2fr 210px;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+  }
+  .List .featureMark span {
+    display: none;
+  }
+  .List .projectActions {
+    border: none;
+    padding: 0;
+    grid-row: 1/3;
+    grid-column: 4;
+  }
+  .List .featureMark,
+  .List label {
+    grid-row: 1/3;
+  }
+  .List p {
+    margin: 0;
+  }
+}
