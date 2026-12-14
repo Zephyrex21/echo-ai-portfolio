@@ -1,3 +1,4 @@
+import speech
 from languages import detect, translations
 import evaluation
 from functools import lru_cache
@@ -27,6 +28,7 @@ review = os.getenv("ECHO_REVIEW") == "1"
 key = os.getenv("GROQ_API_KEY")
 model = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 app = FastAPI(title="ECHO", docs_url=None, redoc_url=None)
+app.post("/api/speech")(speech.synthesize)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[os.getenv("ECHO_ORIGIN", "http://localhost:5173")],
@@ -194,6 +196,7 @@ def health():
         "ready": "candidate" in cards,
         "review": review,
         "engine": "Groq" if key else "Local",
+        "neuralVoice": bool(speech.region()),
     }
 
 

@@ -1,4 +1,4 @@
-import { narrate, silence, selected, missing } from "./Speech";
+import { neural, narrate, silence, selected, missing } from "./Speech";
 import { Choice } from "./Choice";
 import { useRef, useState, useEffect } from "react";
 import { Mic, MicOff, Volume2, Square } from "lucide-react";
@@ -110,22 +110,36 @@ export function ReadAloud({
   playing: boolean;
   toggle: (v: boolean) => void;
 }) {
-  const [error,warn]=useState("");
-  const stop=useRef<()=>void>(()=>{});
-  useEffect(()=>()=>stop.current(),[]);
+  const [error, warn] = useState("");
+  const stop = useRef<() => void>(() => {});
+  useEffect(() => () => stop.current(), []);
   if (!window.speechSynthesis) return null;
   function speak() {
     stop.current();
     warn("");
-    if(playing){toggle(false);return}
+    if (playing) {
+      toggle(false);
+      return;
+    }
     toggle(true);
-    stop.current=narrate(text,language,()=>toggle(false),reason=>{toggle(false);warn(reason)});
+    stop.current = narrate(
+      text,
+      language,
+      () => toggle(false),
+      (reason) => {
+        toggle(false);
+        warn(reason);
+      },
+    );
   }
   return (
-    <><button onClick={speak}>
-      {playing ? <Square size={14} /> : <Volume2 size={14} />}
-      {playing ? "Stop voice" : "Read aloud"}
-    </button>{error&&<small role="status">{error}</small>}</>
+    <>
+      <button onClick={speak}>
+        {playing ? <Square size={14} /> : <Volume2 size={14} />}
+        {playing ? "Stop voice" : "Read aloud"}
+      </button>
+      {error && <small role="status">{error}</small>}
+    </>
   );
 }
 
@@ -163,7 +177,10 @@ export function Talk({
   }, []);
   async function start() {
     if (!Recognition || running.current) return;
-    if(!selected(language)){show(missing(language));return}
+    if (!neural(language) && !selected(language)) {
+      show(missing(language));
+      return;
+    }
     running.current = true;
     let closed = false,
       pending = false,
@@ -245,9 +262,14 @@ export function Talk({
             if (!text) return finish("Answer interrupted. Try again.");
             display(text);
             show("Speaking");
-            narrate(text,language,()=>{
-              if(!closed) timer=window.setTimeout(listen,350);
-            },finish);
+            narrate(
+              text,
+              language,
+              () => {
+                if (!closed) timer = window.setTimeout(listen, 350);
+              },
+              finish,
+            );
           };
           rec.start();
           show("Listening");

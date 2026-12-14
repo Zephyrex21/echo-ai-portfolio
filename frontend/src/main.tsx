@@ -1,5 +1,5 @@
-import {Heading,Templates,Lines,Matches,type Drill} from "./Workspace";
-import {silence} from "./Speech";
+import { Heading, Templates, Lines, Matches, type Drill } from "./Workspace";
+import { configureVoice, silence } from "./Speech";
 import { Tour } from "./Tour";
 import { flushSync } from "react-dom";
 import { Artwork } from "./Artwork";
@@ -174,8 +174,10 @@ function App() {
   const [jd, edit] = useState(""),
     [report, show] = useState<Row[]>([]),
     [jobState, notice] = useState("");
-  const [drill,prepare]=useState<Drill>();
-  useEffect(()=>{if(tab!==3)prepare(undefined)},[tab]);
+  const [drill, prepare] = useState<Drill>();
+  useEffect(() => {
+    if (tab !== 3) prepare(undefined);
+  }, [tab]);
   const [language, changeLanguage] = useState("en-IN");
   const [listening, setListening] = useState(false);
   const [speaking, toggleSpeech] = useState(false);
@@ -265,6 +267,7 @@ function App() {
           connected = true;
           publish(health.review === false);
           clearTimeout(warming);
+          configureVoice(health.neuralVoice === true);
           setStatus(health.engine === "Local" ? "Local search" : "Groq");
           setReady(true);
         }
@@ -1165,7 +1168,8 @@ function App() {
           </main>
         )
       ) : tab === 3 ? (
-        <Studio drill={drill}
+        <Studio
+          drill={drill}
           request={get}
           disabled={!ready || busy}
           cards={rank(cards, focus)}
@@ -1176,7 +1180,7 @@ function App() {
         />
       ) : (
         <main className="jobs">
-          <Heading/>
+          <Heading />
           <div className="jobLayout">
             <div className="roleInput">
               <div className="bar">
@@ -1190,8 +1194,14 @@ function App() {
                   Try example
                 </button>
               </div>
-              <Templates disabled={!!jd||jobState.startsWith("Reading")} set={edit}/>
-              <small>One requirement per line. Omit private details. Clear to change templates.</small>
+              <Templates
+                disabled={!!jd || jobState.startsWith("Reading")}
+                set={edit}
+              />
+              <small>
+                One requirement per line. Omit private details. Clear to change
+                templates.
+              </small>
               <textarea
                 aria-label="Requirements"
                 placeholder={
@@ -1226,7 +1236,7 @@ function App() {
                   Map requirements <ArrowUpRight size={17} />
                 </button>
               </div>
-              <Lines text={jd}/>
+              <Lines text={jd} />
               <p role="status">{jobState}</p>
             </div>
             <div className="roleResults">
@@ -1252,8 +1262,17 @@ function App() {
                   request={(body) => get("/api/brief", body)}
                 />
               )}
-              {!!report.length&&<Matches rows={report} cards={cards} practice={item=>{prepare(item);page(3);window.scrollTo(0,0)}}/>}
-
+              {!!report.length && (
+                <Matches
+                  rows={report}
+                  cards={cards}
+                  practice={(item) => {
+                    prepare(item);
+                    page(3);
+                    window.scrollTo(0, 0);
+                  }}
+                />
+              )}
             </div>
           </div>
         </main>
