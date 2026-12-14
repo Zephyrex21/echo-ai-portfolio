@@ -27,6 +27,29 @@ export function Report({ rows }: { rows: Requirement[] }) {
         <h3>Requirement coverage</h3>
         <button onClick={() => window.print()}>Print / PDF</button>
       </div>
+      <div className="coverage">
+        <strong
+          style={{
+            background: `conic-gradient(var(--accent) ${(100 * full) / rows.length}%,#df9542 0 ${(100 * (full + partial)) / rows.length}%,var(--line) 0)`,
+          }}
+        >
+          <span>{Math.round((100 * full) / rows.length)}%</span>
+        </strong>
+        <div>
+          <small>Fully documented</small>
+          <h3>
+            {full} of {rows.length} requirements
+          </h3>
+        </div>
+      </div>
+      <div className="matchMatrix">
+        {rows.map((r, i) => (
+          <div key={i}>
+            <span>{r.requirement}</span>
+            <small>{r.status}</small>
+          </div>
+        ))}
+      </div>
       <div className="meter">
         <i style={{ width: (100 * full) / rows.length + "%" }} />
         <i style={{ width: (100 * partial) / rows.length + "%" }} />

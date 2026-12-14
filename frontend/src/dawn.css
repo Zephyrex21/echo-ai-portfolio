@@ -446,3 +446,62 @@ header nav button:hover svg {
 .graph svg:has(g:hover) g:not(:hover) {
   opacity: 0.44;
 }
+.coverage,
+.matchMatrix > div {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin: 12px 0;
+}
+.coverage strong {
+  border-radius: 50%;
+  padding: 7px;
+  flex: none;
+}
+.coverage strong span {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--panel);
+  font-size: 20px;
+}
+.coverage h3 {
+  margin: 0;
+}
+.matchMatrix {
+  max-height: 210px;
+  overflow: auto;
+}
+.matchMatrix > div {
+  font-size: 13px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.matchMatrix small {
+  color: var(--accent);
+  flex: none;
+}
+.interview progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.practice:has([data-focus="true"]) {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow: auto;
+  background: var(--bg);
+  padding: 6vh max(20px, calc((100vw - 780px) / 2));
+}
+.interview .voice {
+  margin-top: 12px;
+}
+@media print {
+  .matchMatrix {
+    max-height: none;
+  }
+}

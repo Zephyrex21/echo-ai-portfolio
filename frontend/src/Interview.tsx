@@ -1,3 +1,6 @@
+import { Voice } from "./Voice";
+import { Orb } from "./Orb";
+import { useEffect } from "react";
 import { useState } from "react";
 type Round = {
   question: string;
@@ -20,6 +23,16 @@ export function Interview({
     [answer, type] = useState(""),
     [ai, allow] = useState(false),
     [busy, wait] = useState(false);
+  const [focus, setFocus] = useState(false),
+    [listening, listen] = useState(false),
+    [lang, language] = useState("en-IN"),
+    [time, tick] = useState(0),
+    [running, run] = useState(false);
+  useEffect(() => {
+    if (!running || busy || log.length === 3) return;
+    const timer = setInterval(() => tick((t) => t + 1), 1000);
+    return () => clearInterval(timer);
+  }, [running, busy, log.length]);
   const question = log.at(-1)?.followup || start;
   async function submit() {
     wait(true);
@@ -56,7 +69,21 @@ export function Interview({
     wait(false);
   }
   return (
-    <div className="interview">
+    <div className="interview" data-focus={focus}>
+      <div className="chips">
+        <Orb
+          small
+          state={listening ? "listening" : busy ? "thinking" : "idle"}
+        />
+        <button aria-pressed={focus} onClick={() => setFocus(!focus)}>
+          {focus ? "Exit focus" : "Focus mode"}
+        </button>
+        <button onClick={() => run(!running)} disabled={log.length === 3}>
+          {running ? "Pause timer" : "Start timer"} · {Math.floor(time / 60)}:
+          {String(time % 60).padStart(2, "0")}
+        </button>
+      </div>
+      <progress max={3} value={log.length} aria-label="Practice progress" />
       <h3>Practice interview · {Math.min(3, log.length + 1)}/3</h3>
       {log.map((r, i) => (
         <article key={i}>
@@ -70,6 +97,15 @@ export function Interview({
       {log.length < 3 ? (
         <>
           {log.length > 0 && <p>{question}</p>}
+          {!busy && (
+            <Voice
+              language={lang}
+              change={language}
+              listening={listening}
+              setListening={listen}
+              append={(s) => type((a) => (a + " " + s).trim().slice(0, 1400))}
+            />
+          )}
           <textarea
             maxLength={1400}
             disabled={busy}
@@ -95,7 +131,7 @@ export function Interview({
           </p>
           <button
             className="primary"
-            disabled={busy || !answer.trim()}
+            disabled={busy || listening || !answer.trim()}
             onClick={submit}
           >
             {busy ? "Reviewing…" : "Review answer"}
@@ -111,6 +147,8 @@ export function Interview({
           disabled={busy}
           onClick={() => {
             save([]);
+            tick(0);
+            run(false);
             type("");
             allow(false);
           }}
