@@ -79,9 +79,10 @@ with sync_playwright() as pw:
     p.get_by_role("option", name="Español").click()
     p.locator("textarea").first.fill("CGPA")
     click("Send")
-    p.locator(".inspector summary").last.click()
+    p.locator(".answer").last.get_by_text("promedio", exact=False).wait_for()
+    assert not p.locator(".inspector").count()
     assert "promedio" in p.locator(".answer").last.inner_text()
     assert not errors, errors
     print(
-        "benchmarks, timeline, graph, role brief, practice, language and trace passed"
+        "benchmarks, timeline, graph, role brief, practice, language and clean chat passed"
     )

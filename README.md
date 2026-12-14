@@ -1,4 +1,4 @@
-# ECHO 4.0
+# ECHO 4.1
 
 [Open ECHO](https://echo-ai-portfolio.vercel.app) · [API health](https://echo-portfolio-api.onrender.com/health) · [Build and test history](https://github.com/Zephyrex21/echo-ai-portfolio/actions/workflows/verify.yml)
 
@@ -21,20 +21,22 @@ A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, com
 ## Three ways to explore
 
 - **Recruiter → Interactive résumé** connects skills to case studies. In Brief, use automatic project selection or choose up to five in order. Present with the arrow keys or copy a link. The link encodes the public project IDs and role in a URL fragment. Recipients see the current public records. Private notes live in the tab and are excluded from downloads, print and links.
-- **Projects → Discover** follows shared skills between projects. Expand an architecture diagram to pan, zoom and step through it. The four external demo links open independent sites. Embedded exercises use illustrative data.
+- **Projects → Discover** follows shared skills between projects. Expand an architecture diagram to pan, zoom and step through it. All 24 cards link directly to the GitHub repository. Sixteen also offer a live preview, including [Cryptex](https://cryptex-file-sharing-9243.onrender.com/). Preview links were checked for project identity on 14 December 2026. Third-party services may sleep or change. Embedded exercises use illustrative data.
 - **Job Intelligence → Import a full job description** classifies lines on the device using headings and keywords. Review priorities before using selected lines. Mapping sends the edited requirements to ECHO. The brief orders projects by how many requirements reference them, using the role selection to break ties.
 
 **Saved conversations → Personalise new conversations** stores an explicit snapshot of the answer mode, language, role and optional project in this browser. A short initial follow-up such as “How does it work?” can send the chosen project name as context. Forget defaults removes the saved snapshot. Remembering chat history is a separate choice.
 
 ## Voice and interview practice
 
-Open **Studio → Interview questions** to search 38 profile, behaviour and role-fit prompts and 12 aptitude examples. Use **Ask in chat** for the same response with its linked evidence. Missing personal stories, compensation and employment terms require confirmation from Saurabh. Practice figures are hypothetical. The curated bank is in English.
+Hover over the bottom-right bot or focus it with the keyboard for a short description. Select it to hear ECHO introduce itself in Indian English. Select it again to stop. Playback respects the visitor’s voice preference.
+
+Open **Studio → Interview questions** to search 38 profile, behaviour and role-fit prompts, 24 project design questions and 12 aptitude examples. Use **Ask in chat** for the same response with its linked evidence. Missing personal stories, compensation and employment terms require confirmation from Saurabh. Practice figures are hypothetical. The curated bank is in English.
 
 All 24 project details include an illustrated workflow, a source link and engineering analysis. The diagrams summarise documented features. Their artwork and animation timing are illustrative.
 
 Open **Studio → Voice settings** to hear a sample and set the speaking rate. The tour is silent. Read-aloud, spoken conversation and interview practice share the selected voice. Voice availability varies by browser and operating system. If no voice is recognized, install an English (India) voice or preview an available Indian voice and confirm it manually. Hindi and Spanish playback use their own language-specific voices. Browser speech services may process text or audio remotely. Voice preferences stay on the device.
 
-To enable Indian English and Hindi narration, create a [Sarvam API key](https://indus.sarvam.ai/) and set `SARVAM_API_KEY` on the API server. After redeploying, Ishita is the default in **Studio → Voice settings** unless the visitor previously chose Device. Playback sends narration text to Sarvam and consumes credits. Only the two fixed English and Hindi previews are cached in tab memory for replay. The health flag indicates configuration only. The public speech endpoint accepts up to 2,600 characters per request and 4,000 per rolling day per process. Restarts reset this limit. Avoid paid top-ups for free-only use and turn off Ishita to use device speech.
+To enable Indian English and Hindi narration, create a [Sarvam API key](https://indus.sarvam.ai/) and set `SARVAM_API_KEY` on the API server. After redeploying, Ishita is the default in **Studio → Voice settings** unless the visitor previously chose Device. Playback sends narration text to Sarvam and consumes credits. The two fixed voice previews and the ECHO introduction are cached in tab memory for replay. The health flag indicates configuration only. The public speech endpoint accepts up to 2,600 characters per request and 4,000 per rolling day per process. Restarts reset this limit. Avoid paid top-ups for free-only use and turn off Ishita to use device speech.
 
 Live conversation shows interim captions where supported. Practice follow-ups adapt to role and answer cues. The keyword checks are prompts for reflection. Retry from a round to replace subsequent answers.
 
@@ -81,11 +83,11 @@ Start the guided tour below the headline. Eight chapters cover education, the th
 | Timeline | Follow a dated snapshot of development commits and inspect the original code revisions. |
 | Skill graph | Select a project or technology, rotate the graph with arrow keys, then follow a connection. |
 
-Choose a role in **Catalog** or **Recruiter** to reorder the work and tailor the brief. In **Studio**, try three rounds of interview practice. In chat, open **Behind the answer** for retrieval measurements and selected records.
+Choose a role in **Catalog** or **Recruiter** to reorder the work and tailor the brief. In **Studio**, try three rounds of interview practice. In chat, open the linked sources to inspect evidence. General introductions feature AI Data Analyst Agent, Agentic RAG Assistant and Cryptex. A shared résumé link alone never selects a project card.
 
 ## Data and privacy
 
-Activity shows feature request totals for the current API process, including six hourly buckets. Counts reset on restart. They cannot measure unique visitors. The API uses a separate short-lived address-based request limiter. The repository panel only queries public ECHO metadata.
+The activity API reports feature request totals for the current API process, including six hourly buckets. Counts reset on restart. They cannot measure unique visitors. The API uses a separate short-lived address-based request limiter. The repository panel only queries public ECHO metadata.
 
 | Feature | Data handling |
 | --- | --- |
@@ -147,7 +149,7 @@ With Groq enabled, questions and relevant evidence may reach the provider. Keep 
 
 ## Verification
 
-The [verification workflow](.github/workflows/verify.yml) runs the API suite, TypeScript build and seven Chromium scripts. Run the same commands locally with the API on port 8000, Vite development server on 5173 and production preview on 4173. The final script, `uv run --with playwright python final_test.py`, covers source ranking, keyboard access, private drafts, adaptive prompts and guided briefs.
+The [verification workflow](.github/workflows/verify.yml) runs the API suite, TypeScript build and eight Chromium scripts. Run the same commands locally with the API on port 8000, Vite development server on 5173 and production preview on 4173. The release script, `uv run --with playwright python final_test.py`, covers source ranking, keyboard access, private drafts, adaptive prompts and guided briefs. Run `uv run --with playwright python guide_test.py` to test the bot, featured project selection and external links.
 
 
 Run `uv run --locked python -m pytest -q` in backend and `npm run build` in frontend. The API tests use simulated provider responses. For a browser smoke test, start both local services without a key, then run these commands from the repository root.

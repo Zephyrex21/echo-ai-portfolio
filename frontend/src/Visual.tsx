@@ -1,3 +1,4 @@
+import { ProjectLinks } from "./Preview";
 import { ProjectIcon } from "./Identity";
 import type { Project } from "./Project";
 import type { Profile } from "./Recruiter";
@@ -16,19 +17,38 @@ export function Visual({
 }) {
   const cites = (p: Project) =>
     p.links.some((l) => links.some((r) => r.url === l.url));
-  const picks = cards.filter(cites);
+  // A shared résumé citation cannot identify a specific project.
+  const explicit = cards.filter((p) =>
+    links.some((l) =>
+      l.url.startsWith("https://github.com/Zephyrex21/" + p.id + "/"),
+    ),
+  );
+  const general =
+    /^(?:h[i]+|hello|hey|who are you|what can you do|tell me about yourself)|overview|candidate profile|who is saurabh/i.test(
+      question.trim(),
+    );
+  const picks =
+    general &&
+    profile &&
+    cites(profile) &&
+    !cards.some((c) => question.toLowerCase().includes(c.name.toLowerCase()))
+      ? cards.filter((c) => c.featured)
+      : explicit;
   if (picks.length)
     return (
       <div className="insights">
         {picks.map((p) => (
           <details
             key={p.id}
-            open={picks.length > 1 || /flow|architecture|stack/i.test(question)}
+            open={
+              picks.length === 1 && /flow|architecture|stack/i.test(question)
+            }
           >
             <summary>
               <ProjectIcon id={p.id} />
               {p.name}
             </summary>
+            <ProjectLinks project={p} />
             <p>{p.skills.join(" · ")}</p>
             {!!p.flow?.length && (
               <ol>

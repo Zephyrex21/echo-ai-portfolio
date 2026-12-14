@@ -7,13 +7,13 @@ import { configureVoice, silence } from "./Speech";
 import { Tour } from "./Tour";
 import { flushSync } from "react-dom";
 import { Artwork } from "./Artwork";
-import { LayoutGrid, List, GalleryHorizontalEnd, GitFork } from "lucide-react";
+import { LayoutGrid, List, GalleryHorizontalEnd } from "lucide-react";
 import { Visual } from "./Visual";
 import { Focus, rank } from "./Focus";
-import { Inspector, type Trace } from "./Inspector";
+import { ProjectLinks } from "./Preview";
 import { Headline, ProjectIcon } from "./Identity";
 import { snapshot, cached } from "./offline";
-import { Activity } from "./Activity";
+import { EchoBot } from "./EchoBot";
 import { Recruiter, type Profile } from "./Recruiter";
 import { Tailor } from "./Tailor";
 import { Library, useChats } from "./Library";
@@ -69,7 +69,6 @@ export type Turn = {
   links?: Link[];
   error?: string;
   fallback?: string;
-  trace?: Trace;
 };
 const api = import.meta.env.VITE_API_URL || "";
 let origin = api;
@@ -93,7 +92,7 @@ const suggestions = [
 function Sources({ links }: { links: Link[] }) {
   return (
     <div className="links">
-      {links.map((l) => (
+      {Array.from(new Map(links.map((l) => [l.url, l])).values()).map((l) => (
         <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
           <FileText size={14} />
           {l.label}
@@ -317,7 +316,20 @@ function App() {
     };
   }, [attempt, online]);
   useEffect(() => {
-    if (stick.current && messages.length && tab === 0) latest();
+    if (!stick.current || !messages.length || tab !== 0) return;
+    const pane = thread.current;
+    const answer = pane?.lastElementChild;
+    if (
+      pane &&
+      answer &&
+      answer.clientHeight > pane.clientHeight &&
+      messages.at(-1)?.links
+    ) {
+      stick.current = false;
+      pane.scrollTop +=
+        answer.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+      setAway(pane.scrollHeight - pane.scrollTop - pane.clientHeight > 40);
+    } else latest();
   }, [messages, tab]);
   const remembered = cards.find((c) => c.id === prefs?.project);
   async function send(question: string, view = mode, prior = messages) {
@@ -385,7 +397,6 @@ function App() {
           else if (e.type === "sources" && Array.isArray(e.data))
             reply.links = e.data;
           else if (e.type === "done" && reply.links && reply.content) {
-            reply.trace = e.data;
             complete = true;
           } else
             throw Error(e.type === "error" ? e.data : "Unexpected response.");
@@ -834,7 +845,7 @@ function App() {
                         />
                       ) : null}
                       {m.links && <Sources links={m.links} />}
-                      {m.trace && <Inspector trace={m.trace} />}
+
                       {m.links && !busy && i < messages.length - 1 && (
                         <button
                           onClick={() => {
@@ -1173,14 +1184,6 @@ function App() {
                 {filtered.map((c) => (
                   <section key={c.id} className={c.featured ? "spotlight" : ""}>
                     <div className="featureMark">
-                      <a
-                        href={c.links[0].url}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={"Open source for " + c.name}
-                      >
-                        <GitFork size={16} />
-                      </a>
                       <ProjectIcon id={c.id} />
                       <span>{group(c)}</span>
                       {c.featured && (
@@ -1212,6 +1215,7 @@ function App() {
                           : c.value.split(". ")[0].replace(/\.$/, "") + "."}
                     </p>
                     <small>{c.skills.slice(0, 4).join(" · ")}</small>
+                    <ProjectLinks project={c} />
                     <div className="projectActions">
                       <ProjectDetails
                         cards={cards}
@@ -1398,9 +1402,10 @@ function App() {
           </div>
         </main>
       )}
+      <EchoBot />
       <footer>
         <span>Saurabh Raj Shekhar · NSUT</span>
-        <Activity request={() => get("/api/activity")} />
+
         <a
           href="https://github.com/Zephyrex21"
           target="_blank"

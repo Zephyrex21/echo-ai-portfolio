@@ -1,6 +1,6 @@
 import { Choice } from "./Choice";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Volume2, Square } from "lucide-react";
+import { Volume2, Square, Bot } from "lucide-react";
 
 const names: Record<string, string[]> = {
   "en-IN": [
@@ -92,6 +92,8 @@ const examples = new Map([
   ["en-IN", "Welcome to Echo. Let's explore Saurabh’s projects."],
   ["hi-IN", "नमस्ते! मैं इको हूँ। चलिए, सौरभ के प्रोजेक्ट्स के बारे में जानते हैं।"],
 ]);
+export const introduction =
+  "Hi, I’m Echo, Saurabh Raj Shekhar’s AI portfolio assistant. I can walk you through his work in data analysis, intelligent search, and secure file sharing. Ask me how a project works, or share a job description and I’ll help you find relevant examples. Let’s explore.";
 const samples = new Map<string, Blob>();
 function streamAudio(
   text: string,
@@ -119,8 +121,11 @@ function streamAudio(
   async function play() {
     try {
       for (const chunk of text.match(/[\s\S]{1,2400}(?:\s|$)|\S+/g) || []) {
-        const preview = examples.get(language) === chunk;
-        let blob = preview ? samples.get(language) : undefined;
+        const preview =
+          examples.get(language) === chunk ||
+          introduction.replace("AI", "A I") === chunk;
+        const cacheKey = language + ":" + chunk;
+        let blob = preview ? samples.get(cacheKey) : undefined;
         if (!blob) {
           const response = await fetch("/api/speech", {
             method: "POST",
@@ -140,7 +145,7 @@ function streamAudio(
           }
           blob = await response.blob();
           if (!blob.size || !blob.type.startsWith("audio/")) throw Error();
-          if (preview && !stopped) samples.set(language, blob);
+          if (preview && !stopped) samples.set(cacheKey, blob);
         }
         if (stopped) return;
         url = URL.createObjectURL(blob);
@@ -235,6 +240,7 @@ export function narrate(
 }
 
 export function Listen({
+  bot = false,
   text,
   label,
   language = "en-IN",
@@ -242,6 +248,7 @@ export function Listen({
   changed,
 }: {
   text: string;
+  bot?: boolean;
   label: string;
   language?: string;
   disabled?: boolean;
@@ -272,19 +279,37 @@ export function Listen({
   useEffect(() => {
     if (disabled) set(false);
   }, [disabled]);
-  if (!engine && !usesIshita) return null;
+  if (!bot && !engine && !usesIshita) return null;
   return (
     <>
       <button
-        title={usesIshita ? "Play with Ishita via Sarvam AI" : undefined}
+        className={bot ? "botTrigger" : undefined}
+        aria-label={
+          bot ? (playing ? "Stop ECHO introduction" : label) : undefined
+        }
+        aria-describedby={bot ? "botHint" : undefined}
+        aria-pressed={bot ? playing : undefined}
+        title={
+          !bot && usesIshita ? "Play with Ishita via Sarvam AI" : undefined
+        }
         disabled={disabled}
         onClick={() => {
           warn("");
           set(!playing);
         }}
       >
-        {playing ? <Square size={14} /> : <Volume2 size={15} />}
-        {playing ? "Stop voice" : label}
+        {bot ? (
+          playing ? (
+            <Square size={18} fill="currentColor" />
+          ) : (
+            <Bot size={26} strokeWidth={1.8} />
+          )
+        ) : (
+          <>
+            {playing ? <Square size={14} /> : <Volume2 size={15} />}
+            {playing ? "Stop voice" : label}
+          </>
+        )}
       </button>
       {error && <small role="status">{error}</small>}
     </>

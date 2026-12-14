@@ -149,10 +149,8 @@ with sync_playwright() as pw:
     with p.expect_download() as dl:
         click("Download brief")
     assert "Kubernetes" in dl.value.path().read_text()
-    click("Activity")
-    p.wait_for_selector(".stats strong")
-    click("Close activity")
-    print("role, export and activity ok")
+    assert not p.get_by_role("button", name="Activity", exact=True).count()
+    print("role and export ok")
     for width in (320, 375, 768, 860, 1024, 1366):
         p.set_viewport_size({"width": width, "height": 810})
         for label in (
