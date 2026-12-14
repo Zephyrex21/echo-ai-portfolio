@@ -37,7 +37,7 @@ export function Recruiter({
   const supported = (c: Project) =>
     rows.filter((r) => r.evidence.some((e) => e.name === c.name)).length;
   const ranked = rank(cards, focus).sort((a, b) => supported(b) - supported(a));
-  const portfolio = pins.length
+  const portfolio = pins.some((id) => cards.some((c) => c.id === id))
     ? pins.flatMap((id) => cards.filter((c) => c.id === id))
     : rows.length
       ? ranked.slice(0, 3)

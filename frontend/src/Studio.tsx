@@ -131,7 +131,7 @@ export function Studio({
               ))}
             </div>
             {linked && <small>From your role map</small>}
-            <h3 className="promptCard">{question}</h3>
+
             <details>
               <summary>Review the evidence</summary>
               <p>{project.value}</p>

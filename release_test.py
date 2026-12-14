@@ -32,7 +32,7 @@ with sync_playwright() as pw:
           {lang:'en-IN',name:'Microsoft Prabhat',voiceURI:'male'},
           {lang:'en-IN',name:'Microsoft Neerja Online (Natural)',voiceURI:'neerja'}
         ];
-        speechSynthesis.speak=utterance=>{window.chosen=utterance.voice?.voiceURI;window.readback=(window.readback||'')+utterance.text;setTimeout(()=>utterance.onend(),100)};
+        speechSynthesis.speak=utterance=>{window.chosen=utterance.voice?.voiceURI;window.readback=(window.readback||'')+utterance.text;if(!window.hold)setTimeout(()=>utterance.onend(),100)};
     """)
 
     def click(label):
@@ -102,7 +102,16 @@ with sync_playwright() as pw:
     click("Pause voice")
     assert p.evaluate("window.track.readyState==='ended'")
     click("Close voice")
-    print("voice cycle ok")
+    p.evaluate("window.nTurns=0;window.hold=true")
+    click("Voice conversation")
+    p.locator(".barge input").check()
+    click("Start voice")
+    p.wait_for_function("window.nTurns===2")
+    click("Pause voice")
+    assert p.evaluate("window.track.readyState==='ended'")
+    click("Close voice")
+    p.evaluate("window.hold=false")
+    print("Voice cycle and hands-free interruption passed")
     assert p.evaluate("localStorage.getItem('echo.chats.v1')===null")
     click("Saved conversations")
     p.get_by_label("Remember chats on this device").check()

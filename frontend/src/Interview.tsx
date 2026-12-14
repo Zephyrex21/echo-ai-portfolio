@@ -187,9 +187,7 @@ export function Interview({
       ))}
       {log.length < 3 ? (
         <>
-          {(log.length > 0 || depth !== "Core") && (
-            <p className="promptCard">{question}</p>
-          )}
+          <h3 className="promptCard">{question}</h3>
           <div className="chips">
             <Listen
               text={question}

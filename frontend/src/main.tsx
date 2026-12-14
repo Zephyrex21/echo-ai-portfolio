@@ -104,6 +104,11 @@ function Sources({ links }: { links: Link[] }) {
   );
 }
 async function get(path: string, body?: unknown, signal?: AbortSignal) {
+  if (typeof AbortSignal.timeout === "function") {
+    if (!signal) signal = AbortSignal.timeout(40000);
+    else if (typeof AbortSignal.any === "function")
+      signal = AbortSignal.any([signal, AbortSignal.timeout(60000)]);
+  }
   const res = await fetch(
     origin + path,
     body
@@ -316,7 +321,7 @@ function App() {
   }, [messages, tab]);
   const remembered = cards.find((c) => c.id === prefs?.project);
   async function send(question: string, view = mode, prior = messages) {
-    if (!question.trim() || busy || !ready) return;
+    if (!question.trim() || busy || controller.current || !ready) return;
     const ctrl = new AbortController();
     controller.current = ctrl;
     latest();
@@ -387,7 +392,8 @@ function App() {
         }
         update();
       }
-      return reply.content;
+      if (controller.current === ctrl && !ctrl.signal.aborted)
+        return reply.content;
     } catch (e) {
       reply.error = ctrl.signal.aborted
         ? "Stopped · incomplete"
@@ -396,7 +402,10 @@ function App() {
           : (e as Error).message;
       update();
     } finally {
-      if (controller.current === ctrl) loading(false);
+      if (controller.current === ctrl) {
+        controller.current = null;
+        loading(false);
+      }
     }
   }
   async function analyze() {
@@ -577,6 +586,18 @@ function App() {
           </div>
         )}
       <div className="aura" aria-hidden="true" />
+      <button
+        className="skipWorkspace"
+        onClick={() => {
+          const content = document.querySelector("main");
+          if (content) {
+            content.tabIndex = -1;
+            content.focus();
+          }
+        }}
+      >
+        Skip to workspace
+      </button>
       <header>
         <button className="brand" onClick={() => page(0)}>
           <b>
@@ -862,9 +883,10 @@ function App() {
                             />
                           )}
                           <button
+                            disabled={messages[i - 1]?.role !== "user" || busy}
                             onClick={() =>
                               send(
-                                messages[i - 1].content,
+                                messages[i - 1]?.content,
                                 mode,
                                 messages.slice(0, i - 1),
                               )
@@ -892,7 +914,7 @@ function App() {
                                 key={l.url}
                                 onClick={() =>
                                   send(
-                                    (messages[i - 1].content
+                                    (messages[i - 1]?.content
                                       .toLowerCase()
                                       .includes("stack")
                                       ? "Explain the trade-offs in "
@@ -902,7 +924,7 @@ function App() {
                                 }
                               >
                                 {l.label}{" "}
-                                {messages[i - 1].content
+                                {messages[i - 1]?.content
                                   .toLowerCase()
                                   .includes("stack")
                                   ? "trade-offs"

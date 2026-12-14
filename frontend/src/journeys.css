@@ -60,3 +60,16 @@
     display: none !important;
   }
 }
+.app button.skipWorkspace {
+  position: fixed;
+  inset: 0.5rem auto auto 0.5rem;
+  z-index: 9999;
+  padding: 0.8rem 1rem;
+  border-radius: 1rem;
+  color: white;
+  background: #43218a;
+  transform: translateY(-180%);
+}
+.app button.skipWorkspace:focus {
+  transform: none;
+}

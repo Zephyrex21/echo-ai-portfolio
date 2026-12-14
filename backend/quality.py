@@ -1,17 +1,24 @@
 """Provider-independent checks on reviewed claims and rejection of synthetic errors."""
+
 import json
 import re
 
 # These phrases require direct evidence, even when they contain no digits.
-claims = re.compile(r"\b(?:award(?:ed|s)?|patents?|employed|founded|founder|interned|internship|certified|won|million|billion|revenue|deployed at|worked at|hired by|production users|guarantees?|clinically validated|team lead)\b", re.I)
+claims = re.compile(
+    r"\b(?:award(?:ed|s)?|patents?|employed|founded|founder|interned|internship|certified|won|million|billion|revenue|deployed at|worked at|hired by|production users|guarantees?|clinically validated|team lead)\b",
+    re.IGNORECASE,
+)
 
 
 def unsupported(answer, source):
-    return any(m[0].casefold() not in source.casefold() for m in claims.finditer(answer))
+    return any(
+        m[0].casefold() not in source.casefold() for m in claims.finditer(answer)
+    )
 
 
 def checks(cards, validate, match):
     checks = []
+
     def add(name, passed):
         checks.append({"name": name, "passed": bool(passed)})
 
@@ -30,7 +37,10 @@ def checks(cards, validate, match):
         ("He was employed by a large company.", False),
     ]:
         try:
-            validate(json.dumps({"passages": [{"id":"candidate","text":text}]}), [cards["candidate"]])
+            validate(
+                json.dumps({"passages": [{"id": "candidate", "text": text}]}),
+                [cards["candidate"]],
+            )
             accepted = True
         except ValueError:
             accepted = False

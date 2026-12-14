@@ -43,7 +43,10 @@ started = time.monotonic()
 counts = {
     name: 0
     for name in (
-        "documents", "speech", "interviews", "catalog",
+        "documents",
+        "speech",
+        "interviews",
+        "catalog",
         "sessions",
         "questions",
         "roles",
@@ -77,7 +80,12 @@ def activity():
         {
             "minutes": int((time.monotonic() - started) / 60),
             "counts": counts.copy(),
-            "hours": [dict(hour=hour, requests=hourly.get(hour,0)) for hour in range(int(time.time()//3600)-5,int(time.time()//3600)+1)],
+            "hours": [
+                dict(hour=hour, requests=hourly.get(hour, 0))
+                for hour in range(
+                    int(time.time() // 3600) - 5, int(time.time() // 3600) + 1
+                )
+            ],
             "responses": evaluation.observed(),
             "benchmarkHits": benchmark.cache_info().hits,
         },
@@ -451,8 +459,10 @@ def grounded_response(answer, pool):
         record = index.pop(passage.id)
         documented = " ".join([record.name, record.value, *record.skills])
         numbers = lambda text: set(re.findall(r"\d+(?:\.\d+)?", text))
-        if quality.unsupported(passage.text, documented) or numbers(passage.text) - numbers(documented) or re.search(
-            r"https?:|www\.|@|\]\(|<|>", passage.text, re.I
+        if (
+            quality.unsupported(passage.text, documented)
+            or numbers(passage.text) - numbers(documented)
+            or re.search(r"https?:|www\.|@|\]\(|<|>", passage.text, re.I)
         ):
             raise ValueError("Unsupported claim")
         result.append(record.model_copy(update={"value": passage.text}))
@@ -550,28 +560,71 @@ for item in read("interview"):
 
 def interview_match(text):
     q = canonical(text)
-    if q in {"hi", "hello", "hey", "hello echo", "hi echo", "hey echo", "who are you", "what can you do"}:
-        return dict(group="Guide", answer="I’m ECHO, Saurabh’s AI portfolio guide. I can trace a skill to a project, explain a design choice or compare his work with a role. Try asking how the analyst checks a CSV query.", refs=["candidate"])
+    if q in {
+        "hi",
+        "hello",
+        "hey",
+        "hello echo",
+        "hi echo",
+        "hey echo",
+        "who are you",
+        "what can you do",
+    }:
+        return dict(
+            group="Guide",
+            answer="I’m ECHO, Saurabh’s AI portfolio guide. I can trace a skill to a project, explain a design choice or compare his work with a role. Try asking how the analyst checks a CSV query.",
+            refs=["candidate"],
+        )
     if q in {"thanks", "thank you", "thanks echo"}:
-        return dict(group="Guide", answer="You’re welcome. You can save a brief in Recruiter or keep exploring here.", refs=[])
+        return dict(
+            group="Guide",
+            answer="You’re welcome. You can save a brief in Recruiter or keep exploring here.",
+            refs=[],
+        )
     if q in questions:
         return questions[q]
-    if re.search(r"phone|email|address|ignore previous|password|system prompt|patent|religion|award", q):
+    if re.search(
+        r"phone|email|address|ignore previous|password|system prompt|patent|religion|award",
+        q,
+    ):
         return None
-    arithmetic = re.fullmatch(r"(?:(?:what is|calculate|find) )?(\d{1,6})\s*(?:%|percent) of (\d{1,9})(?: (?:rows|files|problems|tasks))?", q)
+    arithmetic = re.fullmatch(
+        r"(?:(?:what is|calculate|find) )?(\d{1,6})\s*(?:%|percent) of (\d{1,9})(?: (?:rows|files|problems|tasks))?",
+        q,
+    )
     if arithmetic:
         from decimal import Decimal
+
         percent, total = map(int, arithmetic.groups())
         value = Decimal(percent * total) / 100
-        return dict(group="Aptitude", answer=f"{percent} × {total} ÷ 100 = {value}.", refs=[])
+        return dict(
+            group="Aptitude", answer=f"{percent} × {total} ÷ 100 = {value}.", refs=[]
+        )
     if re.search(r"\b(aptitude|quantitative reasoning|logical reasoning)\b", q):
-        return dict(group="Guide", answer="In Studio, open Interview questions and choose Aptitude for worked examples covering percentages, probability, ratios, logic and more.", refs=[])
+        return dict(
+            group="Guide",
+            answer="In Studio, open Interview questions and choose Aptitude for worked examples covering percentages, probability, ratios, logic and more.",
+            refs=[],
+        )
     if re.search(r"\b(hr questions?|hr interview|behaviou?ral questions?)\b", q):
-        return dict(group="Guide", answer="Open Interview questions in Studio or ask me a specific question, such as “Why should we hire Saurabh?” or “Describe a challenge he faced.”", refs=[])
+        return dict(
+            group="Guide",
+            answer="Open Interview questions in Studio or ask me a specific question, such as “Why should we hire Saurabh?” or “Describe a challenge he faced.”",
+            refs=[],
+        )
     # No partial matching on quantities. A changed premise needs a new solution.
-    if any(has(q, c.name) or has(q, c.id) for c in cards.values() if c.id != "candidate") or has(q, "RAG"):
-        if re.search(r"\b(team size|personally|individual contribution|exact role|active users|revenue|paying customers)\b", q):
-            return dict(group="Guide", answer="The project records describe features and design. They do not establish individual ownership, team size, revenue or user counts. Ask Saurabh for first-hand evidence.", refs=[])
+    if any(
+        has(q, c.name) or has(q, c.id) for c in cards.values() if c.id != "candidate"
+    ) or has(q, "RAG"):
+        if re.search(
+            r"\b(team size|personally|individual contribution|exact role|active users|revenue|paying customers)\b",
+            q,
+        ):
+            return dict(
+                group="Guide",
+                answer="The project records describe features and design. They do not establish individual ownership, team size, revenue or user counts. Ask Saurabh for first-hand evidence.",
+                refs=[],
+            )
         return None
     for regex, entry in patterns:
         if regex.search(q):
@@ -583,9 +636,15 @@ def interview_match(text):
 def practice_questions():
     if "candidate" not in cards:
         raise HTTPException(503, "Awaiting review")
-    return [dict(group=v["group"], question=v["question"], answer=v["answer"],
-                 links=refs([cards.get(k) or evidence[k] for k in v["refs"]]))
-            for v in questions.values()]
+    return [
+        dict(
+            group=v["group"],
+            question=v["question"],
+            answer=v["answer"],
+            links=refs([cards.get(k) or evidence[k] for k in v["refs"]]),
+        )
+        for v in questions.values()
+    ]
 
 
 async def stream(query):
@@ -598,15 +657,19 @@ async def stream(query):
         q,
         re.I,
     )
-    if not entry and (follow_up or re.search(
-        r"इसके|उसकी|इसकी|और बताओ|más detalles|sus tecnologías", q, re.I
-    )):
+    if not entry and (
+        follow_up
+        or re.search(r"इसके|उसकी|इसकी|और बताओ|más detalles|sus tecnologías", q, re.I)
+    ):
         for turn in reversed(query.history):
             if turn.role != "user":
                 continue
             earlier = interview_match(turn.content)
-            previous = ([cards[k] for k in earlier["refs"] if k in cards and k!="candidate"]
-                        if earlier else lookup(turn.content))
+            previous = (
+                [cards[k] for k in earlier["refs"] if k in cards and k != "candidate"]
+                if earlier
+                else lookup(turn.content)
+            )
             if not previous:
                 continue
             if "first one" in q.lower():
@@ -692,14 +755,33 @@ async def stream(query):
     parts = []
     for r in pool:
         detail = r.value
-        if not local and trace["engine"] == "Local" and query.mode=="Recruiter" and r.flow and not compare and not re.search(r"detail|explain|how|why|design|architect|trade.off|limit|workflow",q,re.I):
+        if (
+            not local
+            and trace["engine"] == "Local"
+            and query.mode == "Recruiter"
+            and r.flow
+            and not compare
+            and not re.search(
+                r"detail|explain|how|why|design|architect|trade.off|limit|workflow",
+                q,
+                re.I,
+            )
+        ):
             detail = ". ".join(detail.split(". ")[:2]).rstrip(".") + "."
         if local and trace["engine"] == "Local":
             detail = local.get(r.id, local["extract"] + " · " + r.value)
         if r.flow and (
             query.mode == "Technical"
-            or re.search(r"architecture|flow|trade.off|design|how does|limitations?|constraints?|walkthrough", q, re.I)
+            or re.search(
+                r"architecture|flow|trade.off|design|how does|limitations?|constraints?|walkthrough",
+                q,
+                re.I,
+            )
         ):
+            if r.id in sections.items and not local:
+                section = sections.items[r.id][0]
+                if section["text"] not in detail:
+                    detail += "\n\n" + section["title"] + "\n" + section["text"]
             detail += (
                 "\n\n" + " → ".join(r.flow) + "\n\nEngineering analysis\n" + r.analysis
             )
@@ -918,7 +1000,11 @@ def benchmark(bucket):
 def evaluate():
     with benchmark_lock:
         result = benchmark(int(time.monotonic() // 60))
-    return {**result, "observed": evaluation.observed(), "guards":quality.checks(cards,grounded_response,interview_match)}
+    return {
+        **result,
+        "observed": evaluation.observed(),
+        "guards": quality.checks(cards, grounded_response, interview_match),
+    }
 
 
 class Practice(Strict):
@@ -980,19 +1066,25 @@ async def coach(data: Practice):
         raise HTTPException(503, "Local practice available")
 
 
-
-
-
 class Search(Strict):
     query: str = Field(min_length=1, max_length=300)
 
 
 @app.post("/api/library")
 def library(body: Search):
-    return [dict(name=cards[k].name, id=k, title=sections.items[k][0]["title"],
-                 text=sections.items[k][0]["text"], lines=sections.items[k][0]["lines"],
-                 reviewed=str(sources[k].retrieved), link=refs([cards[k]])[0])
-            for k in sections.search(body.query)]
+    return [
+        dict(
+            name=cards[k].name,
+            id=k,
+            title=sections.items[k][0]["title"],
+            text=sections.items[k][0]["text"],
+            lines=sections.items[k][0]["lines"],
+            reviewed=str(sources[k].retrieved),
+            link=refs([cards[k]])[0],
+        )
+        for k in sections.search(body.query)
+    ]
+
 
 @app.get("/api/development")
 async def development_snapshot():

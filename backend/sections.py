@@ -1,9 +1,43 @@
 """Rank reviewed README sections using shared concepts and rare lexical terms."""
+
 import math
 from collections import Counter
+
 from retrieval import embed, tokens
 
-STOP = set("a an what when which where why how do does it have his he used use project for of is the to and with in explain me show from can about".split())
+STOP = {
+    "a",
+    "an",
+    "what",
+    "when",
+    "which",
+    "where",
+    "why",
+    "how",
+    "do",
+    "does",
+    "it",
+    "have",
+    "his",
+    "he",
+    "used",
+    "use",
+    "project",
+    "for",
+    "of",
+    "is",
+    "the",
+    "to",
+    "and",
+    "with",
+    "in",
+    "explain",
+    "me",
+    "show",
+    "from",
+    "can",
+    "about",
+}
 
 
 class Sections:
@@ -13,7 +47,9 @@ class Sections:
         for key, row in rows.items():
             if key not in cards or row["blob"] != sources[key].blob:
                 continue
-            body = " ".join([cards[key].name, row["title"], row["text"]])
+            body = " ".join(
+                [cards[key].name, cards[key].value, row["title"], row["text"]]
+            )
             terms = set(tokens(body)) - STOP
             self.freq.update(terms)
             self.items[key] = (row, terms, embed(body))
@@ -26,8 +62,10 @@ class Sections:
             shared = keywords & terms
             overlap = len(vector & concepts)
             if shared or overlap:
-                lexical = sum(math.log(1 + len(self.items) / self.freq[w]) for w in shared)
+                lexical = sum(
+                    math.log(1 + len(self.items) / self.freq[w]) for w in shared
+                )
                 semantic = overlap / math.sqrt(max(1, len(vector) * len(concepts)))
-                hits.append((lexical + semantic * 4, key))
+                hits.append((lexical + semantic * 4 + overlap * 3, key))
         hits.sort(reverse=True)
-        return [k for score, k in hits if score >= hits[0][0] * .35][:6]
+        return [k for score, k in hits if score >= hits[0][0] * 0.35][:6]
