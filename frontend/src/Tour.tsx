@@ -1,3 +1,4 @@
+import {narrate} from "./Speech";
 import { useEffect, useRef, useState } from "react";
 import { CirclePlay, Pause, Play, X, RotateCcw, Volume2 } from "lucide-react";
 import { Artwork } from "./Artwork";
@@ -28,6 +29,7 @@ export function Tour({
   const [seconds, seek] = useState(0),
     [running, run] = useState(false),
     [audio, sound] = useState(false);
+  const [message,warn]=useState("");
   const index = stops.filter((s) => s <= seconds).length - 1;
   const work = cards.filter((c) => c.featured)[index - 2];
   const facts =
@@ -73,11 +75,8 @@ export function Tour({
   }, [seconds]);
   useEffect(() => {
     if (!running || !audio || !("speechSynthesis" in window)) return;
-    const voice = new SpeechSynthesisUtterance(title + ". " + caption);
-    voice.lang = "en-IN";
-    voice.rate = 1.13;
-    speechSynthesis.speak(voice);
-    return () => speechSynthesis.cancel();
+    warn("");
+    return narrate(title+". "+caption,"en-IN",()=>{},error=>{warn(error);sound(false)});
   }, [index, running, audio, title, caption]);
   function close() {
     run(false);
@@ -193,7 +192,7 @@ export function Tour({
             </div>
           )}
         </div>
-        <div className="chapters">
+        {message&&<small role="status">{message}</small>}<div className="chapters">
           {stops.map((s, i) => (
             <button
               key={s}

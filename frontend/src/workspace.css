@@ -1,0 +1,50 @@
+.workspaceHeading{display:flex;align-items:center;gap:18px;margin:12px 0 28px}
+.workspaceHeading>span{display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:18px;background:var(--spectrum);color:white;box-shadow:0 12px 28px -10px #8248c88c}
+.workspaceHeading small,.stepLabel{font-size:11px;letter-spacing:.12em;font-weight:680;color:var(--accent)}
+.workspaceHeading h2{margin:2px 0 6px;font-size:clamp(30px,4vw,46px);line-height:1.12}
+.workspaceHeading p{margin:0;color:var(--muted);font-size:14px}
+.workbench>div,.roleInput,.practice,.roleResults>section,.matchList{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--radius);min-width:0}
+.roleResults,.studio .network,.studio .practice,.roleInput{min-width:0;overflow-wrap:anywhere}
+.roleInput .bar,.matchList .bar,.studio .follow{flex-wrap:wrap}
+.roleInput .templates{margin:10px 0}
+.roleInput .templates button{font-size:12px}
+.app .roleInput textarea,.app .interview textarea{resize:vertical;line-height:1.6;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px}
+.lineCount{display:block;font-variant-numeric:tabular-nums;margin:10px 0}
+.jobs .emptyRole{background:linear-gradient(135deg,var(--surface),var(--wash));padding:28px}
+.emptyRole .key span{padding:6px 10px;background:var(--glass);border-radius:12px}
+.jobs .matchList{padding:18px;margin:16px 0}
+.matchList>section{box-shadow:none;border-radius:16px;border-left:3px solid #23a883;padding:16px}
+.matchList>section[data-result="Partial"]{border-left-color:#e89d36}
+.matchList>section[data-result="Not documented"]{border-left-color:#9496ab}
+.matchList label,.interview label{font-size:13px}
+.matchList input,.interview input{accent-color:var(--accent);flex:none;width:auto}
+.matchList .checkGap,.answerGuide,.sessionSummary{padding:12px 16px;border-radius:14px;background:var(--wash);font-size:14px}
+.matchList .drill{color:var(--accent);font-weight:620;padding:8px 0}
+.studio .promptCard{font-size:clamp(20px,2vw,26px);letter-spacing:-.03em;line-height:1.35;margin:16px 0;padding-left:16px;border-left:3px solid var(--accent)}
+.studio .network>div{max-height:285px;overflow:auto;overscroll-behavior:contain}
+.studio .network button{white-space:normal;max-width:100%}
+.studio .voicePrefs{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.voicePrefs summary,.interview summary{color:var(--accent);cursor:pointer;font-size:14px;font-weight:600}
+.voicePrefs label{flex-wrap:wrap;margin-top:12px;font-size:13px}
+.voicePrefs select,.voicePrefs input{width:100%;accent-color:var(--accent)}
+.voicePrefs select{background:var(--panel);padding:10px;border-radius:12px;border:1px solid var(--line)}
+.interview progress{height:7px;border-radius:6px;overflow:hidden}
+.interview .answerGuide{padding-left:34px;line-height:1.9}
+.interview .sessionSummary button{margin-top:12px}
+.interview article details p{white-space:pre-wrap}
+@media(min-width:901px){
+ .jobs .roleInput{top:100px;position:static}
+ .app .jobLayout,.app .workbench{grid-template-columns:minmax(0, .88fr) minmax(0,1.25fr)}
+}
+@media(min-width:901px) and (min-height:800px){.jobs .roleInput{position:sticky}}
+@media(max-width:600px){
+ .workspaceHeading{gap:12px;align-items:start;margin-bottom:18px}
+ .workspaceHeading>span{width:36px;height:36px;border-radius:12px}
+ .workspaceHeading h2{font-size:25px}
+ .workspaceHeading p{font-size:13px}
+ .jobs .matchList,.jobs .matchList section{padding:12px}
+ .app .jobs .chips button,.app .studio .chips button{padding:7px 9px;font-size:12px}
+ .studio .network>div{max-height:150px}
+ .studio .workbench .picker{flex-wrap:wrap}
+}
+@media print{.matchList .chips,.matchList label,.matchList button{display:none}.jobs .roleInput{position:static}}

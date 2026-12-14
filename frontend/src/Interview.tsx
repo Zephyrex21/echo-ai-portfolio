@@ -1,9 +1,13 @@
+import { Listen } from "./Speech";
+import { download } from "./Workspace";
 import { Voice } from "./Voice";
 import { Orb } from "./Orb";
 import { useEffect } from "react";
 import { useState } from "react";
 type Round = {
   question: string;
+  response: string;
+  seconds: number;
   feedback: string;
   followup: string;
   engine: string;
@@ -33,6 +37,8 @@ export function Interview({
     const timer = setInterval(() => tick((t) => t + 1), 1000);
     return () => clearInterval(timer);
   }, [running, busy, log.length]);
+  const [guide,help]=useState(false);
+  const words=answer.trim().split(/\s+/).filter(Boolean).length;
   const question = log.at(-1)?.followup || start;
   async function submit() {
     wait(true);
@@ -40,6 +46,8 @@ export function Interview({
       trade = /instead|because|cost|trade|however/i.test(answer);
     let round = {
       question,
+      response:answer.trim(),
+      seconds:time-log.reduce((t,r)=>t+r.seconds,0),
       engine: ai ? "Local guide · AI unavailable" : "Local guide",
       feedback:
         answer.trim().length < 60
@@ -91,12 +99,18 @@ export function Interview({
             {i + 1} · {r.engine}
           </small>
           <p>{r.question}</p>
+          <details><summary>Your answer · {r.response.split(/\s+/).length} words{r.seconds?" · "+r.seconds+"s timed":""}</summary><p>{r.response}</p></details>
           <strong>{r.feedback}</strong>
         </article>
       ))}
       {log.length < 3 ? (
         <>
           {log.length > 0 && <p>{question}</p>}
+          <div className="chips">
+            <Listen text={question} label="Hear question" disabled={busy||listening}/>
+            <button aria-pressed={guide} onClick={()=>help(!guide)}>Answer guide</button>
+          </div>
+          {guide&&<ol className="answerGuide">{(role==="Systems"?["Define the constraint","Compare two designs","Explain how to measure the trade-off"]:role==="Recruiter"?["Explain the problem","Describe your own contribution","Give an outcome you can verify"]:["Name the approach","Explain one decision","Show a test or edge case"]).map(t=><li key={t}>{t}</li>)}</ol>}
           {!busy && (
             <Voice
               language={lang}
@@ -114,6 +128,7 @@ export function Interview({
             value={answer}
             onChange={(e) => type(e.target.value)}
           />
+          <small className="lineCount">{words} words · {Math.ceil(words*60/130)}s at 130 words/min · {answer.length}/1400</small>
           <label>
             <input
               type="checkbox"
@@ -125,7 +140,7 @@ export function Interview({
           </label>
           <p>
             <small>
-              Local prompts use simple keyword cues. Leave out personal details.
+              Answers stay in this session unless you opt into coaching or download notes. Browser dictation may use remote speech services. Leave out personal details.
               Changing projects or interview modes resets practice.
             </small>
           </p>
@@ -138,9 +153,11 @@ export function Interview({
           </button>
         </>
       ) : (
-        <p>
-          Session complete. Use the three notes above to refine your answers.
-        </p>
+        <div className="sessionSummary">
+          <p>Session complete. Review your three answers and coaching notes above.</p>
+          <strong>{log.reduce((n,r)=>n+r.response.split(/\s+/).length,0)} words · {time}s timed</strong>
+          <button className="primary" onClick={()=>download("ECHO-practice",log.map((r,i)=>[role+" · Round "+(i+1),r.question,r.response,r.engine,r.feedback].join("\n\n")).join("\n\n———\n\n"))}>Download practice notes</button>
+        </div>
       )}
       {!!log.length && (
         <button

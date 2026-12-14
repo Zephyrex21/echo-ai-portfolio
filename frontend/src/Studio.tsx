@@ -1,3 +1,5 @@
+import {Heading,type Drill} from "./Workspace";
+import {VoiceSettings} from "./Speech";
 import { Interview } from "./Interview";
 import { Choice } from "./Choice";
 import { useState } from "react";
@@ -22,20 +24,22 @@ const prompts: Record<string, string[]> = {
   ],
 };
 export function Studio({
+  drill,
   request,
   initial,
   disabled,
   cards,
   ask,
 }: {
+  drill?: Drill;
   disabled: boolean;
   request: (path: string, body: unknown) => Promise<Response>;
   initial?: string;
   cards: Project[];
   ask: (q: string) => void;
 }) {
-  const [skill, select] = useState(initial || "Python"),
-    [chosen, pick] = useState(""),
+  const [skill, select] = useState(drill?.skill || initial || "Python"),
+    [chosen, pick] = useState(drill?.project||""),
     [role, setRole] = useState(0);
   const matches = cards.filter((p) => p.skills.includes(skill));
   const project = matches.find((p) => p.id === chosen) || matches[0];
@@ -48,15 +52,16 @@ export function Studio({
       "Which part of " + project.name + " would you test first under load?",
       "What problem does " + project.name + " solve for its users?",
     ]);
+  const linked=drill && drill.project===project?.id && drill.skill===skill && role===0;
+  const question=linked?drill.question:questions?.[role];
   return (
     <main className="studio">
-      <h2>Interview Studio</h2>
-      <p>
-        Choose a skill, follow its project links and explore a discussion
-        question.
-      </p>
+      <Heading studio/>
       <div className="workbench">
         <div>
+          <strong className="stepLabel">Choose a topic</strong>
+          <div className="chips">{["Python","SQL","RAG","React","TypeScript"].filter(s=>skills.includes(s)).map(s=>
+            <button key={s} aria-pressed={skill===s} onClick={()=>{select(s);pick("")}}>{s}</button>)}</div>
           <div className="picker">
             Skill
             <Choice
@@ -69,6 +74,7 @@ export function Studio({
               }}
             />
           </div>
+          <small>{matches.length} linked projects · Select one to practise</small>
           <div className="network" aria-label="Skill to project connections">
             <strong>{skill}</strong>
             <div>
@@ -83,8 +89,9 @@ export function Studio({
               ))}
             </div>
           </div>
+          <VoiceSettings/>
         </div>
-        {project && (
+        {project && questions && question && (
           <section className="practice" key={project.id + role}>
             <small>
               {project.name} · {skill}
@@ -100,7 +107,8 @@ export function Studio({
                 </button>
               ))}
             </div>
-            <h3>{questions[role]}</h3>
+            {linked&&<small>From your role map</small>}
+            <h3 className="promptCard">{question}</h3>
             <details>
               <summary>Review the evidence</summary>
               <p>{project.value}</p>
@@ -122,7 +130,7 @@ export function Studio({
               key={skill}
               role={labels[role]}
               project={project.id}
-              start={questions[role]}
+              start={question}
               request={request}
             />
           </section>

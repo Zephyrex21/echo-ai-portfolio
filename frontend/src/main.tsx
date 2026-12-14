@@ -1,3 +1,5 @@
+import {Heading,Templates,Lines,Matches,type Drill} from "./Workspace";
+import {silence} from "./Speech";
 import { Tour } from "./Tour";
 import { flushSync } from "react-dom";
 import { Artwork } from "./Artwork";
@@ -52,6 +54,7 @@ import "./motion.css";
 import "./identity.css";
 import "./lab.css";
 import "./dawn.css";
+import "./workspace.css";
 
 type Link = { label: string; url: string };
 export type Turn = {
@@ -171,12 +174,14 @@ function App() {
   const [jd, edit] = useState(""),
     [report, show] = useState<Row[]>([]),
     [jobState, notice] = useState("");
+  const [drill,prepare]=useState<Drill>();
+  useEffect(()=>{if(tab!==3)prepare(undefined)},[tab]);
   const [language, changeLanguage] = useState("en-IN");
   const [listening, setListening] = useState(false);
   const [speaking, toggleSpeech] = useState(false);
   useEffect(() => {
     if (speaking) {
-      window.speechSynthesis?.cancel();
+      silence();
       toggleSpeech(false);
     }
   }, [tab, messages.length]);
@@ -1160,7 +1165,7 @@ function App() {
           </main>
         )
       ) : tab === 3 ? (
-        <Studio
+        <Studio drill={drill}
           request={get}
           disabled={!ready || busy}
           cards={rank(cards, focus)}
@@ -1171,11 +1176,7 @@ function App() {
         />
       ) : (
         <main className="jobs">
-          <h2>Job Intelligence</h2>
-          <p>
-            Paste one requirement per line. ECHO checks listed technologies
-            against public evidence. Omit personal or confidential information.
-          </p>
+          <Heading/>
           <div className="jobLayout">
             <div className="roleInput">
               <div className="bar">
@@ -1189,6 +1190,8 @@ function App() {
                   Try example
                 </button>
               </div>
+              <Templates disabled={!!jd||jobState.startsWith("Reading")} set={edit}/>
+              <small>One requirement per line. Omit private details. Clear to change templates.</small>
               <textarea
                 aria-label="Requirements"
                 placeholder={
@@ -1223,6 +1226,7 @@ function App() {
                   Map requirements <ArrowUpRight size={17} />
                 </button>
               </div>
+              <Lines text={jd}/>
               <p role="status">{jobState}</p>
             </div>
             <div className="roleResults">
@@ -1248,38 +1252,8 @@ function App() {
                   request={(body) => get("/api/brief", body)}
                 />
               )}
-              {report.map((r) => (
-                <section key={r.requirement} data-result={r.status}>
-                  <strong>{r.status}</strong>
-                  <small>
-                    {/preferred|nice to have|bonus/i.test(r.requirement)
-                      ? "Preferred"
-                      : /must|required|essential/i.test(r.requirement)
-                        ? "Required"
-                        : "Priority unspecified"}
-                  </small>
-                  <h3>{r.requirement}</h3>
-                  {r.evidence.map((e) => (
-                    <a
-                      key={e.name}
-                      href={e.link.url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {e.name} · {e.terms.join(", ")} <ArrowUpRight size={15} />
-                    </a>
-                  ))}
-                  <p>
-                    {r.unresolved && (
-                      <>
-                        Check separately — {r.unresolved}
-                        <br />
-                      </>
-                    )}
-                    {r.discussion}
-                  </p>
-                </section>
-              ))}
+              {!!report.length&&<Matches rows={report} cards={cards} practice={item=>{prepare(item);page(3);window.scrollTo(0,0)}}/>}
+
             </div>
           </div>
         </main>

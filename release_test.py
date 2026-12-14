@@ -27,7 +27,12 @@ with sync_playwright() as pw:
           window.track=destination.stream.getTracks()[0];
           return destination.stream;
         };
-        speechSynthesis.speak=utterance=>{window.readback=utterance.text;setTimeout(()=>utterance.onend(),100)};
+        window.SpeechSynthesisUtterance=class { constructor(text){this.text=text} };
+        speechSynthesis.getVoices=()=>[
+          {lang:'en-IN',name:'Microsoft Prabhat',voiceURI:'male'},
+          {lang:'en-IN',name:'Microsoft Neerja Online (Natural)',voiceURI:'neerja'}
+        ];
+        speechSynthesis.speak=utterance=>{window.chosen=utterance.voice?.voiceURI;window.readback=(window.readback||'')+utterance.text;setTimeout(()=>utterance.onend(),100)};
     """)
 
     def click(label):
@@ -93,6 +98,7 @@ with sync_playwright() as pw:
     click("Voice conversation")
     click("Start voice")
     p.wait_for_function("window.nTurns===2&&window.readback.includes('7.36')")
+    assert p.evaluate("window.chosen") == "neerja"
     click("Pause voice")
     assert p.evaluate("window.track.readyState==='ended'")
     click("Close voice")
