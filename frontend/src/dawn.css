@@ -554,3 +554,105 @@ header nav button:hover svg {
     box-shadow: var(--shadow);
   }
 }
+.home .hero p.intro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  max-width: none;
+}
+.tourLaunch {
+  font-size: 13px;
+  background: var(--glass);
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  color: var(--accent);
+  border-radius: 99px;
+}
+.app .tour {
+  width: min(92vw, 780px);
+  max-width: none;
+  max-height: 94dvh;
+  overflow: auto;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 20%, #a868fd26, transparent 67%), var(--bg);
+  padding: clamp(14px, 4vw, 36px);
+}
+.tour .scene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  min-height: min(54dvh, 460px);
+  animation: letterIn 0.54s var(--curve);
+}
+.app .tour .scene h2 {
+  font-size: clamp(24px, 4vw, 48px);
+  margin: 12px 0;
+  line-height: 1.08;
+}
+.app .tour .scene p {
+  font-size: clamp(14px, 1.6vw, 18px);
+  margin: 12px auto;
+  max-width: 48ch;
+}
+.tour .scene .artwork,
+.app .tour .pearl {
+  height: min(22dvh, 170px);
+  margin: 0;
+}
+.app .tour .pearl {
+  width: min(22dvh, 170px);
+}
+.tour .chips {
+  justify-content: center;
+}
+.tour .chips span,
+.tour .chips a {
+  background: var(--wash);
+  border-radius: 15px;
+  padding: 7px 12px;
+}
+.tour button[aria-pressed="true"],
+.tour .scene a {
+  color: var(--accent);
+}
+.chapters {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0;
+}
+.chapters button {
+  flex: 1;
+  padding: 12px 0;
+  background: linear-gradient(var(--line), var(--line)) center/100% 5px
+    no-repeat;
+}
+.chapters span {
+  display: block;
+  height: 5px;
+  background: var(--spectrum);
+}
+.chapters button[aria-current] {
+  background: linear-gradient(#bc89ff77, #bc89ff77) center/100% 5px no-repeat;
+}
+@media (max-width: 640px), (max-height: 530px) {
+  .home .intro > span {
+    display: none;
+  }
+  .tourLaunch {
+    padding: 3px 10px;
+    font-size: 12px;
+  }
+  .tour .bar {
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  .tour button {
+    font-size: 12px;
+  }
+}

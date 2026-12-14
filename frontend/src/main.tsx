@@ -1,3 +1,4 @@
+import { Tour } from "./Tour";
 import { flushSync } from "react-dom";
 import { Artwork } from "./Artwork";
 import { LayoutGrid, List, GalleryHorizontalEnd, GitFork } from "lucide-react";
@@ -646,7 +647,10 @@ function App() {
                 />
               </div>
               <Headline typing={!!input} />
-              <p>I’m ECHO, Saurabh Raj Shekhar’s AI representative.</p>
+              <p className="intro">
+                <span>I’m ECHO, Saurabh’s AI representative.</span>
+                <Tour cards={cards} profile={profile} navigate={page} />
+              </p>
             </section>
           ) : (
             <>
