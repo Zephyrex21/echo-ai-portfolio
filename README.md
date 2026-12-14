@@ -8,6 +8,12 @@ A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, com
 
 ![ECHO on desktop](screenshots/home.png)
 
+## Voice and interview practice
+
+Open **Studio → Voice settings** to hear a sample and set the speaking rate. ECHO prioritizes recognized female English (India) voices across tour narration, read-aloud, spoken conversation and practice questions. Voice availability varies by browser and operating system. If no voice is recognized, install an English (India) voice or preview an available Indian voice and confirm it manually. Hindi and Spanish playback use their own language-specific voices. Browser speech services may process text or audio remotely. Voice preferences stay on the device.
+
+In **Job Intelligence**, start with a sample role or enter one requirement per line. Filter the results by evidence level and required wording. Export view includes the displayed requirement text. Choose **Practise in Studio** to rehearse a question from a linked project. Studio keeps your three answers in component memory for review. Download notes before leaving if you want a copy. The pacing estimate assumes 130 words per minute and the timer counts only the time you choose to record.
+
 ## Meet Saurabh in 60 seconds
 
 Start the guided tour below the headline. Eight chapters cover education, the three featured projects, skills, milestones and the recruiter brief. The tour pauses in a hidden tab and starts paused when reduced motion is enabled. Narration uses browser speech synthesis and is off by default.

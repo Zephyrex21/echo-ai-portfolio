@@ -160,6 +160,36 @@ with sync_playwright() as pw:
             if width == 1366 and os.getenv("PREVIEW"):
                 p.screenshot(path="/tmp/preview-" + label + ".png")
     print("layouts ok")
+    click("Job Intelligence")
+    click("Clear")
+    click("AI engineer")
+    click("Map requirements")
+    p.locator(".matchList section").first.wait_for()
+    p.get_by_label("Required only").check()
+    assert p.locator(".matchList section").count() == 1
+    with p.expect_download() as review:
+        click("Export view")
+    report = review.value.path().read_text()
+    assert "Required Python" in report and "Preferred PyTorch" not in report
+    click("Practise in Studio")
+    assert "Python" in p.locator(".promptCard").inner_text()
+    click("Answer guide")
+    assert p.locator(".answerGuide li").count() == 3
+    p.evaluate("window.chosen=null")
+    click("Hear question")
+    p.wait_for_function("window.chosen==='neerja'")
+    p.evaluate("speechSynthesis.getVoices=()=>[]")
+    p.get_by_role("button",name="Hear question",exact=True).wait_for()
+    click("Hear question")
+    p.locator(".interview [role=status]").filter(has_text="No recognised female").wait_for()
+    for n in range(3):
+        p.get_by_label("Practice answer",exact=True).fill("Practice example "+str(n))
+        click("Review answer")
+    with p.expect_download() as practice:
+        click("Download practice notes")
+    notes = practice.value.path().read_text()
+    assert "Practice example 2" in notes and "Round 3" in notes
+    print("Role handoff, voice selection, unavailable voice and practice export passed")
     context.set_offline(True)
     p.reload(wait_until="domcontentloaded")
     p.wait_for_selector("text=Saved portfolio available", state="visible")
