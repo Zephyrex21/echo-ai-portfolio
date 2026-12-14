@@ -7,6 +7,7 @@ type Row = {
   linked: boolean;
 };
 type Report = {
+  guards?: { name: string; passed: boolean }[];
   at: number;
   rows: Row[];
   median: number;
@@ -109,6 +110,21 @@ export function Bench({
         Links indicate coverage only. This set cannot measure factual accuracy
         on new questions.
       </small>
+      <details>
+        <summary>
+          Answer checks · {data.guards?.filter((g) => g.passed).length}/
+          {data.guards?.length}
+        </summary>
+        <p>
+          Fixed examples test known facts and deliberately incorrect claims.
+          They cannot certify every live model response.
+        </p>
+        {data.guards?.map((g) => (
+          <p key={g.name}>
+            {g.passed ? "Pass" : "Review"} · {g.name}
+          </p>
+        ))}
+      </details>
       <details>
         <summary>Inspect cases</summary>
         {rows.map((r) => (

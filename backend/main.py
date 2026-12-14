@@ -1,3 +1,4 @@
+import quality
 import development
 from sections import Sections
 import speech
@@ -450,7 +451,7 @@ def grounded_response(answer, pool):
         record = index.pop(passage.id)
         documented = " ".join([record.name, record.value, *record.skills])
         numbers = lambda text: set(re.findall(r"\d+(?:\.\d+)?", text))
-        if numbers(passage.text) - numbers(documented) or re.search(
+        if quality.unsupported(passage.text, documented) or numbers(passage.text) - numbers(documented) or re.search(
             r"https?:|www\.|@|\]\(|<|>", passage.text, re.I
         ):
             raise ValueError("Unsupported claim")
@@ -917,7 +918,7 @@ def benchmark(bucket):
 def evaluate():
     with benchmark_lock:
         result = benchmark(int(time.monotonic() // 60))
-    return {**result, "observed": evaluation.observed()}
+    return {**result, "observed": evaluation.observed(), "guards":quality.checks(cards,grounded_response,interview_match)}
 
 
 class Practice(Strict):
