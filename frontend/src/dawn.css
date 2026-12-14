@@ -142,3 +142,20 @@
     rotate: 1turn;
   }
 }
+.hero h1 .glyph {
+  display: inline-block;
+  animation: letterIn 0.72s var(--curve) backwards;
+  color: var(--ink);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+@keyframes letterIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.22em);
+    filter: blur(6px);
+  }
+}
+.hero .topic em.current {
+  animation-duration: 4.4s;
+}

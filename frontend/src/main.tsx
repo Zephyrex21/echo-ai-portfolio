@@ -604,7 +604,7 @@ function App() {
                   }
                 />
               </div>
-              <Headline />
+              <Headline typing={!!input} />
               <p>I’m ECHO, Saurabh Raj Shekhar’s AI representative.</p>
             </section>
           ) : (

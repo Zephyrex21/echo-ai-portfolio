@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 
 const topics = ["Saurabh.", "his work.", "his skills.", "his stack."];
-export function Headline() {
+export function Headline({ typing }: { typing: boolean }) {
   const [topic, choose] = useState(0);
   const [paused, pause] = useState(false);
   useEffect(() => {
@@ -40,7 +40,7 @@ export function Headline() {
     function refresh() {
       window.clearInterval(timer);
       if (less.matches) choose(0);
-      else if (!paused && !document.hidden)
+      else if (!paused && !typing && !document.hidden)
         timer = window.setInterval(
           () => choose((i) => (i + 1) % topics.length),
           4400,
@@ -54,11 +54,19 @@ export function Headline() {
       less.removeEventListener("change", refresh);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [paused]);
+  }, [paused, typing]);
   return (
     <div className="headline">
       <h1 aria-label="Ask about Saurabh, his work, skills and technology stack">
-        Ask about{" "}
+        {"Ask about".split("").map((char, i) => (
+          <span
+            className="glyph"
+            key={i}
+            style={{ animationDelay: i * 32 + "ms" }}
+          >
+            {char === " " ? "\u00a0" : char}
+          </span>
+        ))}{" "}
         <span className="topic" aria-hidden="true">
           {topics.map((text, i) => (
             <em key={text} className={i === topic ? "current" : ""}>
