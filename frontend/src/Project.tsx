@@ -1,3 +1,4 @@
+import { Preview } from "./Preview";
 import { Flow } from "./Flow";
 import { Artwork } from "./Artwork";
 import { useState, useRef, useEffect, lazy, Suspense } from "react";
@@ -74,10 +75,6 @@ export function ProjectDetails({
       "Visibility settings control public and private sharing.",
     ],
   };
-  const demo: Record<string, string> = {
-    "ai-data-analyst-agent": "https://ai-data-analyst-agent-one.vercel.app/",
-    "agentic-rag-assistant": "https://agentic-rag-assistant-seven.vercel.app/",
-  };
   return (
     <>
       <button
@@ -128,6 +125,7 @@ export function ProjectDetails({
             </div>
             <Artwork key={project.id} id={project.id} />
             <p>{project.value}</p>
+            <Preview project={project} />
             <small>{project.skills.join(" · ")}</small>
             <div className="deep">
               {project.flow?.length ? (
@@ -216,11 +214,6 @@ export function ProjectDetails({
                   <ExternalLink size={14} />
                 </a>
               ))}
-              {demo[project.id] && (
-                <a target="_blank" rel="noreferrer" href={demo[project.id]}>
-                  Open demo <ExternalLink size={14} />
-                </a>
-              )}
               {project.featured && (
                 <button
                   disabled={disabled}
