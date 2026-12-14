@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { Artwork } from "./Artwork";
 import { LayoutGrid, List, GalleryHorizontalEnd, GitFork } from "lucide-react";
 import { Visual } from "./Visual";
@@ -438,6 +439,38 @@ function App() {
     return () => window.removeEventListener("keydown", shortcut);
   }, []);
   const [focus, choose] = useState("General");
+  function switchTheme(e?: React.MouseEvent) {
+    const x = e?.clientX || innerWidth / 2,
+      y = e?.clientY || innerHeight / 2;
+    try {
+      localStorage.setItem("echo-theme", dark ? "light" : "dark");
+    } catch {}
+    if (
+      !document.startViewTransition ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      theme(!dark);
+      return;
+    }
+    const v = document.startViewTransition(() => flushSync(() => theme(!dark)));
+    v.ready
+      .then(() =>
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0 at ${x}px ${y}px)`,
+              `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 490,
+            easing: "ease-out",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        ),
+      )
+      .catch(() => {});
+  }
   const [layout, display] = useState("Grid");
   const [view, openView] = useState("Catalog");
   const [category, selectCategory] = useState("All");
@@ -565,7 +598,7 @@ function App() {
               ...Object.fromEntries(
                 tabs.map((name, i) => [name, () => page(i)]),
               ),
-              "Toggle theme": () => theme(!dark),
+              "Toggle theme": () => switchTheme(),
               ...Object.fromEntries(
                 cards.map((c) => [
                   c.name,
@@ -582,14 +615,7 @@ function App() {
           <button
             title="Toggle theme"
             aria-label="Toggle theme"
-            onClick={() => {
-              try {
-                localStorage.setItem("echo-theme", dark ? "light" : "dark");
-              } catch {
-                /* Theme remains in memory. */
-              }
-              theme(!dark);
-            }}
+            onClick={switchTheme}
           >
             {dark ? <Sun /> : <Moon />}
           </button>
