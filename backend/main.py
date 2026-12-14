@@ -42,6 +42,7 @@ started = time.monotonic()
 counts = {
     name: 0
     for name in (
+        "documents", "speech", "interviews", "catalog",
         "sessions",
         "questions",
         "roles",
@@ -54,6 +55,10 @@ counts = {
 }
 provider_slots = asyncio.Semaphore(4)
 tracked = {
+    "/api/projects": "catalog",
+    "/api/library": "documents",
+    "/api/questions": "interviews",
+    "/api/speech": "speech",
     "/api/interview": "practice",
     "/api/profile": "sessions",
     "/api/chat": "questions",
@@ -62,12 +67,16 @@ tracked = {
 }
 
 
+hourly = defaultdict(int)
+
+
 @app.get("/api/activity")
 def activity():
     return JSONResponse(
         {
             "minutes": int((time.monotonic() - started) / 60),
             "counts": counts.copy(),
+            "hours": [dict(hour=hour, requests=hourly.get(hour,0)) for hour in range(int(time.time()//3600)-5,int(time.time()//3600)+1)],
             "responses": evaluation.observed(),
             "benchmarkHits": benchmark.cache_info().hits,
         },
@@ -108,7 +117,12 @@ async def limit(request: Request, call_next):
         raise
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
-    if metric:
+    if metric and request.method != "OPTIONS":
+        hour = int(time.time() // 3600)
+        hourly[hour] += 1
+        for old in list(hourly):
+            if old < hour - 5:
+                del hourly[old]
         counts[metric if response.status_code < 400 else "failures"] += 1
     return response
 

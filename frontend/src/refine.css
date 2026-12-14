@@ -285,3 +285,15 @@ header nav button:not([aria-current]):hover {
   width: auto;
   accent-color: var(--accent);
 }
+.usageRow {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin: 10px 0;
+}
+.usageRow progress {
+  width: 100%;
+  accent-color: var(--accent);
+}

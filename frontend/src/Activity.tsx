@@ -8,11 +8,16 @@ const labels = {
   briefs: "Brief requests",
   fallbacks: "Local fallbacks",
   practice: "AI practice requests",
+  documents: "Source searches",
+  catalog: "Project loads",
+  interviews: "Question bank loads",
+  speech: "Audio requests",
   failures: "API errors",
 };
 export function Activity({ request }: { request: () => Promise<Response> }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [result, set] = useState<{
+    hours?: { hour: number; requests: number }[];
     minutes: number;
     benchmarkHits: number;
     responses?: {
@@ -67,6 +72,31 @@ export function Activity({ request }: { request: () => Promise<Response> }) {
                 </div>
               ))}
             </div>
+            {result.hours && (
+              <>
+                <h3>Feature requests by hour</h3>
+                <small>
+                  Local time · Counts include repeat requests. Hours before
+                  startup have no data.
+                </small>
+                {result.hours.map((h) => (
+                  <div className="usageRow" key={h.hour}>
+                    <span>
+                      {new Date(h.hour * 3600000).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                    <progress
+                      aria-label={"Requests at hour " + h.hour}
+                      value={h.requests}
+                      max={Math.max(1, ...result.hours!.map((x) => x.requests))}
+                    />
+                    <strong>{h.requests}</strong>
+                  </div>
+                ))}
+              </>
+            )}
             {result.responses?.map((r) => (
               <p key={r.engine}>
                 {r.engine} · {r.count} recent responses · Median {r.median} ms ·
