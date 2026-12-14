@@ -1,3 +1,4 @@
+import { shared } from "./Presentation";
 import { Description } from "./Description";
 import "./v3.css";
 import { Heading, Templates, Lines, Matches, type Drill } from "./Workspace";
@@ -129,7 +130,7 @@ function App() {
         return false;
       }
     }),
-    [tab, page] = useState(0),
+    [tab, page] = useState(shared.ids.length ? 4 : 0),
     [mode, setMode] = useState("Recruiter");
   const [online, network] = useState(navigator.onLine);
   const [published, publish] = useState(false);
@@ -449,8 +450,8 @@ function App() {
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
   }, []);
-  const [focus, choose] = useState("General");
-  const [pins, pin] = useState<string[]>([]),
+  const [focus, choose] = useState(shared.focus);
+  const [pins, pin] = useState<string[]>(shared.ids),
     [notes, note] = useState("");
   function switchTheme(e?: React.MouseEvent) {
     const x = e?.clientX || innerWidth / 2,

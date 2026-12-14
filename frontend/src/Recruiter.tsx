@@ -1,3 +1,4 @@
+import { Presentation } from "./Presentation";
 import { Resume } from "./Resume";
 import { Focus, rank, type FocusProps } from "./Focus";
 import { useState } from "react";
@@ -123,6 +124,7 @@ export function Recruiter({
       ) : (
         <>
           <Focus focus={focus} choose={choose} />
+          <Presentation portfolio={portfolio} focus={focus} />
           <details className="curate labPanel">
             <summary>
               Customise brief ·{" "}

@@ -1,0 +1,139 @@
+import { useEffect, useState, useRef } from "react";
+import {
+  Presentation as Screen,
+  ChevronRight,
+  ChevronLeft,
+} from "lucide-react";
+import { tracks } from "./Focus";
+import type { Project } from "./Project";
+import { Artwork } from "./Artwork";
+
+const params = new URLSearchParams(location.hash.slice(1));
+const role = params.get("role") || "";
+export const shared = {
+  ids: [
+    ...new Set(
+      (params.get("brief") || "")
+        .split(",")
+        .filter((id) => /^[a-z0-9-]{1,100}$/.test(id)),
+    ),
+  ].slice(0, 5),
+  focus: Object.hasOwn(tracks, role) ? role : "General",
+};
+export function Presentation({
+  portfolio,
+  focus,
+}: {
+  portfolio: Project[];
+  focus: string;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [index, set] = useState(0),
+    [status, report] = useState("");
+  const slides = portfolio.slice(0, 5),
+    n = slides.length;
+  const project = slides[index % n];
+  const url =
+    location.origin +
+    location.pathname +
+    "#" +
+    new URLSearchParams({
+      brief: slides.map((p) => p.id).join(","),
+      role: focus,
+    });
+  function open() {
+    set(0);
+    dialog.current?.showModal();
+  }
+  useEffect(() => {
+    report("");
+    if (n && location.hash.startsWith("#brief=") && shared.ids.length) {
+      open();
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+  }, [url, n]);
+  if (!project) return <p>Select a project to present.</p>;
+  function move(d: number) {
+    set((index + n + d) % n);
+    dialog.current?.scrollTo(0, 0);
+  }
+  return (
+    <div className="showcase">
+      <div className="bar">
+        <button className="primary" onClick={open}>
+          <Screen size={16} />
+          Present {n} projects
+        </button>
+        <button
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(url);
+              report("Link copied");
+            } catch {
+              report("Select and copy the link");
+            }
+          }}
+        >
+          Copy presentation link
+        </button>
+        <small>Shares role and public project selection only.</small>
+      </div>
+      <output>{status}</output>
+      {status.startsWith("Select") && (
+        <input
+          aria-label="Presentation link"
+          readOnly
+          value={url}
+          onFocus={(e) => e.target.select()}
+        />
+      )}
+      <dialog
+        className="deck"
+        ref={dialog}
+        aria-label="Project presentation"
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") move(1);
+          if (e.key === "ArrowLeft") move(-1);
+        }}
+      >
+        <div className="bar">
+          <strong>Saurabh Raj Shekhar</strong>
+          <small>{focus}</small>
+          <button onClick={() => dialog.current?.close()}>Close</button>
+        </div>
+        <article key={project.id} className="slide" aria-live="polite">
+          <Artwork id={project.id} />
+          <small>
+            Project {(index % n) + 1} of {n}
+          </small>
+          <h2>{project.name}</h2>
+          <p>{project.value}</p>
+          <strong>{project.skills.join(" · ")}</strong>
+          {project.limitation && <p>{project.limitation}</p>}
+          <div className="bar">
+            {project.links.map((l) => (
+              <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
+                {l.label} ↗
+              </a>
+            ))}
+          </div>
+        </article>
+        <div className="bar">
+          <button onClick={() => move(-1)}>
+            <ChevronLeft size={16} />
+            Previous
+          </button>
+          <progress
+            value={(index % n) + 1}
+            max={n}
+            aria-label="Slide position"
+          />
+          <button onClick={() => move(1)}>
+            Next
+            <ChevronRight size={16} />
+          </button>
+        </div>
+      </dialog>
+    </div>
+  );
+}

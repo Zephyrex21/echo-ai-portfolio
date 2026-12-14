@@ -192,3 +192,65 @@
 .stageFocus strong {
   margin: 5px 0;
 }
+.showcase {
+  margin: 1rem 0;
+}
+.showcase .bar,
+.deck .bar,
+.discover .bar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.app dialog.deck {
+  width: min(90vw, 840px);
+  padding: clamp(16px, 4vw, 44px);
+  max-height: 90dvh;
+  overflow: auto;
+  text-align: left;
+}
+.deck > .bar {
+  justify-content: space-between;
+}
+.deck progress {
+  accent-color: #995ce9;
+  flex: 1;
+  min-width: 32px;
+}
+.slide {
+  padding: 24px 0;
+  overflow-wrap: anywhere;
+}
+.slide > svg {
+  display: block;
+  width: 100%;
+  height: clamp(80px, 18vh, 190px);
+  border-radius: 20px;
+  margin-bottom: 18px;
+  object-fit: cover;
+}
+.slide h2 {
+  font-size: clamp(24px, 4vw, 46px);
+  line-height: 1.1;
+  margin: 12px 0;
+}
+.slide p {
+  line-height: 1.6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slide {
+    animation: enterSlide 0.32s ease-out;
+  }
+}
+@keyframes enterSlide {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media print {
+  .showcase {
+    display: none !important;
+  }
+}
