@@ -1,0 +1,40 @@
+.app {
+  --curve: cubic-bezier(0.18, 0.8, 0.2, 1);
+  --radius: 24px;
+  --glass: color-mix(in srgb, var(--panel) 74%, transparent);
+  --ink: #19162d;
+  --muted: #534f69;
+  --accent: #7036c3;
+  --line: #3c285c22;
+  --shadow: 0 12px 32px -22px #30125454, inset 0 1px 1px #ffffff42;
+  --spectrum: linear-gradient(118deg, #6545e8, #aa38cf 52%, #ef6755);
+  font-optical-sizing: auto;
+}
+.app :is(h2, h3) {
+  text-wrap: balance;
+  letter-spacing: -0.035em;
+}
+.app :is(button, a, summary, input, textarea, select):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.app :is(.labPanel, .grid section, .practice, .reportCard, .composer, .sheet) {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.app .primary {
+  background: var(--spectrum);
+  color: white;
+}
+.app .chips button[aria-pressed="true"],
+.app .labTabs button[aria-pressed="true"] {
+  box-shadow: 0 4px 12px #2f19521c;
+}
+.app ::selection {
+  background: #ba8aff66;
+}
+@media (max-width: 600px) {
+  .app {
+    --radius: 19px;
+  }
+}
