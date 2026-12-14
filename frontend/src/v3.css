@@ -108,3 +108,34 @@
     display: none !important;
   }
 }
+.parseBox {
+  margin-top: 14px;
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--wash);
+}
+.parseBox summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--accent);
+}
+.parsed {
+  max-height: 280px;
+  overflow: auto;
+}
+.parsed > div {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  font-size: 13px;
+}
+.parsed input {
+  width: auto;
+  flex: none;
+}
+.parsed select {
+  margin-top: 8px;
+  padding: 5px;
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+}

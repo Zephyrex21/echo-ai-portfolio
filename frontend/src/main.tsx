@@ -1,3 +1,4 @@
+import { Description } from "./Description";
 import "./v3.css";
 import { Heading, Templates, Lines, Matches, type Drill } from "./Workspace";
 import { configureVoice, silence } from "./Speech";
@@ -1203,6 +1204,15 @@ function App() {
                   Try example
                 </button>
               </div>
+              {!jobState.startsWith("Reading") && (
+                <Description
+                  apply={(value) => {
+                    edit(value);
+                    show([]);
+                    notice("");
+                  }}
+                />
+              )}
               <Templates
                 disabled={!!jd || jobState.startsWith("Reading")}
                 set={edit}
