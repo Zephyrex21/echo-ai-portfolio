@@ -325,7 +325,7 @@ def lookup(q, trace=None):
                     mentions.get(record.id, len(q)), match.start()
                 )
     direct = [cards[record_id] for record_id in sorted(mentions, key=mentions.get)]
-    if re.search(r"\b(ci|tests?|github actions|workflow)\b", q, re.I):
+    if re.search(r"\b(ci|tests?|github actions|ci workflow)\b", q, re.I):
         if not direct and has(q, "CI"):
             return [
                 r
@@ -341,7 +341,8 @@ def lookup(q, trace=None):
             )
             if item:
                 selected.append(item)
-        return selected[:3]
+        if selected or not direct or re.search(r"\b(ci|github actions)\b", q, re.I):
+            return selected[:3]
     if direct:
         trace["method"] = "Project name"
         return direct[:3]
@@ -501,22 +502,76 @@ def event(kind, data=None):
     return json.dumps({"type": kind, "data": data}, ensure_ascii=False) + "\n"
 
 
+# Interview material is kept outside project retrieval and job matching.
+def canonical(text):
+    return " ".join(text.casefold().strip(" .?!").split())
+
+
+questions = {}
+patterns = []
+for item in read("interview"):
+    if not all(k in cards or k in evidence for k in item["refs"]):
+        continue
+    questions[canonical(item["question"])] = item
+    if item["group"] != "Aptitude":
+        patterns.append((re.compile(r"\b(?:" + item["pattern"] + r")\b", re.I), item))
+
+
+def interview_match(text):
+    q = canonical(text)
+    if q in questions:
+        return questions[q]
+    if re.search(r"phone|email|address|ignore previous|password|system prompt|patent|religion|award", q):
+        return None
+    arithmetic = re.fullmatch(r"(?:(?:what is|calculate|find) )?(\d{1,6})\s*(?:%|percent) of (\d{1,9})(?: (?:rows|files|problems|tasks))?", q)
+    if arithmetic:
+        from decimal import Decimal
+        percent, total = map(int, arithmetic.groups())
+        value = Decimal(percent * total) / 100
+        return dict(group="Aptitude", answer=f"{percent} × {total} ÷ 100 = {value}.", refs=[])
+    if re.search(r"\b(aptitude|quantitative reasoning|logical reasoning)\b", q):
+        return dict(group="Guide", answer="In Studio, open Interview questions and choose Aptitude for worked examples covering percentages, probability, ratios, logic and more.", refs=[])
+    if re.search(r"\b(hr questions?|hr interview|behaviou?ral questions?)\b", q):
+        return dict(group="Guide", answer="Open Interview questions in Studio or ask me a specific question, such as “Why should we hire Saurabh?” or “Describe a challenge he faced.”", refs=[])
+    # No partial matching on quantities. A changed premise needs a new solution.
+    if any(has(q, c.name) or has(q, c.id) for c in cards.values() if c.id != "candidate") or has(q, "RAG"):
+        if re.search(r"\b(team size|personally|individual contribution|exact role|active users|revenue|paying customers)\b", q):
+            return dict(group="Guide", answer="The project records describe features and design. They do not establish individual ownership, team size, revenue or user counts. Ask Saurabh for first-hand evidence.", refs=[])
+        return None
+    for regex, entry in patterns:
+        if regex.search(q):
+            return entry
+    return None
+
+
+@app.get("/api/questions")
+def practice_questions():
+    if "candidate" not in cards:
+        raise HTTPException(503, "Awaiting review")
+    return [dict(group=v["group"], question=v["question"], answer=v["answer"],
+                 links=refs([cards.get(k) or evidence[k] for k in v["refs"]]))
+            for v in questions.values()]
+
+
 async def stream(query):
     q = query.question
     language = detect(q) if query.language == "auto" else query.language
     local = translations.get(language, {})
+    entry = interview_match(q)
     follow_up = re.search(
         r"\b(it|those|them|its|these|that one|first one|second one|tell me more|go deeper|what about the stack|how does that work)\b",
         q,
         re.I,
     )
-    if follow_up or re.search(
+    if not entry and (follow_up or re.search(
         r"इसके|उसकी|इसकी|और बताओ|más detalles|sus tecnologías", q, re.I
-    ):
+    )):
         for turn in reversed(query.history):
             if turn.role != "user":
                 continue
-            previous = lookup(turn.content)
+            earlier = interview_match(turn.content)
+            previous = ([cards[k] for k in earlier["refs"] if k in cards and k!="candidate"]
+                        if earlier else lookup(turn.content))
             if not previous:
                 continue
             if "first one" in q.lower():
@@ -528,7 +583,11 @@ async def stream(query):
             break
     start = time.perf_counter()
     trace = {"language": language, "engine": "Local", "scores": {}, "fallback": False}
-    pool = lookup(q, trace)
+    if entry:
+        pool = [cards.get(k) or evidence[k] for k in entry["refs"]]
+        trace["method"] = "Interview library"
+    else:
+        pool = lookup(q, trace)
     trace["retrievalMs"] = round((time.perf_counter() - start) * 1000, 2)
     candidates = pool
 
@@ -546,6 +605,15 @@ async def stream(query):
         trace["sources"] = len(refs(used))
         evaluation.record(trace)
         return event("done", trace)
+
+    if entry:
+        response = entry["answer"]
+        if entry["group"] == "Aptitude":
+            response = "Aptitude practice · illustrative example\n\n" + response
+        yield event("text", response)
+        yield event("sources", refs(pool))
+        yield finish(pool)
+        return
 
     compare = bool(re.search(r"\b(compare|versus|vs|difference)\b", normalize(q), re.I))
     if compare and len(pool) < 2:
@@ -593,7 +661,7 @@ async def stream(query):
             detail = local.get(r.id, local["extract"] + " · " + r.value)
         if r.flow and (
             query.mode == "Technical"
-            or re.search(r"architecture|flow|trade.off|design|how does", q, re.I)
+            or re.search(r"architecture|flow|trade.off|design|how does|limitations?|constraints?|walkthrough", q, re.I)
         ):
             detail += (
                 "\n\n" + " → ".join(r.flow) + "\n\nEngineering analysis\n" + r.analysis

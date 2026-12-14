@@ -1,0 +1,431 @@
+[
+  {
+    "group": "Profile",
+    "question": "Tell me about yourself.",
+    "refs": [
+      "candidate",
+      "ai-data-analyst-agent",
+      "agentic-rag-assistant"
+    ],
+    "answer": "Saurabh Raj Shekhar is studying Computer Science and Data Science at NSUT in Delhi, with graduation expected in 2028. His AI Data Analyst Agent computes answers from CSV files. His Agentic RAG Assistant checks answers against retrieved passages.",
+    "pattern": "tell (?:me|us) about (?:yourself|himself)|introduce yourself|walk (?:me|us) through (?:your|his) (?:resume|cv|background)"
+  },
+  {
+    "group": "Profile",
+    "question": "Why should we hire Saurabh?",
+    "refs": [
+      "ai-data-analyst-agent",
+      "agentic-rag-assistant",
+      "cryptex-file-sharing"
+    ],
+    "answer": "For a role combining applied AI and web engineering, three examples are worth examining. The analyst runs validated code, the RAG assistant checks citations and Cryptex implements optional client-side encryption. Ask him to walk through a design choice in one of them.",
+    "pattern": "why (?:should|would) (?:we|i) (?:hire|select|choose)|why hire|what makes (?:him|you|saurabh) (?:unique|different|stand out)|what (?:can|would) (?:you|he) bring"
+  },
+  {
+    "group": "Profile",
+    "question": "What are his strongest skills?",
+    "refs": [
+      "candidate",
+      "ai-data-analyst-agent",
+      "vision-interpretability-studio"
+    ],
+    "answer": "The clearest evidence is in applied AI and browser engineering. He lists Python, SQL and TypeScript. Two projects demonstrate browser-side computation, one for analysing CSV data and one for exploring a vision model.",
+    "pattern": "strengths?|strongest skills?|what (?:are you|is he) good at"
+  },
+  {
+    "group": "Profile",
+    "question": "What is his biggest weakness?",
+    "refs": [
+      "pulselab-rough-fuzzy-ecg"
+    ],
+    "answer": "There is no confirmed personal weakness in the profile. A concrete improvement to discuss is PulseLab’s respiratory estimation, where the reported error was close to a median baseline. Ask what experiment he would try next.",
+    "pattern": "weakness(?:es)?|areas? (?:of|for) improvement|need to improve"
+  },
+  {
+    "group": "Profile",
+    "question": "Why AI and data science?",
+    "refs": [
+      "ai-data-analyst-agent",
+      "vision-interpretability-studio"
+    ],
+    "answer": "A recurring theme in Saurabh’s work is making model outputs inspectable. The analyst executes queries and the vision studio tests sensitivity by masking parts of an image. His personal motivation is best heard directly from him.",
+    "pattern": "why (?:did (?:he|you) choose )?(?:ai|machine learning|data science)|motivates? (?:you|him|saurabh)|passionate about"
+  },
+  {
+    "group": "Profile",
+    "question": "What are his career goals?",
+    "refs": [
+      "candidate",
+      "agentic-rag-assistant",
+      "urban-heat-mitigation"
+    ],
+    "answer": "Applied AI and data science are the strongest themes in the portfolio. Agentic retrieval and heat modelling are good examples. A specific five-year plan is not documented.",
+    "pattern": "career (?:goals?|objectives?|aspirations?)|five years|5 years|long.term goals?|short.term goals?|target roles?"
+  },
+  {
+    "group": "Profile",
+    "question": "What is his biggest achievement?",
+    "refs": [
+      "dsa",
+      "ai-data-analyst-agent"
+    ],
+    "answer": "Saurabh has solved 450+ coding problems and has a working example of browser-based data analysis in his portfolio. He has not identified a personal favourite achievement.",
+    "pattern": "greatest achievement|biggest (?:achievement|accomplishment)|proudest|most proud"
+  },
+  {
+    "group": "Profile",
+    "question": "How does he approach problem solving?",
+    "refs": [
+      "dsa",
+      "routelab-network-routing-simulator"
+    ],
+    "answer": "His Codolio record shows 450+ solved problems. RouteLab makes a useful discussion example, breaking routing into network setup, algorithm updates and path inspection.",
+    "pattern": "approach (?:to )?problem solving|solve complex problems|break down (?:a )?problem"
+  },
+  {
+    "group": "Profile",
+    "question": "What is his educational background?",
+    "refs": [
+      "candidate",
+      "cgpa"
+    ],
+    "answer": "Saurabh is pursuing a B.Tech in Computer Science and Data Science at Netaji Subhas University of Technology, Delhi. His programme runs from 2024 to 2028 and his confirmed CGPA is 7.36/10.",
+    "pattern": "educational background|academic background|graduation year|when (?:will|does) (?:he|saurabh|you) graduate"
+  },
+  {
+    "group": "Profile",
+    "question": "What languages does he program in?",
+    "refs": [
+      "candidate",
+      "ai-data-analyst-agent"
+    ],
+    "answer": "His profile lists C++, Python, JavaScript, TypeScript and SQL. The analyst project connects a TypeScript interface to SQL and Python execution.",
+    "pattern": "programming languages?|languages? (?:can|does) (?:you|he) (?:code|program)"
+  },
+  {
+    "group": "Behaviour",
+    "question": "Describe a challenge he faced.",
+    "refs": [
+      "agentic-rag-assistant"
+    ],
+    "answer": "One documented design challenge is retrieving precise identifiers as well as conceptual matches. The RAG assistant combines keyword and vector rankings before reranking. This illustrates the design without attributing undocumented individual contributions.",
+    "pattern": "biggest challenge|challenging project|difficult (?:problem|challenge)|challenge (?:you|he) faced"
+  },
+  {
+    "group": "Behaviour",
+    "question": "Tell me about a failure.",
+    "refs": [
+      "pulselab-rough-fuzzy-ecg"
+    ],
+    "answer": "PulseLab reports respiratory error close to a simple median baseline. That is a limited result worth discussing. A personal failure story and what Saurabh learned from it have not been recorded.",
+    "pattern": "failure|mistake (?:you|he) made|time (?:you|he) failed|setback"
+  },
+  {
+    "group": "Behaviour",
+    "question": "How does he handle disagreements?",
+    "refs": [],
+    "answer": "There is no verified account of a team disagreement. Ask Saurabh what each person proposed, how they decided and what changed afterward.",
+    "pattern": "conflict|disagree(?:ment)?|difficult teammate"
+  },
+  {
+    "group": "Behaviour",
+    "question": "How does he work in a team?",
+    "refs": [],
+    "answer": "A repository alone cannot establish a team role. Ask for a specific collaboration, his contribution, the review process and a shared outcome.",
+    "pattern": "teamwork|team player|collaborat(?:e|ion)|work (?:with|in) a team"
+  },
+  {
+    "group": "Behaviour",
+    "question": "Has he led a team?",
+    "refs": [],
+    "answer": "A formal leadership role is not documented here. Ask him to distinguish a decision he owned from work the team shared.",
+    "pattern": "leadership|led a team|lead a team|team leader"
+  },
+  {
+    "group": "Behaviour",
+    "question": "How does he manage deadlines?",
+    "refs": [],
+    "answer": "No personal deadline example is documented. Ask about competing commitments, the work he deferred and how he communicated the decision.",
+    "pattern": "deadlines?|time management|prioriti[sz]e|under pressure|manage stress|multitask"
+  },
+  {
+    "group": "Behaviour",
+    "question": "How does he take feedback?",
+    "refs": [],
+    "answer": "There is no verified feedback story. A useful follow-up is to ask for a review comment, the change he made and how he checked the result.",
+    "pattern": "criticism|receive feedback|handle feedback|take feedback"
+  },
+  {
+    "group": "Behaviour",
+    "question": "How does he learn new technologies?",
+    "refs": [
+      "candidate",
+      "vision-interpretability-studio"
+    ],
+    "answer": "His projects span Python, TypeScript and browser inference. Vision Interpretability Studio uses both ONNX Runtime Web and TensorFlow.js. A specific learning routine or timeline is not documented.",
+    "pattern": "learn (?:a )?new|adaptability|adapt to change|quick learner"
+  },
+  {
+    "group": "Behaviour",
+    "question": "Give an example of initiative.",
+    "refs": [
+      "github-contribution-radar"
+    ],
+    "answer": "UpStream addresses the difficulty of finding suitable open-source issues by matching skills and tracking contributions. Ask Saurabh what prompted the idea and which part he took responsibility for.",
+    "pattern": "initiative|go beyond|self.starter"
+  },
+  {
+    "group": "Behaviour",
+    "question": "How would he explain AI to a nontechnical person?",
+    "refs": [
+      "agentic-rag-assistant"
+    ],
+    "answer": "A useful analogy for his retrieval assistant is an open-book exam. It finds relevant passages, writes a response and checks the citations. A source link still needs review.",
+    "pattern": "non.?technical|explain ai simply"
+  },
+  {
+    "group": "Behaviour",
+    "question": "What shows attention to quality?",
+    "refs": [
+      "ai-data-analyst-agent",
+      "agentic-rag-assistant"
+    ],
+    "answer": "Two checks appear in the portfolio. The analyst validates generated queries against the CSV schema and the retrieval assistant checks citation support. Neither check guarantees correctness for every input.",
+    "pattern": "quality assurance|ensure quality|code quality|attention to detail"
+  },
+  {
+    "group": "Role fit",
+    "question": "Why this company?",
+    "refs": [],
+    "answer": "Company-specific motivation needs Saurabh’s input. In Job Intelligence, map the actual posting to his projects first, then ask which part of the work interests him.",
+    "pattern": "why (?:our|this) (?:company|organization|organisation)|why (?:do you want to )?join us"
+  },
+  {
+    "group": "Role fit",
+    "question": "What makes him suitable for an AI engineering role?",
+    "refs": [
+      "agentic-rag-assistant",
+      "vision-interpretability-studio"
+    ],
+    "answer": "The retrieval assistant demonstrates tool selection, hybrid search and citation checks. The vision studio adds browser inference and explanations. Production scale and business impact are unverified.",
+    "pattern": "fit for (?:an? )?(?:ai|ml)|suitable for (?:an? )?(?:ai|ml)|ai engineer role"
+  },
+  {
+    "group": "Role fit",
+    "question": "How does his work fit a data science role?",
+    "refs": [
+      "urban-heat-mitigation",
+      "pulselab-rough-fuzzy-ecg"
+    ],
+    "answer": "HeatWatch uses XGBoost and SHAP across 20 cities. PulseLab separates patients during evaluation and compares against a baseline. The projects offer concrete questions about generalisation and validation.",
+    "pattern": "fit (?:for )?(?:a )?data scien|data scientist role"
+  },
+  {
+    "group": "Role fit",
+    "question": "How does his work fit full-stack development?",
+    "refs": [
+      "cryptex-file-sharing",
+      "mind-forge"
+    ],
+    "answer": "Cryptex combines file visibility, storage and optional encryption. MindForge connects a React journal with a Node.js and MongoDB backend and generates reflections from entries.",
+    "pattern": "fit (?:for )?(?:a )?full.stack|full.stack (?:developer|engineer) role"
+  },
+  {
+    "group": "Role fit",
+    "question": "What was his individual contribution?",
+    "refs": [],
+    "answer": "The portfolio describes project capabilities. It does not verify ownership of every component or team size. Ask Saurabh for a specific change and its commit or review.",
+    "pattern": "individual contribution|exact role|personally (?:build|implement)|what did (?:he|you) own|team size"
+  },
+  {
+    "group": "Role fit",
+    "question": "What are his salary expectations?",
+    "refs": [],
+    "answer": "No compensation figure is confirmed. Ask Saurabh directly about the role, hours and compensation.",
+    "pattern": "salary expectations?|expected (?:ctc|salary|stipend)|compensation expectations?"
+  },
+  {
+    "group": "Role fit",
+    "question": "When can he join?",
+    "refs": [],
+    "answer": "A current start date and notice period are not confirmed in this public portfolio. Please check directly with Saurabh.",
+    "pattern": "when can (?:you|he|saurabh) (?:join|start)|notice period|available to start"
+  },
+  {
+    "group": "Role fit",
+    "question": "Is he open to relocation?",
+    "refs": [],
+    "answer": "Work location and schedule depend on the opportunity. Confirm them directly with Saurabh before making plans.",
+    "pattern": "relocat(?:e|ion)|work remotely|night shifts?"
+  },
+  {
+    "group": "Role fit",
+    "question": "What experience does he have outside projects?",
+    "refs": [],
+    "answer": "This profile documents academic and portfolio work. It does not establish a verified employment history or a number of professional years.",
+    "pattern": "work experience|previous (?:job|employer)|internship experience|professional experience"
+  },
+  {
+    "group": "Role fit",
+    "question": "What questions could he ask an interviewer?",
+    "refs": [],
+    "answer": "Suggested questions for practice include “Which decisions would I own in the first month?” and “How does the team evaluate whether an AI feature is reliable?”",
+    "pattern": "questions for (?:me|us)|ask the interviewer"
+  },
+  {
+    "group": "Aptitude",
+    "question": "What is 20% of 450 coding problems?",
+    "refs": [
+      "dsa"
+    ],
+    "answer": "Practice example using 450 as a round number. Multiply 450 by 20 and divide by 100 to get 90. This is not a measured breakdown of his submissions."
+  },
+  {
+    "group": "Aptitude",
+    "question": "A CSV has 1,200 rows and 15% are invalid. How many remain?",
+    "refs": [
+      "ai-data-analyst-agent"
+    ],
+    "answer": "15% of 1,200 is 180. Subtract 180 invalid rows from 1,200 to keep 1,020 rows."
+  },
+  {
+    "group": "Aptitude",
+    "question": "A query falls from 800 ms to 500 ms. What is the percentage decrease?",
+    "refs": [
+      "ai-data-analyst-agent"
+    ],
+    "answer": "The saving is 300 ms. Divide by the original 800 ms and multiply by 100. The decrease is 37.5%."
+  },
+  {
+    "group": "Aptitude",
+    "question": "A search retrieves 10 passages and 7 are relevant. What is precision?",
+    "refs": [
+      "agentic-rag-assistant"
+    ],
+    "answer": "Precision is relevant retrieved passages divided by all retrieved passages. Here 7 / 10 gives 70%. Recall would also require the total number of relevant passages."
+  },
+  {
+    "group": "Aptitude",
+    "question": "What is the mean latency of 100, 140 and 180 ms?",
+    "refs": [
+      "agentic-rag-assistant"
+    ],
+    "answer": "Add the three measurements to obtain 420 ms and divide by 3. The arithmetic mean is 140 ms."
+  },
+  {
+    "group": "Aptitude",
+    "question": "How many pairs can you form from 5 routers?",
+    "refs": [
+      "routelab-network-routing-simulator"
+    ],
+    "answer": "Choose the first router in 5 ways and the second in 4. Each unordered pair appears twice. Divide 20 by 2 to get 10 pairs."
+  },
+  {
+    "group": "Aptitude",
+    "question": "What comes next in 2, 6, 12, 20, 30?",
+    "refs": [],
+    "answer": "The differences are 4, 6, 8 and 10. Continuing with 12 gives 42. This pattern follows n times (n + 1)."
+  },
+  {
+    "group": "Aptitude",
+    "question": "Two independent services each succeed 90% of the time. What is the probability both succeed?",
+    "refs": [
+      "kaira-ai-agent"
+    ],
+    "answer": "Independence permits multiplication. 0.9 × 0.9 = 0.81, so both succeed with probability 81%."
+  },
+  {
+    "group": "Aptitude",
+    "question": "If 3 workers process 60 files in 4 minutes, how long do 5 workers need?",
+    "refs": [
+      "cryptex-file-sharing"
+    ],
+    "answer": "With equal rates and no overhead, the batch takes 12 worker-minutes. Divide by 5 for 2.4 minutes, or 2 minutes and 24 seconds."
+  },
+  {
+    "group": "Aptitude",
+    "question": "What is the smaller angle between clock hands at 3.30?",
+    "refs": [],
+    "answer": "At half past three the minute hand is at 180 degrees and the hour hand has moved to 105 degrees. Their difference is 75 degrees."
+  },
+  {
+    "group": "Aptitude",
+    "question": "Split 120 tasks in a ratio of 2 to 3. How many does each group receive?",
+    "refs": [
+      "task-scheduler-visualizer"
+    ],
+    "answer": "There are five equal shares. Each share contains 24 tasks, so the groups receive 48 and 72 tasks."
+  },
+  {
+    "group": "Aptitude",
+    "question": "If every DFA is an NFA, must every NFA be a DFA?",
+    "refs": [
+      "automata-visualizer"
+    ],
+    "answer": "No. A deterministic automaton is a special case. An NFA can allow several transitions for one state and input symbol, though it has an equivalent DFA."
+  },
+  {
+    "group": "Role fit",
+    "question": "How would he contribute in his first 90 days?",
+    "refs": [
+      "agentic-rag-assistant"
+    ],
+    "answer": "A possible plan for a retrieval role is to reproduce the existing evaluation, inspect missed searches and test one ranking change. This is a suggested plan based on his RAG work, not a commitment.",
+    "pattern": "first (?:30|60|90) days|first three months"
+  },
+  {
+    "group": "Behaviour",
+    "question": "How would he balance speed and accuracy?",
+    "refs": [
+      "agentic-rag-assistant"
+    ],
+    "answer": "Reranking and citation verification add work to each answer. A practical interview exercise is to compare retrieval relevance and response time with each step enabled and disabled. No speedup is claimed.",
+    "pattern": "balance (?:speed|latency) (?:and|with) (?:accuracy|quality)"
+  },
+  {
+    "group": "Behaviour",
+    "question": "What is an example of ethical judgement in AI?",
+    "refs": [
+      "mind-forge",
+      "pulselab-rough-fuzzy-ecg"
+    ],
+    "answer": "MindForge limits its scope to journaling and reflections. PulseLab reports its research limitations. These are examples of setting appropriate expectations for wellness and research software.",
+    "pattern": "ethical (?:judgement|judgment|ai)|responsible ai|ai ethics"
+  },
+  {
+    "group": "Behaviour",
+    "question": "How would he debug a wrong answer?",
+    "refs": [
+      "ai-data-analyst-agent"
+    ],
+    "answer": "For an analyst query, inspect the column names and types, check the generated SQL and compare a small result with a hand calculation. This is a suggested debugging exercise based on the documented workflow.",
+    "pattern": "debug (?:a |an )?(?:wrong|incorrect)|debugging approach"
+  },
+  {
+    "group": "Role fit",
+    "question": "What type of work environment does he prefer?",
+    "refs": [],
+    "answer": "His preferred management style is not documented. Ask about the amount of mentoring, independent work and review cadence that suits him.",
+    "pattern": "work environment|ideal manager|management style|company culture"
+  },
+  {
+    "group": "Profile",
+    "question": "What is his graduation timeline and CGPA?",
+    "refs": [
+      "candidate",
+      "cgpa"
+    ],
+    "answer": "Saurabh is in the 2024–2028 B.Tech cohort at NSUT. His expected graduation is in 2028 and the confirmed CGPA is 7.36/10.",
+    "pattern": "graduation timeline and cgpa"
+  },
+  {
+    "group": "Role fit",
+    "question": "How does he keep user data private?",
+    "refs": [
+      "cryptex-file-sharing",
+      "ai-data-analyst-agent"
+    ],
+    "answer": "Cryptex offers optional in-browser encryption for file content and metadata. The analyst executes computations in the browser. Questions can still be sent to a model provider, so visitors should avoid placing private data in a prompt.",
+    "pattern": "data privacy|protect user data|keep user data private"
+  }
+]

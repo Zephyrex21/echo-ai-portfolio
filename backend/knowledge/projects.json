@@ -2,7 +2,7 @@
   {
     "id": "ai-data-analyst-agent",
     "name": "AI Data Analyst Agent",
-    "value": "Turns CSV questions into SQL, Python or a narrative based on computed statistics. DuckDB-WASM handles SQL and Pyodide runs Python in a browser worker. The README documents five LLM providers and bounded retries for generated code.",
+    "value": "Turns CSV questions into SQL, Python or a narrative based on computed statistics. DuckDB-WASM handles SQL and Pyodide runs Python in a browser worker. The README documents five LLM providers and bounded retries for generated code. Schema questions can use a template without a model call. For computation, the app checks generated queries against the CSV schema before running them locally.",
     "skills": [
       "React",
       "TypeScript",
@@ -39,7 +39,7 @@
   {
     "id": "agentic-rag-assistant",
     "name": "Agentic RAG Assistant",
-    "value": "A tool-calling RAG assistant that combines keyword and vector retrieval using reciprocal rank fusion, reranks passages and checks answer support against citations. The generation code uses Groq with optional Mistral fallback.",
+    "value": "A tool-calling RAG assistant that combines keyword and vector retrieval using reciprocal rank fusion, reranks passages and checks answer support against citations. The generation code uses Groq with optional Mistral fallback. A planner chooses whether to search again. Pinecone retrieves semantic matches while PostgreSQL full-text search finds exact terms such as product codes.",
     "skills": [
       "RAG",
       "React",
@@ -81,7 +81,7 @@
   {
     "id": "cryptex-file-sharing",
     "name": "Cryptex",
-    "value": "A token-based file-sharing app with public and private visibility controls, optional end-to-end encryption and support for MongoDB and Supabase storage. Upload limits and optional known-hash screening help control abuse.",
+    "value": "A token-based file-sharing app with public and private visibility controls, optional end-to-end encryption and support for MongoDB and Supabase storage. Upload limits and optional known-hash screening help control abuse. With encryption enabled, the Web Crypto API protects the file, filename and MIME type separately using AES-256-GCM and fresh initialization vectors.",
     "skills": [
       "Node.js",
       "Express",
@@ -114,7 +114,7 @@
   {
     "id": "vision-interpretability-studio",
     "name": "Vision Interpretability Studio",
-    "value": "Explores ResNet-18 predictions in the browser using Grad-CAM and occlusion. TensorFlow.js supports gradient-based views alongside ONNX inference.",
+    "value": "Explores ResNet-18 predictions in the browser using Grad-CAM and occlusion. TensorFlow.js supports gradient-based views alongside ONNX inference. The six views include filter inspection and a confidence-drop experiment. Occlusion hides part of the image and measures how much the prediction changes.",
     "skills": [
       "PyTorch",
       "ONNX Runtime Web",
@@ -127,12 +127,20 @@
       "vision-interpretability-studio"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Image input",
+      "ResNet-18 inference",
+      "Inspect filters",
+      "Mask regions",
+      "Compare confidence"
+    ],
+    "analysis": "Masking regions works without gradients but takes repeated inference. A highlighted region is a clue about sensitivity, not proof of causation."
   },
   {
     "id": "urban-heat-mitigation",
     "name": "HeatWatch India",
-    "value": "Models urban heat across 20 Indian cities with XGBoost. SHAP explains feature contributions and the map simulates cooling scenarios. The résumé describes a hackathon submission.",
+    "value": "Models urban heat across 20 Indian cities with XGBoost. SHAP explains feature contributions and the map simulates cooling scenarios. The résumé describes a hackathon submission. The map shows land-surface temperature and hotspot tiers by grid cell. Visitors can model changes in tree cover and roof reflectivity.",
     "skills": [
       "Python",
       "FastAPI",
@@ -147,12 +155,19 @@
       "cv"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "City grid",
+      "Heat prediction",
+      "SHAP attribution",
+      "Cooling scenario"
+    ],
+    "analysis": "Simulated effects depend on the model and its inputs. Verifying cooling in the field would require independent measurements."
   },
   {
     "id": "context-engineering-toolkit",
     "name": "Context Engineering Toolkit",
-    "value": "Selects, compresses and summarizes context for language models, with tools to evaluate the result.",
+    "value": "Selects, compresses and summarizes context for language models, with tools to evaluate the result. Embedding-based selection uses maximal marginal relevance to balance relevance and redundancy. The interface tracks token counts through extractive compression and summarization.",
     "skills": [
       "React",
       "Node.js",
@@ -163,12 +178,20 @@
       "context-engineering-toolkit"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Source chunks",
+      "MMR selection",
+      "Compression",
+      "Summary",
+      "Evaluation"
+    ],
+    "analysis": "A smaller prompt may lose a crucial detail. Compare token savings with whether the original evidence still supports an answer."
   },
   {
     "id": "kaira-ai-agent",
     "name": "KAIRA",
-    "value": "Connects Gemini Live to a desktop voice assistant with persistent memory and tools for Windows. The project is under development.",
+    "value": "Connects Gemini Live to a desktop voice assistant with persistent memory and tools for Windows. The project is under development. A React and Electron interface connects to a Node.js orchestration layer. Gemini function calls route structured actions to a local Python agent built with FastAPI.",
     "skills": [
       "Gemini",
       "Electron",
@@ -179,12 +202,20 @@
       "kaira-ai-agent"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Voice input",
+      "Gemini Live",
+      "Tool selection",
+      "Local agent",
+      "Desktop action"
+    ],
+    "analysis": "Local tools have permissions that ordinary chat does not need. Review consent, failure handling and the scope of each action."
   },
   {
     "id": "pulselab-rough-fuzzy-ecg",
     "name": "PulseLab",
-    "value": "Studies ECG and respiratory signals using rough sets and fuzzy logic with patient-disjoint evaluation. Respiratory error was close to the median baseline. This academic prototype lacks clinical validation.",
+    "value": "Studies ECG and respiratory signals using rough sets and fuzzy logic with patient-disjoint evaluation. Respiratory error was close to the median baseline. This academic prototype lacks clinical validation. Separate Python pipelines use MIT-BIH for arrhythmia research and BIDMC recordings for respiratory analysis. The browser displays results from the engines.",
     "skills": [
       "Python",
       "fuzzy logic",
@@ -194,12 +225,20 @@
       "pulselab-rough-fuzzy-ecg"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Signal records",
+      "Feature extraction",
+      "Rough sets",
+      "Fuzzy inference",
+      "Patient-level evaluation"
+    ],
+    "analysis": "Keeping patients separate across splits reduces leakage. The respiratory baseline is essential when interpreting error."
   },
   {
     "id": "mind-forge",
     "name": "MindForge",
-    "value": "Pairs wellness journals with trend insights and grounded reflections. It is a journaling tool with no clinical claims.",
+    "value": "Pairs wellness journals with trend insights and grounded reflections. It is a journaling tool with no clinical claims. A check-in records mood, energy, sleep and notes. Gemini uses the entry to generate a short reflection while the trend view shows changes over time.",
     "skills": [
       "MongoDB",
       "Express",
@@ -210,12 +249,19 @@
       "mind-forge"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Check-in",
+      "Journal entry",
+      "Grounded reflection",
+      "Trend review"
+    ],
+    "analysis": "Self-reports can reveal patterns but cannot establish a diagnosis or the causes of a mood change."
   },
   {
     "id": "chatsite-ai",
     "name": "ChatSite",
-    "value": "Answers questions using content retrieved from a supplied website.",
+    "value": "Answers questions using content retrieved from a supplied website. The user supplies a page URL and asks questions against its contents. The Next.js application streams answers and uses Prisma with PostgreSQL.",
     "skills": [
       "Next.js",
       "TypeScript",
@@ -226,12 +272,20 @@
       "chatsite-ai"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Page URL",
+      "Page content",
+      "Question",
+      "Relevant context",
+      "Streamed answer"
+    ],
+    "analysis": "The available page limits answer coverage. An incomplete extraction can leave a relevant passage out of reach."
   },
   {
     "id": "github-contribution-radar",
     "name": "UpStream",
-    "value": "Helps developers find open-source contribution opportunities by matching issues to skills.",
+    "value": "Helps developers find open-source contribution opportunities by matching issues to skills. UpStream uses language, labels and activity to search GitHub issues. A rules-based score compares opportunities with preferences and a tracker follows contribution status.",
     "skills": [
       "React",
       "Vite",
@@ -242,12 +296,19 @@
       "github-contribution-radar"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Skill preferences",
+      "Issue search",
+      "Rule scoring",
+      "Contribution tracker"
+    ],
+    "analysis": "A useful ranking still needs a human check for scope, maintainer availability and stale labels."
   },
   {
     "id": "smart-city-fuzzy-platform",
     "name": "Smart City Fuzzy Platform",
-    "value": "Compares Mamdani, Sugeno and Tsukamoto inference across six urban decision problems.",
+    "value": "Compares Mamdani, Sugeno and Tsukamoto inference across six urban decision problems. It gives Mamdani, zero-order Sugeno and Tsukamoto the same inputs. In traffic management, density, average speed and queue length inform congestion control priority.",
     "skills": [
       "Python",
       "FastAPI",
@@ -258,12 +319,19 @@
       "smart-city-fuzzy-platform"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Input variables",
+      "Fuzzy rules",
+      "Three inference models",
+      "Compare outputs"
+    ],
+    "analysis": "Holding inputs constant makes differences visible. Agreement between models alone cannot establish real-world accuracy."
   },
   {
     "id": "routelab-network-routing-simulator",
     "name": "RouteLab",
-    "value": "Visualizes how distance vector and link state algorithms compute routes in a network.",
+    "value": "Visualizes how distance vector and link state algorithms compute routes in a network. Distance vector uses synchronous Bellman-Ford updates between neighbours. Link state floods advertisements and runs Dijkstra at each router. Lab configurations can be exported as JSON.",
     "skills": [
       "React",
       "TypeScript",
@@ -273,12 +341,20 @@
       "routelab-network-routing-simulator"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Network graph",
+      "Routing method",
+      "Exchange updates",
+      "Compute paths",
+      "Inspect routes"
+    ],
+    "analysis": "Vector messages and link-state advertisements count different work. Compare path costs separately from protocol overhead."
   },
   {
     "id": "cadence-hospital-scheduling",
     "name": "Cadence",
-    "value": "Models priority-aware hospital scheduling when patients compete for limited resources.",
+    "value": "Models priority-aware hospital scheduling when patients compete for limited resources. Cadence models walk-in interruptions, queue wait estimates and doctor consultation status. It uses fictitious demo data and relies on recorded triage inputs.",
     "skills": [
       "React",
       "TypeScript",
@@ -290,12 +366,19 @@
       "cadence-hospital-scheduling"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Appointment request",
+      "Resource checks",
+      "Priority queue",
+      "Consultation status"
+    ],
+    "analysis": "Priority changes can extend other waits. This scheduling demonstration makes no diagnostic decisions."
   },
   {
     "id": "dev-tools-suite",
     "name": "DevKit",
-    "value": "Brings JSON, encoding and token utilities into a single developer workspace.",
+    "value": "Brings JSON, encoding and token utilities into a single developer workspace. DevKit groups 30 client-side utilities including JSON formatting, JWT inspection and encoding in one workspace.",
     "skills": [
       "JSON",
       "JWT"
@@ -304,12 +387,19 @@
       "dev-tools-suite"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Choose tool",
+      "Enter content",
+      "Local transformation",
+      "Review output"
+    ],
+    "analysis": "Decoding a token only displays its contents. Signature verification is a separate operation."
   },
   {
     "id": "git-scope",
     "name": "GitScope",
-    "value": "Provides a web interface for exploring GitHub profiles.",
+    "value": "Provides a web interface for exploring GitHub profiles. A username search opens a responsive profile with dynamic statistics, social links and light and dark themes.",
     "skills": [
       "HTML",
       "CSS",
@@ -319,12 +409,19 @@
       "git-scope"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Username",
+      "Profile search",
+      "Statistics",
+      "Profile view"
+    ],
+    "analysis": "A public profile can omit private work. Activity counts alone cannot establish engineering quality."
   },
   {
     "id": "cors-toolkit",
     "name": "AllowOrigin",
-    "value": "Translates a CORS error into framework-specific configuration guidance.",
+    "value": "Translates a CORS error into framework-specific configuration guidance. AllowOrigin reads a pasted browser error, identifies the origin and produces framework-specific guidance for credentials and preflight requests. Processing is client-side.",
     "skills": [
       "React",
       "Vite"
@@ -333,12 +430,19 @@
       "cors-toolkit"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Console error",
+      "Origin and context",
+      "Framework selection",
+      "Configuration guidance"
+    ],
+    "analysis": "Suggested settings require review against the intended access policy and a browser test in the target environment."
   },
   {
     "id": "rbt-visualizer",
     "name": "Red-Black Tree Visualizer",
-    "value": "Visualizes red-black trees in the browser.",
+    "value": "Visualizes red-black trees in the browser. The insertion view illustrates how recolouring and tree rotations restore balance as new keys arrive.",
     "skills": [
       "HTML",
       "CSS",
@@ -348,12 +452,19 @@
       "rbt-visualizer"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Insert key",
+      "Inspect colours",
+      "Recolour or rotate",
+      "Updated tree"
+    ],
+    "analysis": "A rotation changes the tree shape while preserving key order. A useful check is to inspect the in-order traversal."
   },
   {
     "id": "task-scheduler-visualizer",
     "name": "Task Scheduler Visualizer",
-    "value": "Simulates CPU scheduling algorithms in an interactive web view.",
+    "value": "Simulates CPU scheduling algorithms in an interactive web view. FCFS, shortest job first, round robin and priority scheduling can be inspected through an animated Gantt chart and average waiting time.",
     "skills": [
       "HTML",
       "CSS",
@@ -363,12 +474,19 @@
       "task-scheduler-visualizer"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Process list",
+      "Policy selection",
+      "CPU timeline",
+      "Waiting time"
+    ],
+    "analysis": "Using one workload across policies isolates their effects. A low mean wait can conceal a long wait for one process."
   },
   {
     "id": "automata-visualizer",
     "name": "Automata Lab",
-    "value": "Lets students design and simulate finite automata including DFAs and NFAs.",
+    "value": "Lets students design and simulate finite automata including DFAs and NFAs. The lab lets students step through a string on a finite-state machine and inspect how each input symbol changes the state.",
     "skills": [
       "HTML",
       "CSS",
@@ -378,12 +496,19 @@
       "automata-visualizer"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Define states",
+      "Draw transitions",
+      "Read symbols",
+      "Check acceptance"
+    ],
+    "analysis": "A DFA follows one transition per symbol. For an NFA, the set of possible states can grow as input is consumed."
   },
   {
     "id": "cfg-studio",
     "name": "CFG Studio",
-    "value": "Provides an interactive editor for exploring context-free grammars.",
+    "value": "Provides an interactive editor for exploring context-free grammars. The editor accepts multiple production-rule formats, validates grammar syntax and uses an Earley parser. It also illustrates leftmost and rightmost derivations.",
     "skills": [
       "JavaScript"
     ],
@@ -391,12 +516,19 @@
       "cfg-studio"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Grammar rules",
+      "Validation",
+      "Earley parsing",
+      "Inspect derivations"
+    ],
+    "analysis": "A successful parse shows that an input belongs to the language. It does not establish that the grammar is unambiguous."
   },
   {
     "id": "csp-playground",
     "name": "CSP Playground",
-    "value": "Shows how constraint solvers tackle puzzles such as N-Queens.",
+    "value": "Shows how constraint solvers tackle puzzles such as N-Queens. The browser tools include Sudoku backtracking, an N-Queens visualizer and a timetable generator. The underlying concepts are variables, domains and constraints.",
     "skills": [
       "HTML",
       "CSS",
@@ -406,12 +538,20 @@
       "csp-playground"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Define variables",
+      "Set domains",
+      "Check constraints",
+      "Backtrack",
+      "Inspect solution"
+    ],
+    "analysis": "Backtracking can eliminate invalid partial assignments early. The order of the choices affects the search effort."
   },
   {
     "id": "rosea-product-landing",
     "name": "Roséa",
-    "value": "Uses scroll-driven animation for a rose milk product page.",
+    "value": "Uses scroll-driven animation for a rose milk product page. GSAP coordinates a canvas animation using 240 bottle-rotation frames. A loader reports preload progress. The experience is frontend-only.",
     "skills": [
       "React",
       "TypeScript",
@@ -423,12 +563,19 @@
       "rosea-product-landing"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Preload frames",
+      "Scroll position",
+      "Frame selection",
+      "Canvas drawing"
+    ],
+    "analysis": "Preloading helps smooth playback but increases startup bandwidth and memory use."
   },
   {
     "id": "aethera-sanctuary",
     "name": "Aethera Sanctuary",
-    "value": "Presents a browsable collection of rare flowers.",
+    "value": "Presents a browsable collection of rare flowers. The collection presents 30 unusual flowers, including ghost orchids and corpse flowers. An Express API supplies the stories for the React interface.",
     "skills": [
       "React",
       "Vite",
@@ -439,6 +586,13 @@
       "aethera-sanctuary"
     ],
     "status": "approved",
-    "limitation": "Source-reported project. Runtime and individual contributions unverified."
+    "limitation": "Source-reported project. Runtime and individual contributions unverified.",
+    "flow": [
+      "Flower collection",
+      "API response",
+      "Gallery",
+      "Species story"
+    ],
+    "analysis": "Detailed imagery supports exploration but adds loading cost. The collection is curated rather than a botanical census."
   }
 ]
