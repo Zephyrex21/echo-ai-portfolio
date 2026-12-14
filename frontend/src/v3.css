@@ -139,3 +139,19 @@
   background: var(--panel);
   color: var(--ink);
 }
+.cues {
+  margin: 12px 0;
+  padding: 14px;
+  background: var(--wash);
+  border-radius: 16px;
+}
+.cues > div {
+  display: grid;
+  grid-template-columns: 85px 1fr;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+.cues span {
+  color: var(--muted);
+}
