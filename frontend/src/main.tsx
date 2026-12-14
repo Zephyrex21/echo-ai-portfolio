@@ -273,7 +273,7 @@ function App() {
           connected = true;
           publish(health.review === false);
           clearTimeout(warming);
-          configureVoice(health.neuralVoice === true);
+          configureVoice(health.speechProvider === "sarvam");
           setStatus(health.engine === "Local" ? "Local search" : "Groq");
           setReady(true);
         }

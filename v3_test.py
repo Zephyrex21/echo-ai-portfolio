@@ -94,7 +94,7 @@ with sync_playwright() as pw:
         pause(){ window.paused = true }
     }""")
     p.route("**/health", lambda r: r.fulfill(json={"ready": True, "engine":"Local",
-                                                   "review":False, "neuralVoice":True}))
+                                                   "review":False, "speechProvider":"sarvam"}))
     requests = []
     def speak(r):
         requests.append(r.request.post_data_json)
@@ -104,13 +104,20 @@ with sync_playwright() as pw:
     p.wait_for_selector("text=Local search")
     click("Studio")
     p.locator(".voicePrefs summary").click()
-    p.get_by_label("Use Neerja").check()
+    p.get_by_label("Use Ishita").check()
     assert not requests
-    click("Preview Neerja")
+    click("Preview English")
     p.wait_for_function("window.played")
     assert len(requests)==1 and "Saurabh" in requests[0]["text"]
     click("Stop voice")
     p.wait_for_function("window.paused")
+    assert requests[0]["language"]=="en-IN"
+    p.evaluate("window.played=false")
+    click("Preview Hindi")
+    p.wait_for_function("document.querySelector('.voicePrefs').innerText.includes('Stop voice')")
+    p.wait_for_function("window.played")
+    assert len(requests)==2 and requests[1]["language"]=="hi-IN"
+    click("Stop voice")
     assert not errors, errors
     print("ECHO 3 browser checks passed")
     b.close()

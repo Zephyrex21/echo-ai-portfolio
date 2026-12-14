@@ -1,10 +1,9 @@
-"""Optional, bounded server-side synthesis with one fixed voice."""
+"""Opt-in Indian English and Hindi narration. Only the API server knows the key."""
 import asyncio
-from html import escape
 import os
-import re
 import time
 from collections import deque
+from typing import Literal
 
 import httpx
 from fastapi import HTTPException, Response
@@ -17,43 +16,40 @@ slots = asyncio.Semaphore(2)
 class Narration(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     text: str = Field(min_length=1, max_length=2600)
+    language: Literal["en-IN", "hi-IN"] = "en-IN"
 
 
-def region():
-    location = os.getenv("AZURE_SPEECH_REGION", "").strip().lower()
-    if re.fullmatch("[a-z0-9]{3,30}", location) and os.getenv("AZURE_SPEECH_KEY"):
-        return location
-    return ""
+def configured():
+    return bool(os.getenv("SARVAM_API_KEY", "").strip())
 
 
 async def synthesize(item: Narration):
-    location = region()
-    if not location:
+    if not configured():
         raise HTTPException(503, "Use a device voice")
     now = time.monotonic()
-    while used and used[0][0] < now - 3600:
+    while used and used[0][0] < now - 86400:
         used.popleft()
-    # Process-local ceiling, in addition to normal request throttling.
-    if sum(size for _, size in used) + len(item.text) > 12000:
+    # Limit public traffic without retaining transcripts. Resets on restart.
+    if sum(size for _, size in used) + len(item.text) > 4000:
         raise HTTPException(429, "Speech allowance reached")
     used.append((now, len(item.text)))
-    xml = ('<speak version="1.0" xml:lang="en-IN">'
-           '<voice name="en-IN-NeerjaNeural">' + escape(item.text) + '</voice></speak>')
     try:
-        async with asyncio.timeout(14), slots, httpx.AsyncClient(timeout=12) as client:
+        async with asyncio.timeout(24), slots, httpx.AsyncClient(timeout=20) as client:
             result = await client.post(
-                f"https://{location}.tts.speech.microsoft.com/cognitiveservices/v1",
-                headers={
-                    "Ocp-Apim-Subscription-Key": os.environ["AZURE_SPEECH_KEY"],
-                    "Content-Type": "application/ssml+xml",
-                    "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
-                    "User-Agent": "ECHO-portfolio",
+                "https://api.sarvam.ai/text-to-speech/stream",
+                headers={"api-subscription-key": os.environ["SARVAM_API_KEY"].strip()},
+                json={
+                    "text": item.text,
+                    "language_code": item.language,
+                    "model": "bulbul:v4-flash",
+                    "speaker": "ishita_enhi_companion",
+                    "output_audio_codec": "mp3",
                 },
-                content=xml.encode(),
             )
             result.raise_for_status()
-            if result.content and result.headers.get("content-type","").startswith("audio/"):
-                return Response(result.content, media_type="audio/mpeg")
+            if result.content and result.headers.get("content-type", "").startswith("audio/mpeg"):
+                return Response(result.content, media_type="audio/mpeg",
+                                headers={"Cache-Control": "no-store"})
     except (TimeoutError, httpx.HTTPError):
         pass
     raise HTTPException(503, "Speech unavailable")

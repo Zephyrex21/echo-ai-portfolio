@@ -196,7 +196,8 @@ def health():
         "ready": "candidate" in cards,
         "review": review,
         "engine": "Groq" if key else "Local",
-        "neuralVoice": bool(speech.region()),
+        "neuralVoice": speech.configured(),
+        "speechProvider": "sarvam" if speech.configured() else None,
     }
 
 

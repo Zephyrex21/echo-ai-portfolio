@@ -65,16 +65,17 @@ export function silence() {
 }
 
 let cloud = false;
-let opted = read("neural") === "yes";
+let opted = read("sarvam-v1") === "yes";
 export function configureVoice(ready: boolean) {
   cloud = ready;
 }
 export function neural(language: string) {
-  return language === "en-IN" && cloud && opted;
+  return (language === "en-IN" || language === "hi-IN") && cloud && opted;
 }
 
 function streamAudio(
   text: string,
+  language: string,
   done: () => void,
   failed: (e: string) => void,
 ) {
@@ -100,11 +101,20 @@ function streamAudio(
       for (const chunk of text.match(/[\s\S]{1,2400}(?:\s|$)|\S+/g) || []) {
         const response = await fetch("/api/speech", {
           method: "POST",
-          body: JSON.stringify({ text: chunk }),
+          body: JSON.stringify({ text: chunk, language }),
           headers: { "Content-Type": "application/json" },
           signal: controller.signal,
         });
-        if (!response.ok) throw Error();
+        if (!response.ok) {
+          if (response.status === 429 && !stopped) {
+            stop();
+            failed(
+              "Voice limit reached. Turn off Ishita in Studio to use a device voice.",
+            );
+            return;
+          }
+          throw Error();
+        }
         const blob = await response.blob();
         if (stopped) return;
         url = URL.createObjectURL(blob);
@@ -154,7 +164,7 @@ export function narrate(
     )
     .replace(/→/g, ", ")
     .trim();
-  if (neural(language)) return streamAudio(plain, done, failed);
+  if (neural(language)) return streamAudio(plain, language, done, failed);
   if (!engine || !voice) {
     failed(missing(language));
     return () => {};
@@ -234,7 +244,7 @@ export function Listen({
   useEffect(() => {
     if (disabled) set(false);
   }, [disabled]);
-  if (!engine) return null;
+  if (!engine && !neural(language)) return null;
   return (
     <>
       <button
@@ -281,21 +291,26 @@ export function VoiceSettings() {
               silence();
               opted = e.target.checked;
               enable(opted);
-              save("neural", opted ? "yes" : "no");
+              save("sarvam-v1", opted ? "yes" : "no");
             }}
           />
-          Use Neerja · English text for playback goes to Azure Speech
+          Use Ishita · Send English and Hindi narration text to Sarvam AI
         </label>
       ) : (
-        <small>
-          Device mode · Neural speech is not configured on the server.
-        </small>
+        <small>Device mode · Sarvam voice is not configured.</small>
       )}
       {enabled && cloud ? (
-        <Listen
-          label="Preview Neerja"
-          text="Welcome to Echo. Let's explore Saurabh’s projects."
-        />
+        <div className="bar">
+          <Listen
+            label="Preview English"
+            text="Welcome to Echo. Let's explore Saurabh’s projects."
+          />
+          <Listen
+            label="Preview Hindi"
+            language="hi-IN"
+            text="नमस्ते! मैं इको हूँ। चलिए, सौरभ के प्रोजेक्ट्स के बारे में जानते हैं।"
+          />
+        </div>
       ) : (
         <>
           <p>

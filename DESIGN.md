@@ -49,7 +49,7 @@ The home screen pairs a responsive shader with a keyboard-first composer. The or
 | 48–49 | Support an alternate dark palette and an eight-chapter tour with optional browser narration. |
 | 50 | Exercise the new controls on the production build in Chromium. |
 | 51–53 | Select Indian English device voices, connect role evidence to practice and review answers in Studio. |
-| 54 | Offer opt-in Neerja English narration through a bounded server endpoint. |
+| 54 | Offer opt-in Indian English and Hindi narration with Sarvam Ishita through a bounded server endpoint. |
 | 55 | Show full-screen captions, microphone levels and playback interruption. |
 | 56 | Link résumé skills to matching project evidence. |
 | 57 | Rank and curate projects for briefs. Keep private notes in tab memory. |
