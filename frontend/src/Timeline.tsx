@@ -1,3 +1,4 @@
+import { Development } from "./Development";
 import { Career } from "./Career";
 import { useState } from "react";
 import type { Project } from "./Project";
@@ -228,11 +229,18 @@ const history = [
   ],
 ] as const;
 const repo = "https://github.com/Zephyrex21/echo-ai-portfolio";
-export function Timeline({ cards }: { cards: Project[] }) {
+export function Timeline({
+  cards,
+  request,
+}: {
+  cards: Project[];
+  request: (s: string) => Promise<Response>;
+}) {
   const [all, toggle] = useState(false);
   return (
     <section className="labPanel">
       <Career cards={cards} />
+      <Development request={request} />
       <div className="bar">
         <h3>ECHO milestones</h3>
         <a href={repo + "/commits/main/"} target="_blank" rel="noreferrer">

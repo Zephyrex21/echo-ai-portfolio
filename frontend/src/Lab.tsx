@@ -17,7 +17,7 @@ export default function Lab({
   if (!cards.length) return <p>Waiting for the portfolio…</p>;
   if (view === "Library") return <Research request={request} />;
   if (view === "Benchmarks") return <Bench request={request} />;
-  if (view === "Timeline") return <Timeline cards={cards} />;
+  if (view === "Timeline") return <Timeline cards={cards} request={request} />;
   if (view === "Skill graph") return <Graph cards={cards} />;
   if (view === "Decisions") return <Decisions cards={cards} />;
   return <Play cards={cards} />;

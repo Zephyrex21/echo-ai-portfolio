@@ -1,3 +1,4 @@
+import development
 from sections import Sections
 import speech
 from languages import detect, translations
@@ -977,3 +978,7 @@ def library(body: Search):
                  text=sections.items[k][0]["text"], lines=sections.items[k][0]["lines"],
                  reviewed=str(sources[k].retrieved), link=refs([cards[k]])[0])
             for k in sections.search(body.query)]
+
+@app.get("/api/development")
+async def development_snapshot():
+    return await development.read()
