@@ -451,6 +451,18 @@ function App() {
     );
   return (
     <div
+      data-room={tab}
+      onPointerMove={(e) => {
+        if (
+          e.pointerType === "mouse" &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          const a = e.currentTarget.querySelector<HTMLElement>(".aura");
+          if (a)
+            a.style.translate =
+              e.clientX - 175 + "px " + (e.clientY - 175) + "px";
+        }
+      }}
       className={
         "app" +
         (dark ? " night" : "") +
@@ -487,6 +499,7 @@ function App() {
             )}
           </div>
         )}
+      <div className="aura" aria-hidden="true" />
       <header>
         <button className="brand" onClick={() => page(0)}>
           <b>

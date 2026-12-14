@@ -38,3 +38,47 @@
     --radius: 19px;
   }
 }
+.app[data-room="1"] {
+  --hue: -44deg;
+}
+.app[data-room="2"] {
+  --hue: -102deg;
+}
+.app[data-room="3"] {
+  --hue: 12deg;
+}
+.app[data-room="4"] {
+  --hue: 35deg;
+}
+.app:before,
+.app:after {
+  filter: hue-rotate(var(--hue, 0deg));
+  transition:
+    filter 1.2s,
+    opacity 0.6s;
+}
+.app:not(.landing):before,
+.app:not(.landing):after {
+  opacity: 0.58;
+}
+.aura {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 350px;
+  height: 350px;
+  border-radius: 50%;
+  translate: -100% -100%;
+  pointer-events: none;
+  z-index: -1;
+  transition: translate 0.65s ease-out;
+  background: radial-gradient(closest-side, #fff7, transparent);
+}
+.app.night .aura {
+  background: radial-gradient(closest-side, #a277ff26, transparent);
+}
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .aura {
+    display: none;
+  }
+}
