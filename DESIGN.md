@@ -61,6 +61,21 @@ The home screen pairs a responsive shader with a keyboard-first composer. The or
 | 63 | Explore projects by role and follow common skills with motion preferences respected. |
 | 64 | Remember explicit defaults separately from conversation history. |
 | 65 | Load discovery on demand and exercise mobile, keyboard, privacy and voice paths in CI. |
+| 66 | Capture nine personal interview answers in memory and export a private draft for owner review. |
+| 67 | Search 24 reviewed README passages by topic and distinctive words. Exclude passages if their recorded blob differs from the registry. |
+| 68 | Deep-link to reviewed README lines and the RAG provider implementation. |
+| 69 | Animate transfers on the architecture canvas, respect reduced motion and pause when the tab is hidden. |
+| 70 | Rank presentation projects by mapped requirements and show matching skills only in the current session. |
+| 71 | Separate academic milestones and dated portfolio snapshots from commit history. |
+| 72 | Give short introductions, adapt technical detail and offer contextual follow-ups. |
+| 73 | Allow manual interruption during thinking or playback. Sustained microphone volume can interrupt playback when enabled. |
+| 74 | Offer manual interview levels or adapt to response cues. The cues guide practice and cannot assess proficiency. |
+| 75 | Query the public ECHO repository for recent commits and verification at the same SHA. Cache for five minutes and mark stale results after errors. |
+| 76 | Aggregate feature requests in six hourly buckets per server process. Keep analytics free of personal identifiers and prompt text. |
+| 77 | Check four reviewed answers and five passage acceptance or rejection cases independently of live model quality. |
+| 78 | Offer three optional recruiter paths. Require an explicit action before replacing a curated brief. |
+| 79 | Test mobile overflow, keyboard navigation, simulated voice interruption, private drafts, search relevance and offline recovery. |
+| 80 | Release the standalone client and API together from main. Check GitHub Actions and both production revisions before handoff. |
 
 ## Measurement boundaries
 

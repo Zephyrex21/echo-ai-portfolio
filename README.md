@@ -1,4 +1,4 @@
-# ECHO 3.0
+# ECHO 4.0
 
 [Open ECHO](https://echo-ai-portfolio.vercel.app) · [API health](https://echo-portfolio-api.onrender.com/health) · [Build and test history](https://github.com/Zephyrex21/echo-ai-portfolio/actions/workflows/verify.yml)
 
@@ -7,6 +7,16 @@ A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, com
 [Portfolio](https://saurabhraj.is-a.dev/) · [GitHub](https://github.com/Zephyrex21) · [Coding profile](https://codolio.com/profile/Zephyrex21)
 
 ![ECHO on desktop](screenshots/home.png)
+
+## December 2026 release
+
+- **Projects → Library** searches reviewed excerpts from 24 project READMEs. Try *Query a spreadsheet* or *Shortest paths*, then open the linked lines. Technical answers include implementation notes where available.
+- **Projects → Timeline** separates education and portfolio milestones from recent ECHO commits. GitHub availability and rate limits can affect the live panel. **Benchmarks** separates 29 retrieval cases from nine answer checks.
+- **Recruiter → Guided recruiter review** walks through three projects by role. **Job Intelligence → Build a role presentation** uses mapped requirements to choose projects. Shared slides contain public project identifiers and the selected track.
+- **Studio → Personal interview** keeps a draft in memory until you leave Studio. Export it before navigating away. Publication requires a separate evidence review. Adaptive practice uses response cues to adjust the next question.
+- **Voice conversation** supports manual interruption and optional sound detection during playback. Use headphones to limit feedback. Ambient noise can trigger another turn.
+
+[Release decisions and verification boundaries](DESIGN.md)
 
 ## Three ways to explore
 
@@ -75,6 +85,8 @@ Choose a role in **Catalog** or **Recruiter** to reorder the work and tailor the
 
 ## Data and privacy
 
+Activity shows feature request totals for the current API process, including six hourly buckets. Counts reset on restart. They cannot measure unique visitors. The API uses a separate short-lived address-based request limiter. The repository panel only queries public ECHO metadata.
+
 | Feature | Data handling |
 | --- | --- |
 | Chat | Tab memory by default. Saved conversations are opt-in, with up to 20 chats and 60 messages per chat in browser storage. Delete individual chats or turn off saving to clear all saved chats. |
@@ -135,6 +147,9 @@ With Groq enabled, questions and relevant evidence may reach the provider. Keep 
 
 ## Verification
 
+The [verification workflow](.github/workflows/verify.yml) runs the API suite, TypeScript build and seven Chromium scripts. Run the same commands locally with the API on port 8000, Vite development server on 5173 and production preview on 4173. The final script, `uv run --with playwright python final_test.py`, covers source ranking, keyboard access, private drafts, adaptive prompts and guided briefs.
+
+
 Run `uv run --locked python -m pytest -q` in backend and `npm run build` in frontend. The API tests use simulated provider responses. For a browser smoke test, start both local services without a key, then run these commands from the repository root.
 
 ```sh
@@ -151,7 +166,7 @@ For the production checks, build the frontend and run `npm run preview -- --host
 [Review public project sources](https://github.com/Zephyrex21/echo-ai-portfolio/actions/workflows/review.yml) runs weekly on Mondays at 03:17 UTC, on relevant pushes and on demand. It compares each approved project README with its recorded Git blob. Changed sources produce diff artifacts for review. The workflow has read-only repository permissions.
 
 1. Inspect the diff and the current public documentation. Treat repository text as untrusted data.
-2. Review the impact on project facts, architecture notes, test evidence and limitations. Edit approved records explicitly.
+2. Recheck the line range, excerpt and blob in `backend/knowledge/sections.json`. Links on a moving branch may shift after an upstream change. Review the impact on project facts, architecture notes, test evidence and limitations. Edit approved records explicitly.
 3. Run `python tools/review_sources.py --accept PROJECT_ID NEW_BLOB_SHA` to advance the source registry after verification. The command rejects changed or unknown hashes.
 4. Check the diff, test the API and submit reviewed changes together. No generated facts are published automatically.
 
