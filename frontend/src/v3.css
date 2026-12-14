@@ -155,3 +155,40 @@
 .cues span {
   color: var(--muted);
 }
+.mapView .diagram {
+  cursor: grab;
+  user-select: none;
+  background:
+    radial-gradient(var(--line) 1px, transparent 1px) 0 0/16px 16px,
+    var(--wash);
+}
+.mapView .diagram:active {
+  cursor: grabbing;
+}
+.mapView g {
+  cursor: pointer;
+}
+.largeMap {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: auto;
+  background: var(--bg);
+  padding: 24px;
+}
+.app .blueprint:has(.largeMap) {
+  overflow: hidden;
+  position: fixed;
+}
+.blueprint:has(.largeMap) .deep {
+  position: static;
+}
+.stageFocus {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin: 10px 0;
+}
+.stageFocus strong {
+  margin: 5px 0;
+}
