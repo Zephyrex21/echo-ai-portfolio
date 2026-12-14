@@ -49,8 +49,8 @@ export function Tailor({
       <p>
         Paste a résumé excerpt to check which matched skills appear by name.
         Text stays in this tab. Generating highlights shares only recognized
-        skill labels and public project evidence with the API and, if available,
-        Groq.
+        skill labels and public project evidence with ECHO and, when enabled, an
+        external writing service.
       </p>
       <textarea
         aria-label="Résumé excerpt"
@@ -87,7 +87,7 @@ export function Tailor({
         <>
           <small>
             {draft.generated
-              ? "AI draft · Verify each detail before use"
+              ? "Draft · Verify each detail before use"
               : "Reviewed project descriptions · Local results"}
           </small>
           {draft.items.map((i) => (

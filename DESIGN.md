@@ -14,7 +14,7 @@ The home screen pairs a responsive shader with a keyboard-first composer. The or
 | --- | --- |
 | 01 | Serve the approved dataset through FastAPI on Render. Connect Vercel at build time and retry startup during cold starts. |
 | 02–04 | Use light and dark themes, a custom WebGL orb and a command menu. |
-| 05–07 | Keep conversation state in the tab. Resolve follow-ups against prior questions. Use local term matching and optional Groq synthesis. |
+| 05–07 | Keep conversation state in the tab. Resolve follow-ups against prior questions. Use local term matching and optional online synthesis. |
 | 08–09 | Show project evidence, architecture notes and a two-project comparison. |
 | 10 | Match job requirements using local rules on the API and print results from the browser. |
 | 11 | Connect skills to projects and surface interview questions with evidence. |
@@ -49,7 +49,7 @@ The home screen pairs a responsive shader with a keyboard-first composer. The or
 | 48–49 | Support an alternate dark palette and a silent eight-chapter tour. |
 | 50 | Exercise the new controls on the production build in Chromium. |
 | 51–53 | Select Indian English device voices, connect role evidence to practice and review answers in Studio. |
-| 54 | Default to user-triggered Indian English and Hindi narration with Sarvam Ishita through a bounded server endpoint. |
+| 54 | Default to user-triggered Indian English and Hindi narration with ECHO Voice through a bounded server endpoint. |
 | 55 | Show full-screen captions, microphone levels and playback interruption. |
 | 56 | Link résumé skills to matching project evidence. |
 | 57 | Rank and curate projects for briefs. Keep private notes in tab memory. |
@@ -87,6 +87,6 @@ POST `/api/interview` validates the project ID and bounds the submitted text. Th
 
 The API validates bounded inputs using Pydantic and loads approved JSON records with registered sources. Production review mode stays off. The browser sends questions and limited history to the API. The server has no persistent conversation or job database. Device history is optional.
 
-When configured, Groq receives a question and selected records. The server checks structured passages before emitting text and source events. Local fallback keeps evidence available if the provider fails. This adds latency before the first generated word. Model paraphrases still need human review. Job matching does not call Groq.
+When configured, the generation service receives a question and selected records. The server checks structured passages before emitting text and source events. Local fallback keeps evidence available if the provider fails. This adds latency before the first generated word. Model paraphrases still need human review. Job matching does not call the generation service.
 
 CI exercises provider fixtures without secrets. A credentialed provider check and real-device speech checks are separate acceptance steps. Review source freshness before changing candidate claims. Test a cold start after hosting changes and confirm that the public API reports ready with review disabled.

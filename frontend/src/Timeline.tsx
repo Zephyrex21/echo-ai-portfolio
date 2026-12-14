@@ -70,7 +70,7 @@ const history = [
     "cafbad2e599d210a13f4e2bf4ba100a43f209fb4",
     "2026-12-13T16:08:32Z",
     "Zephyrex21",
-    "Phase 19: map resume and role terms locally and generate sourced highlights with Groq",
+    "Phase 19: map resume and role terms locally and generate sourced role highlights",
     false,
   ],
   [
@@ -175,7 +175,7 @@ const history = [
     "0f301112f175a8318e934489db5c60cd1846285b",
     "2026-12-13T11:24:46Z",
     "Zephyrex21",
-    "Phase 6: synthesize source-bound Groq answers and recover with local evidence",
+    "Phase 6: generate answers from reviewed sources and recover with local evidence",
     false,
   ],
   [

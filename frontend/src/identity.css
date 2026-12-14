@@ -41,9 +41,6 @@
   background: var(--wash);
   font-weight: 550;
 }
-.grid section:hover .projectIcon {
-  transform: translateY(-2px) rotate(-5deg);
-}
 .grid .projectActions {
   padding-top: 12px;
   border-top: 1px solid var(--line);

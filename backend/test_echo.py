@@ -263,3 +263,18 @@ def test_third_project_follow_up():
     events = ask("How does the third one work?", [{"role":"user", "content":"hi"}])
     assert events[-2]["data"][0]["label"] == "Cryptex"
     assert "URL fragment" in "".join(e["data"] for e in events if e["type"] == "text")
+
+
+def test_public_identity(monkeypatch):
+    monkeypatch.setattr(main, "key", "fixture")
+    monkeypatch.setenv("SARVAM_API_KEY", "fixture")
+    for endpoint in ("/health", "/api/projects", "/api/profile", "/api/questions", "/api/evaluation"):
+        response = client.get(endpoint)
+        assert response.status_code == 200
+        assert not main.vendor.search(response.text), endpoint
+    assert client.get("/health").json()["neuralVoice"] is True
+    for name in ("Groq", "Sarvam AI", "Ishita", "OpenAI", "Gemini"):
+        with pytest.raises(ValueError):
+            main.grounded_response(json.dumps({"passages": [
+                {"id": "candidate", "text": f"Powered by {name}."}
+            ]}), [main.cards["candidate"]])

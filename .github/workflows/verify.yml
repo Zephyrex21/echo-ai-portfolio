@@ -40,3 +40,4 @@ jobs:
           uv run --with playwright python tour_test.py
           uv run --with playwright python final_test.py
           uv run --with playwright python guide_test.py
+          uv run --with playwright python layout_test.py

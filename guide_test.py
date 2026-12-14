@@ -12,7 +12,7 @@ with sync_playwright() as pw:
         play(){window.played=true;return Promise.resolve()}
         pause(){window.paused=true}
     }""")
-    p.route("**/health", lambda r:r.fulfill(json={"ready":True,"review":False,"engine":"Local","speechProvider":"sarvam"}))
+    p.route("**/health", lambda r:r.fulfill(json={"ready":True,"review":False,"engine":"Local","speechProvider":"online","neuralVoice":True}))
     def speak(route):
         requests.append(route.request.post_data_json)
         route.fulfill(content_type="audio/mpeg",body=b"audio")
@@ -29,6 +29,7 @@ with sync_playwright() as pw:
     bot.hover()
     expect(p.locator("#botHint")).to_be_visible()
     assert not requests
+    assert "Ishita" not in p.locator("#botHint").inner_text()
     bot.click()
     p.wait_for_function("window.played")
     assert requests[0]["language"]=="en-IN" and "Saurabh" in requests[0]["text"]
@@ -62,6 +63,10 @@ with sync_playwright() as pw:
     assert len(set(repos))==24 and not any("/blob/" in url for url in repos)
     assert links.locator("a[aria-label^='Live preview']").count()==16
     expect(links.nth(2).locator("a").last).to_have_attribute("href","https://cryptex-file-sharing-9243.onrender.com/")
+    assert not p.get_by_text("Groq", exact=False).count()
+    click("Studio")
+    expect(p.get_by_role("button",name="ECHO Voice",exact=True)).to_have_attribute("aria-pressed","true")
+    assert not any(name in p.locator("body").inner_text() for name in ("Ishita","Sarvam","Groq"))
     assert not errors, errors
     print("Introduction, project routing and card links passed")
     b.close()

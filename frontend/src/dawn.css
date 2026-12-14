@@ -320,12 +320,6 @@ header nav button:hover svg {
   border-radius: 15px;
   transition: filter 0.4s;
 }
-.grid section:hover .artwork {
-  filter: saturate(1.4);
-}
-.grid section:hover .artwork g {
-  animation: letterIn 0.5s var(--curve);
-}
 .grid .featureMark a {
   order: 5;
   margin-left: auto;

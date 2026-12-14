@@ -36,7 +36,7 @@ All 24 project details include an illustrated workflow, a source link and engine
 
 Open **Studio → Voice settings** to hear a sample and set the speaking rate. The tour is silent. Read-aloud, spoken conversation and interview practice share the selected voice. Voice availability varies by browser and operating system. If no voice is recognized, install an English (India) voice or preview an available Indian voice and confirm it manually. Hindi and Spanish playback use their own language-specific voices. Browser speech services may process text or audio remotely. Voice preferences stay on the device.
 
-To enable Indian English and Hindi narration, create a [Sarvam API key](https://indus.sarvam.ai/) and set `SARVAM_API_KEY` on the API server. After redeploying, Ishita is the default in **Studio → Voice settings** unless the visitor previously chose Device. Playback sends narration text to Sarvam and consumes credits. The two fixed voice previews and the ECHO introduction are cached in tab memory for replay. The health flag indicates configuration only. The public speech endpoint accepts up to 2,600 characters per request and 4,000 per rolling day per process. Restarts reset this limit. Avoid paid top-ups for free-only use and turn off Ishita to use device speech.
+To enable Indian English and Hindi narration, configure the speech key in the server environment as described in the [backend environment template](backend/.env.example). After redeploying, ECHO Voice is the default in **Studio → Voice settings** unless the visitor previously chose Device. Playback sends narration text to the speech service and consumes credits. The two fixed voice previews and the ECHO introduction are cached in tab memory for replay. The health flag indicates configuration only. The public speech endpoint accepts up to 2,600 characters per request and 4,000 per rolling day per process. Restarts reset this limit. Avoid paid top-ups for free-only use and select Device to use device speech.
 
 Live conversation shows interim captions where supported. Practice follow-ups adapt to role and answer cues. The keyword checks are prompts for reflection. Retry from a round to replace subsequent answers.
 
@@ -92,9 +92,9 @@ The activity API reports feature request totals for the current API process, inc
 | Feature | Data handling |
 | --- | --- |
 | Chat | Tab memory by default. Saved conversations are opt-in, with up to 20 chats and 60 messages per chat in browser storage. Delete individual chats or turn off saving to clear all saved chats. |
-| Résumé review | An optional pasted excerpt stays in component memory. The highlights request contains recognized skill labels and their presence in the excerpt. Groq receives public evidence and selected terms. |
+| Résumé review | An optional pasted excerpt stays in component memory. The highlights request contains recognized skill labels and their presence in the excerpt. The external writing service receives public evidence and selected terms. |
 | Job mapping | The API receives the job requirements. Local rules produce documented, partial and missing matches. Omit personal or confidential details. |
-| Practice | Answers stay in the tab unless you enable AI coaching. With consent, the API sends the selected project record, role, current question and answer to Groq. |
+| Practice | Answers stay in the tab unless you enable online coaching. With consent, the API sends the selected project record, role, current question and answer to the coaching service. |
 | Benchmarks | The browser keeps up to eight scores and timestamps. The server retains timing, engine, source count, fallback and reported token counts for up to 100 completed chat streams in process memory. |
 | Voice | Browser speech services may process audio remotely. ECHO measures microphone intensity locally. Spoken questions follow the same rules as typed chat. |
 | Activity | Public, process-local counters for profile loads, usage and failures. No visitor IDs or prompt text in these counters. The API separately uses short-lived per-client throttling. Hosting logs are subject to provider policies. |
@@ -130,7 +130,7 @@ Open [localhost on port 5173](http://127.0.0.1:5173). Vite forwards API requests
 ## How answers are grounded
 
 1. FastAPI validates the question and bounded conversation history. The knowledge loader accepts records with recognized sources and publication status.
-2. Local retrieval checks exact entities, then ranks sparse concept embeddings by weighted cosine similarity with lexical overlap. The vocabulary is curated for this portfolio. Queries outside it can fall back to keyword matching. With a server-side Groq key, the model can draft passages tied to those records. The API buffers the model stream for validation, checks record IDs and numeric claims, and supplies source links itself. It streams the result over NDJSON. Provider errors fall back to curated text. These checks cannot guarantee the meaning of every generated sentence. Verify claims against the linked sources.
+2. Local retrieval checks exact entities, then ranks sparse concept embeddings by weighted cosine similarity with lexical overlap. The vocabulary is curated for this portfolio. Queries outside it can fall back to keyword matching. With a server-side generation key, the model can draft passages tied to those records. The API buffers the model stream for validation, checks record IDs and numeric claims, and supplies source links itself. It streams the result over NDJSON. Provider errors fall back to curated text. These checks cannot guarantee the meaning of every generated sentence. Verify claims against the linked sources.
 3. The browser decodes UTF-8 chunks, shows interrupted streams and supports cancellation. Saving is off by default. Job matching uses the API’s local rules.
 
 Project capabilities come from project documentation and code. CI notes describe the commits reviewed on 13 December 2026. Check the linked runs for more recent changes.
@@ -139,17 +139,16 @@ Project capabilities come from project documentation and code. CI notes describe
 
 | Variable | Where | Purpose |
 | --- | --- | --- |
-| GROQ_API_KEY | backend/.env | Optional model access. Keep this value private. |
-| GROQ_MODEL | Backend | Defaults to openai/gpt-oss-20b. |
+| [Online answers and voice](backend/.env.example) | Backend | Optional service keys and model override. Keep keys private. |
 | ECHO_ORIGIN | Backend | Exact frontend origin for cross-origin requests. |
 | ECHO_REVIEW | Backend | Set to 1 only for local review of unpublished records. |
 | VITE_API_URL | Frontend build | API origin without a trailing slash for separate hosting. |
 
-With Groq enabled, questions and relevant evidence may reach the provider. Keep confidential information out of prompts. The browser receives only rendered answers and source links from chat.
+With online answers enabled, questions and relevant evidence may reach the provider. Keep confidential information out of prompts. The browser receives only rendered answers and source links from chat.
 
 ## Verification
 
-The [verification workflow](.github/workflows/verify.yml) runs the API suite, TypeScript build and eight Chromium scripts. Run the same commands locally with the API on port 8000, Vite development server on 5173 and production preview on 4173. The release script, `uv run --with playwright python final_test.py`, covers source ranking, keyboard access, private drafts, adaptive prompts and guided briefs. Run `uv run --with playwright python guide_test.py` to test the bot, featured project selection and external links.
+The [verification workflow](.github/workflows/verify.yml) runs the API suite, TypeScript build and nine Chromium scripts. Run the same commands locally with the API on port 8000, Vite development server on 5173 and production preview on 4173. The release script, `uv run --with playwright python final_test.py`, covers source ranking, keyboard access, private drafts, adaptive prompts and guided briefs. Run `uv run --with playwright python guide_test.py` to test the bot, featured project selection and external links.
 
 
 Run `uv run --locked python -m pytest -q` in backend and `npm run build` in frontend. The API tests use simulated provider responses. For a browser smoke test, start both local services without a key, then run these commands from the repository root.
@@ -185,8 +184,8 @@ Use the same repository for both services. Keep the production URLs free of trai
 
 1. Import the repository into Vercel with **frontend** as the root directory. Record its production origin. The frontend needs the API URL before it can answer questions.
 2. For a fresh installation, create a Render Blueprint from [render.yaml](render.yaml). The hosted instance already uses a Render web service in Singapore. Enter the Vercel production origin as ECHO_ORIGIN. The Blueprint selects a free Python web service. Confirm availability in the hosting account.
-3. Set VITE_API_URL to the Render service origin in Vercel and redeploy the frontend. Add GROQ_API_KEY only in the Render environment for model-generated passages.
-4. Check /health for ready=true and review=false. In the deployed browser, open a comparison, stop a response and map a sample requirement. For a live Groq check, ask how Agentic RAG Assistant works and check for a sourced answer without a fallback notice. The health indicator only reports key configuration.
+3. Set VITE_API_URL to the Render service origin in Vercel and redeploy the frontend. Add the generation service key only in the Render environment for model-generated passages.
+4. Check /health for ready=true and review=false. In the deployed browser, open a comparison, stop a response and map a sample requirement. For a live generation check, ask how Agentic RAG Assistant works and check for a sourced answer without a fallback notice. The health indicator only reports key configuration.
 
 Free services can take time to start. The client retries startup for about 90 seconds and switches to a Vercel proxy if direct health checks fail. When changing the backend host, update both VITE_API_URL and the rewrite destinations and connect-src policy in frontend/vercel.json. The API limits requests per client per process. Review proxy identity handling and shared throttling before scaling horizontally.
 

@@ -174,7 +174,8 @@ export function Bench({
       {observed.map((o) => (
         <article key={o.engine}>
           <strong>
-            {o.engine} · {o.count} responses
+            {o.engine === "Local" ? "Local search" : "Online answers"} ·{" "}
+            {o.count} responses
           </strong>
           <p>
             Median {o.median} ms · p95 {o.p95} ms · {o.linked} cited ·{" "}

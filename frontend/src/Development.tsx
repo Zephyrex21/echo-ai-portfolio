@@ -1,3 +1,4 @@
+import { publicText } from "./publicText";
 import { useEffect, useState } from "react";
 const repo = "https://github.com/Zephyrex21/echo-ai-portfolio";
 type Data = {
@@ -79,7 +80,7 @@ export function Development({
                 target="_blank"
                 rel="noreferrer"
               >
-                {c.title} ↗
+                {publicText(c.title)} ↗
               </a>
               <br />
               <small>

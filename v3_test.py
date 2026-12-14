@@ -94,7 +94,7 @@ with sync_playwright() as pw:
         pause(){ window.paused = true }
     }""")
     p.route("**/health", lambda r: r.fulfill(json={"ready": True, "engine":"Local",
-                                                   "review":False, "speechProvider":"sarvam"}))
+                                                   "review":False, "speechProvider":"online","neuralVoice":True}))
     requests = []
     def speak(r):
         requests.append(r.request.post_data_json)
@@ -103,8 +103,8 @@ with sync_playwright() as pw:
     p.goto("http://127.0.0.1:4173/")
     p.wait_for_selector("text=Local search")
     click("Studio")
-    ishita = p.get_by_role("button", name="Ishita", exact=True)
-    expect(ishita).to_have_attribute("aria-pressed", "true")
+    online_voice = p.get_by_role("button", name="ECHO Voice", exact=True)
+    expect(online_voice).to_have_attribute("aria-pressed", "true")
     p.set_viewport_size({"width": 350, "height": 750})
     fits()
     assert not requests
@@ -132,9 +132,9 @@ with sync_playwright() as pw:
     p.reload()
     p.wait_for_selector("text=Local search")
     click("Studio")
-    expect(ishita).to_have_attribute("aria-pressed","false")
-    click("Ishita")
-    expect(ishita).to_have_attribute("aria-pressed","true")
+    expect(online_voice).to_have_attribute("aria-pressed","false")
+    click("ECHO Voice")
+    expect(online_voice).to_have_attribute("aria-pressed","true")
     assert not errors, errors
     print("ECHO 3 browser checks passed")
     b.close()

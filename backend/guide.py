@@ -18,7 +18,7 @@ OVERVIEW = """**Saurabh Raj Shekhar** studies Computer Science and Data Science 
 
 A useful interview question is how he would verify a generated SQL query when it runs successfully but answers the wrong business question."""
 
-GREETING = """Hi! I’m **ECHO**, Saurabh Raj Shekhar’s AI portfolio guide. Saurabh is studying Computer Science and Data Science at NSUT, Delhi, with graduation expected in 2028.
+GREETING = """Hi! I’m **ECHO**, Saurabh Raj Shekhar’s interactive portfolio guide. Saurabh is studying Computer Science and Data Science at NSUT, Delhi, with graduation expected in 2028.
 
 **Where would you like to start?**
 

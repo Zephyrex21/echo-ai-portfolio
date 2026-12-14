@@ -6,11 +6,8 @@ export function EchoBot() {
       <Listen label="Hear ECHO introduce itself" text={introduction} bot />
       <div id="botHint" role="tooltip">
         <strong>Meet ECHO</strong>
-        <p>Saurabh’s AI guide to projects, technical decisions and role fit.</p>
-        <small>
-          Play an introduction · Ishita via Sarvam by default. Voice preferences
-          apply.
-        </small>
+        <p>Explore Saurabh’s projects, design choices and skills with ECHO.</p>
+        <small>Play a short introduction using your selected voice.</small>
       </div>
     </div>
   );

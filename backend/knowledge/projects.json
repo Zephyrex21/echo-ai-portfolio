@@ -10,7 +10,7 @@
       "Python",
       "DuckDB-WASM",
       "Pyodide",
-      "Groq"
+      "query validation"
     ],
     "sources": [
       "ai-data-analyst-agent"
@@ -39,18 +39,18 @@
   {
     "id": "agentic-rag-assistant",
     "name": "Agentic RAG Assistant",
-    "value": "A tool-calling RAG assistant that combines keyword and vector retrieval using reciprocal rank fusion, reranks passages and checks answer support against citations. The generation code uses Groq with optional Mistral fallback. A planner chooses whether to search again. Pinecone retrieves semantic matches while PostgreSQL full-text search finds exact terms such as product codes.",
+    "value": "A tool-calling RAG assistant that combines keyword and vector retrieval using reciprocal rank fusion, reranks passages and checks answer support against citations. The generation step can switch to a backup service if the main service fails. A planner chooses whether to search again. Pinecone retrieves semantic matches while PostgreSQL full-text search finds exact terms such as product codes.",
     "skills": [
       "RAG",
       "React",
       "TypeScript",
       "Node.js",
       "Express",
-      "Groq",
+      "hybrid retrieval",
       "Pinecone",
       "Supabase",
       "reranking",
-      "Mistral"
+      "citation verification"
     ],
     "sources": [
       "agentic-rag-assistant",
@@ -191,9 +191,9 @@
   {
     "id": "kaira-ai-agent",
     "name": "KAIRA",
-    "value": "Connects Gemini Live to a desktop voice assistant with persistent memory and tools for Windows. The project is under development. A React and Electron interface connects to a Node.js orchestration layer. Gemini function calls route structured actions to a local Python agent built with FastAPI.",
+    "value": "A real-time desktop voice assistant with persistent memory and tools for Windows. The project is under development. A React and Electron interface connects to a Node.js orchestration layer. Function calls route structured actions to a local Python agent built with FastAPI.",
     "skills": [
-      "Gemini",
+      "function calling",
       "Electron",
       "WebSockets",
       "FastAPI"
@@ -205,7 +205,7 @@
     "limitation": "Source-reported project. Runtime and individual contributions unverified.",
     "flow": [
       "Voice input",
-      "Gemini Live",
+      "Real-time conversation",
       "Tool selection",
       "Local agent",
       "Desktop action"
@@ -238,7 +238,7 @@
   {
     "id": "mind-forge",
     "name": "MindForge",
-    "value": "Pairs wellness journals with trend insights and grounded reflections. It is a journaling tool with no clinical claims. A check-in records mood, energy, sleep and notes. Gemini uses the entry to generate a short reflection while the trend view shows changes over time.",
+    "value": "Pairs wellness journals with trend insights and grounded reflections. It is a journaling tool with no clinical claims. A check-in records mood, energy, sleep and notes. The app uses the entry to generate a short reflection while the trend view shows changes over time.",
     "skills": [
       "MongoDB",
       "Express",

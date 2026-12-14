@@ -27,11 +27,18 @@ header nav button:not([aria-current]):hover {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: 0 calc(50% - 50vw);
+    inset: 0;
     pointer-events: none;
     background: color-mix(in srgb, var(--bg) 94%, transparent);
     backdrop-filter: blur(22px) saturate(150%);
     box-shadow: 0 1px 0 var(--line);
+  }
+}
+/* Keep the backdrop inside the scrollable width, including on wide displays. */
+@media (min-width: 1640px) {
+  .app:not(.landing, .chatting) header {
+    max-width: none;
+    padding-inline: calc((100% - 1640px) / 2 + 4%);
   }
 }
 .home .hero .intro > span {
@@ -64,18 +71,46 @@ header nav button:not([aria-current]):hover {
   .orbFrame .pearl:hover .pulseRing {
     animation-duration: 1.45s;
   }
+}
+.app .explore .grid > section {
+  --lift-shadow: 0 14px 30px -14px #54258045, 0 4px 10px -5px #50266d24;
+  position: relative;
+  box-shadow:
+    0 6px 18px -12px #30125438,
+    0 2px 5px -3px #30125414;
+  transition:
+    box-shadow 0.24s,
+    border-color 0.24s,
+    translate 0.24s var(--curve);
+}
+.app.night .explore .grid > section {
+  --lift-shadow: 0 14px 30px -14px #0009, 0 3px 14px -5px #b084ff47;
+}
+.app .explore .grid > section:has(:focus-visible) {
+  box-shadow: var(--lift-shadow);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+@media (hover: hover) and (pointer: fine) {
+  .app .explore .grid > section:hover {
+    box-shadow: var(--lift-shadow);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .app .explore .grid > section:hover {
+    translate: 0 -3px;
+  }
   .grid section .artwork {
     transition:
-      scale 0.46s var(--curve),
-      filter 0.46s;
+      scale 0.4s var(--curve),
+      filter 0.4s;
   }
-  .grid section:is(:hover, :focus-within) .artwork {
-    scale: 1.035;
-    filter: saturate(1.25);
+  .grid section:hover .artwork {
+    scale: 1.025;
+    filter: saturate(1.15);
   }
-  .grid section:is(:hover, :focus-within) .artwork > g {
-    transform-origin: center;
-    transform: scale(1.055);
+  .grid section:hover .projectIcon {
+    transform: translateY(-2px) rotate(-5deg);
   }
 }
 .studio .bank {

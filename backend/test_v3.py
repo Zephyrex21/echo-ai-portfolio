@@ -22,7 +22,7 @@ def test_voice_provider(monkeypatch):
     assert client.post("/api/speech", json={"text": "hello"}).status_code == 503
     monkeypatch.setenv("SARVAM_API_KEY", "fixture")
     health = client.get("/health")
-    assert health.json()["speechProvider"] == "sarvam" and "fixture" not in health.text
+    assert health.json()["speechProvider"] == "online" and "fixture" not in health.text
     calls = []
 
     async def fake(self, url, headers, json):

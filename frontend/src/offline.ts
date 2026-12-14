@@ -1,3 +1,4 @@
+import { publicText } from "./publicText";
 import type { Project } from "./Project";
 import type { Profile } from "./Recruiter";
 const key = "echo.public.v1";
@@ -31,6 +32,16 @@ export function cached() {
         !item.links.every((l: { url: string }) => /^https:\/\//.test(l.url))
       )
         return;
+    }
+    for (const project of entry.cards) {
+      for (const field of ["value", "analysis", "limitation"]) {
+        if (typeof project[field] === "string")
+          project[field] = publicText(project[field]);
+      }
+      project.skills = project.skills.filter(
+        (s: string) => publicText(s) === s,
+      );
+      project.flow = project.flow?.map(publicText);
     }
     return entry as { cards: Project[]; profile: Profile };
   } catch {

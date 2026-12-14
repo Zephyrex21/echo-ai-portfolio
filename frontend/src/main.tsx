@@ -1,3 +1,4 @@
+import { publicText } from "./publicText";
 import { readPrefs, Preferences } from "./Preferences";
 import { shared } from "./Presentation";
 import { Description } from "./Description";
@@ -273,13 +274,17 @@ function App() {
             await get("/health", undefined, connection.signal)
           ).json();
           if (!active) return;
-          if (!health.ready || !["Groq", "Local"].includes(health.engine))
+          if (
+            !health.ready ||
+            typeof health.engine !== "string" ||
+            !health.engine
+          )
             throw Error();
           connected = true;
           publish(health.review === false);
           clearTimeout(warming);
-          configureVoice(health.speechProvider === "sarvam");
-          setStatus(health.engine === "Local" ? "Local search" : "Groq");
+          configureVoice(health.neuralVoice === true);
+          setStatus(health.engine === "Local" ? "Local search" : "ECHO online");
           setReady(true);
         }
         const projects = await (
@@ -662,7 +667,13 @@ function App() {
               latest();
               page(0);
               type("");
-              set(turns);
+              set(
+                turns.map((t) =>
+                  t.role === "assistant"
+                    ? { ...t, content: publicText(t.content) }
+                    : t,
+                ),
+              );
             }}
           />
           <Palette
@@ -1066,8 +1077,8 @@ function App() {
               ? "Generating…"
               : !ready
                 ? ""
-                : status.endsWith("Groq")
-                  ? "· Questions may be sent to Groq."
+                : status === "ECHO online"
+                  ? "· An external service may process your questions."
                   : "· Answers use documented evidence."}
           </small>
         </main>

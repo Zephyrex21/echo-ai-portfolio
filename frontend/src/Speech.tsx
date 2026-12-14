@@ -93,7 +93,7 @@ const examples = new Map([
   ["hi-IN", "नमस्ते! मैं इको हूँ। चलिए, सौरभ के प्रोजेक्ट्स के बारे में जानते हैं।"],
 ]);
 export const introduction =
-  "Hi, I’m Echo, Saurabh Raj Shekhar’s AI portfolio assistant. I can walk you through his work in data analysis, intelligent search, and secure file sharing. Ask me how a project works, or share a job description and I’ll help you find relevant examples. Let’s explore.";
+  "Hi, I’m Echo, Saurabh Raj Shekhar’s portfolio guide. I can walk you through his work in data analysis, intelligent search, and secure file sharing. Ask me how a project works, or share a job description and I’ll help you find relevant examples. Let’s explore.";
 const samples = new Map<string, Blob>();
 function streamAudio(
   text: string,
@@ -122,8 +122,7 @@ function streamAudio(
     try {
       for (const chunk of text.match(/[\s\S]{1,2400}(?:\s|$)|\S+/g) || []) {
         const preview =
-          examples.get(language) === chunk ||
-          introduction.replace("AI", "A I") === chunk;
+          examples.get(language) === chunk || introduction === chunk;
         const cacheKey = language + ":" + chunk;
         let blob = preview ? samples.get(cacheKey) : undefined;
         if (!blob) {
@@ -166,7 +165,7 @@ function streamAudio(
     } catch {
       if (!stopped) {
         stop();
-        failed("Neural playback unavailable. Choose Device in Studio.");
+        failed("Online playback unavailable. Choose Device in Studio.");
       }
     }
   }
@@ -254,7 +253,9 @@ export function Listen({
   disabled?: boolean;
   changed?: (v: boolean) => void;
 }) {
-  const usesIshita = useSyncExternalStore(subscribe, () => neural(language));
+  const usesOnlineVoice = useSyncExternalStore(subscribe, () =>
+    neural(language),
+  );
   const [playing, set] = useState(false),
     [error, warn] = useState("");
   useEffect(() => {
@@ -279,7 +280,7 @@ export function Listen({
   useEffect(() => {
     if (disabled) set(false);
   }, [disabled]);
-  if (!bot && !engine && !usesIshita) return null;
+  if (!bot && !engine && !usesOnlineVoice) return null;
   return (
     <>
       <button
@@ -290,7 +291,9 @@ export function Listen({
         aria-describedby={bot ? "botHint" : undefined}
         aria-pressed={bot ? playing : undefined}
         title={
-          !bot && usesIshita ? "Play with Ishita via Sarvam AI" : undefined
+          !bot && usesOnlineVoice
+            ? "Play with ECHO Voice · Uses an external speech service"
+            : undefined
         }
         disabled={disabled}
         onClick={() => {
@@ -351,19 +354,19 @@ export function VoiceSettings() {
           </strong>
           <small>
             {enabled
-              ? "Ishita · Indian English & Hindi"
+              ? "Indian English & Hindi · Online"
               : cloud
                 ? "Device voice · Browser playback"
-                : "Device voice · Ishita unavailable"}
+                : "Device voice · Online playback unavailable"}
           </small>
         </div>
-        <div className="sourceSwitch" role="group" aria-label="Voice provider">
+        <div className="sourceSwitch" role="group" aria-label="Playback source">
           <button
             disabled={!cloud}
             aria-pressed={enabled}
             onClick={() => chooseSource(true)}
           >
-            Ishita
+            ECHO Voice
           </button>
           <button aria-pressed={!enabled} onClick={() => chooseSource(false)}>
             Device
@@ -381,8 +384,8 @@ export function VoiceSettings() {
             />
           </div>
           <small>
-            Playback sends narration text to Sarvam AI. Choose Device to use
-            your browser’s voices.
+            Online playback sends text to an external speech service. Choose
+            Device to use your browser’s voices.
           </small>
         </>
       ) : (

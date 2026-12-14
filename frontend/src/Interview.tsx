@@ -95,7 +95,7 @@ export function Interview({
       response: answer.trim(),
       seconds: time - log.reduce((t, r) => t + r.seconds, 0),
       depth,
-      engine: ai ? "Local guide · AI unavailable" : "Local guide",
+      engine: ai ? "Local guide · Online coaching unavailable" : "Local guide",
       feedback:
         answer.trim().length < 60
           ? "Describe one specific action and the outcome."
@@ -111,7 +111,7 @@ export function Interview({
         const result = await (
           await request("/api/interview", { project, role, question, answer })
         ).json();
-        round = { ...round, ...result, engine: "AI practice feedback" };
+        round = { ...round, ...result, engine: "Online coaching" };
       } catch {
         /* keep local prompts */
       }
@@ -250,7 +250,7 @@ export function Interview({
               disabled={busy}
               onChange={(e) => allow(e.target.checked)}
             />{" "}
-            Send practice answers to Groq for AI coaching
+            Share practice answers with an external service for coaching
           </label>
           <p>
             <small>

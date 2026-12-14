@@ -37,7 +37,7 @@
   },
   "kaira-ai-agent": {
     "title": "Voice tools",
-    "text": "Gemini Live and an Electron interface communicate with a Node.js orchestrator and a local FastAPI agent.",
+    "text": "The voice service and an Electron interface communicate with a Node.js orchestrator and a local FastAPI agent.",
     "lines": "9-19",
     "blob": "0859f4fc0b7fa7b34d93811315b0ec50d638ce30"
   },
@@ -49,13 +49,13 @@
   },
   "mind-forge": {
     "title": "Journal reflections",
-    "text": "Gemini generates a reflection from a journal entry. Check-ins capture mood, sleep and energy.",
+    "text": "The app generates a reflection from a journal entry. Check-ins capture mood, sleep and energy.",
     "lines": "24-31",
     "blob": "1137a9eb816c813fa42318a4b3e48131234213fb"
   },
   "chatsite-ai": {
     "title": "Website questions",
-    "text": "The Next.js stack includes Firecrawl, Gemini, PostgreSQL and Prisma. A visitor supplies a URL and receives streaming answers.",
+    "text": "The Next.js stack includes Firecrawl, PostgreSQL and Prisma. A visitor supplies a URL and receives streaming answers.",
     "lines": "41-57",
     "blob": "401c5c2ce18d0f1b77bb41437af6ca69a83bf703"
   },

@@ -4,12 +4,12 @@ export const tracks: Record<string, string[]> = {
   "AI engineering": [
     "RAG",
     "reranking",
-    "Groq",
+    "query validation",
     "Pinecone",
     "PyTorch",
     "computer vision",
     "context engineering",
-    "Gemini",
+    "function calling",
   ],
   "Full stack": [
     "React",
