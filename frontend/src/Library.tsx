@@ -58,10 +58,12 @@ export function useChats() {
   return { id, choose, saved, persist, record, error };
 }
 export function Library({
+  preferences,
   chats,
   load,
   busy,
 }: {
+  preferences: import("react").ReactNode;
   chats: ReturnType<typeof useChats>;
   load: (turns: Turn[]) => void;
   busy: boolean;
@@ -114,6 +116,7 @@ export function Library({
           />
           Remember chats on this device
         </label>
+        {preferences}
         {confirm && (
           <div className="bar">
             <button onClick={() => request(false)}>Cancel</button>

@@ -271,3 +271,15 @@
 .discover .slide > svg {
   height: clamp(80px, 14vh, 150px);
 }
+.defaults {
+  padding: 14px 0;
+  text-align: left;
+}
+.defaults summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.defaults .bar {
+  margin: 14px 0;
+  flex-wrap: wrap;
+}

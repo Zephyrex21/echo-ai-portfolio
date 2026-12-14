@@ -1,3 +1,4 @@
+import { readPrefs, Preferences } from "./Preferences";
 import { shared } from "./Presentation";
 import { Description } from "./Description";
 import "./v3.css";
@@ -124,6 +125,7 @@ async function get(path: string, body?: unknown, signal?: AbortSignal) {
   return res;
 }
 function App() {
+  const [prefs, updatePrefs] = useState(readPrefs);
   const [dark, theme] = useState(() => {
       try {
         return localStorage.getItem("echo-theme") === "dark";
@@ -132,7 +134,7 @@ function App() {
       }
     }),
     [tab, page] = useState(shared.ids.length ? 4 : 0),
-    [mode, setMode] = useState("Recruiter");
+    [mode, setMode] = useState(prefs?.mode || "Recruiter");
   const [online, network] = useState(navigator.onLine);
   const [published, publish] = useState(false);
   useEffect(() => {
@@ -182,7 +184,7 @@ function App() {
   useEffect(() => {
     if (tab !== 3) prepare(undefined);
   }, [tab]);
-  const [language, changeLanguage] = useState("en-IN");
+  const [language, changeLanguage] = useState(prefs?.language || "en-IN");
   const [listening, setListening] = useState(false);
   const [speaking, toggleSpeech] = useState(false);
   useEffect(() => {
@@ -311,6 +313,7 @@ function App() {
   useEffect(() => {
     if (stick.current && messages.length && tab === 0) latest();
   }, [messages, tab]);
+  const remembered = cards.find((c) => c.id === prefs?.project);
   async function send(question: string, view = mode, prior = messages) {
     if (!question.trim() || busy || !ready) return;
     const ctrl = new AbortController();
@@ -321,6 +324,15 @@ function App() {
       .filter((m) => !m.error)
       .slice(-8)
       .map(({ role, content }) => ({ role, content: content.slice(0, 4000) }));
+    if (
+      !history.length &&
+      remembered &&
+      /^(?:how does it|what (?:is|are) its|tell me more\b|go deeper\b|what about the stack|how does that work)/i.test(
+        question.trim(),
+      ) &&
+      !cards.some((c) => question.toLowerCase().includes(c.name.toLowerCase()))
+    )
+      history.push({ role: "user", content: remembered.name });
     const turns: Turn[] = [
       ...prior,
       { role: "user", content: question.trim() },
@@ -451,7 +463,9 @@ function App() {
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
   }, []);
-  const [focus, choose] = useState(shared.focus);
+  const [focus, choose] = useState(
+    shared.ids.length ? shared.focus : prefs?.focus || "General",
+  );
   const [pins, pin] = useState<string[]>(shared.ids),
     [notes, note] = useState("");
   function switchTheme(e?: React.MouseEvent) {
@@ -598,6 +612,16 @@ function App() {
         </nav>
         <aside>
           <Library
+            preferences={
+              <Preferences
+                prefs={prefs}
+                update={updatePrefs}
+                mode={mode}
+                language={language}
+                focus={focus}
+                cards={cards}
+              />
+            }
             busy={busy || listening}
             chats={chats}
             load={(turns) => {
@@ -894,11 +918,13 @@ function App() {
               placeholder={
                 active
                   ? "Ask a follow-up…"
-                  : mode === "Technical"
-                    ? "How does the RAG assistant rank sources?"
-                    : mode === "Project Expert"
-                      ? "Compare two project architectures…"
-                      : "Ask about projects, skills or experience…"
+                  : remembered
+                    ? "Ask about " + remembered.name + "…"
+                    : mode === "Technical"
+                      ? "How does the RAG assistant rank sources?"
+                      : mode === "Project Expert"
+                        ? "Compare two project architectures…"
+                        : "Ask about projects, skills or experience…"
               }
               maxLength={1800}
               value={input}
