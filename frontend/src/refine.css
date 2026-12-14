@@ -1,0 +1,157 @@
+.app header nav {
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  box-shadow:
+    inset 0 1px 0 #ffffff4d,
+    0 4px 14px #4a24730b,
+    0 12px 35px #4a247312;
+}
+.app:not(.night) header nav .rail {
+  background: linear-gradient(112deg, #171531, #492981 80%, #66338b);
+  box-shadow:
+    inset 0 1px 1px #ffffff38,
+    0 4px 11px #50129c38;
+}
+header nav button[aria-current="page"] svg {
+  filter: drop-shadow(0 0 5px #e6bdff99);
+}
+header nav button:not([aria-current]):hover {
+  background: var(--wash);
+  color: var(--accent);
+}
+@media (min-width: 900px) {
+  .app:not(.landing, .chatting) header {
+    background: transparent;
+    isolation: isolate;
+  }
+  .app:not(.landing, .chatting) header:before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(50% - 50vw);
+    pointer-events: none;
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    backdrop-filter: blur(22px) saturate(150%);
+    box-shadow: 0 1px 0 var(--line);
+  }
+}
+.home .hero .intro > span {
+  max-width: 55ch;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+@media (max-width: 640px) and (min-height: 720px) {
+  .home .hero .intro > span {
+    display: block;
+    font-size: 13px;
+  }
+}
+.orbFrame .pearl canvas {
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbFrame .pearl {
+    transition:
+      scale 0.45s var(--curve),
+      filter 0.45s;
+  }
+  .orbFrame .pearl:is(:hover, :active) {
+    scale: 1.075;
+    filter: saturate(1.2) drop-shadow(0 0 19px #b163fb55);
+  }
+  .orbFrame .pearl:hover .orbitDust {
+    animation-duration: 3s;
+  }
+  .orbFrame .pearl:hover .pulseRing {
+    animation-duration: 1.45s;
+  }
+  .grid section .artwork {
+    transition:
+      scale 0.46s var(--curve),
+      filter 0.46s;
+  }
+  .grid section:is(:hover, :focus-within) .artwork {
+    scale: 1.035;
+    filter: saturate(1.25);
+  }
+  .grid section:is(:hover, :focus-within) .artwork > g {
+    transform-origin: center;
+    transform: scale(1.055);
+  }
+}
+.studio .bank {
+  margin: 14px 0;
+  border-radius: 20px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.studio .bankToggle {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 14px 20px;
+  text-align: left;
+  font-weight: 600;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bankToggle span {
+  color: var(--accent);
+  margin-left: auto;
+  font-size: 13px;
+}
+.bankBody {
+  padding: 0 20px 18px;
+}
+.bankBody label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.bankBody input {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+}
+.bankList {
+  max-height: min(50dvh, 440px);
+  overflow: auto;
+  margin-top: 12px;
+  overscroll-behavior: contain;
+}
+.bankList details {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.bankList summary {
+  font-weight: 580;
+  cursor: pointer;
+}
+.bankList .bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+}
+.bankList a {
+  color: var(--accent);
+}
+.bankList p {
+  max-width: 80ch;
+  line-height: 1.6;
+}
+.tour .scene summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 14px;
+  margin-top: 10px;
+}
+.tour .scene details[open] p {
+  font-size: 14px;
+}

@@ -1,3 +1,4 @@
+import {QuestionBank} from "./QuestionBank";
 import {Heading,type Drill} from "./Workspace";
 import {VoiceSettings} from "./Speech";
 import { Interview } from "./Interview";
@@ -57,6 +58,7 @@ export function Studio({
   return (
     <main className="studio">
       <Heading studio/>
+      <QuestionBank request={request} ask={ask} disabled={disabled}/>
       <div className="workbench">
         <div>
           <VoiceSettings/>

@@ -97,7 +97,12 @@ export function ProjectDetails({
         onTouchStart={(e) => (start.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           const diff = start.current - e.changedTouches[0].clientX;
-          if (!sample && Math.abs(diff) > 90) move(Math.sign(diff));
+          if (
+            !(e.target as HTMLElement).closest(".mapView") &&
+            !sample &&
+            Math.abs(diff) > 90
+          )
+            move(Math.sign(diff));
         }}
         onKeyDown={(e) => {
           if (!sample && e.key === "ArrowLeft") move(-1);

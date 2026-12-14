@@ -110,7 +110,28 @@ function drawOrb(canvas: HTMLCanvasElement) {
     dx = 0,
     dy = 0,
     visible = true;
+  const hero = !!canvas.closest(".orbFrame");
+  let response = 0,
+    target = 0;
+  const leave = () => {
+    target = 0;
+    dx = dy = 0;
+  };
   const pointer = (e: PointerEvent) => {
+    if (motion.matches || !hero) return;
+    if (
+      e.target === canvas ||
+      canvas.parentElement?.contains(e.target as Node)
+    ) {
+      const r = canvas.getBoundingClientRect();
+      dx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      dy = 1 - ((e.clientY - r.top) / r.height) * 2;
+      target = Math.max(0, 1.25 - Math.hypot(dx, dy) * 0.95);
+      dx *= 2;
+      dy *= 2;
+      return;
+    }
+    target = 0;
     dx = (e.clientX / innerWidth) * 2 - 1;
     dy = 1 - (e.clientY / innerHeight) * 2;
   };
@@ -132,11 +153,12 @@ function drawOrb(canvas: HTMLCanvasElement) {
                 : state === "responding"
                   ? 0.68
                   : 0;
-      t += dt * (0.00084 + power * 0.0011);
+      response += (target - response) * 0.12;
+      t += dt * (0.00084 + power * 0.0011 + response * 0.0016);
       x += (dx - x) * 0.06;
       y += (dy - y) * 0.06;
       gl.uniform1f(clock, t);
-      gl.uniform1f(energy, power);
+      gl.uniform1f(energy, power + response * 0.85);
       gl.uniform2f(gaze, x, y);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -153,7 +175,12 @@ function drawOrb(canvas: HTMLCanvasElement) {
   });
   observer.observe(canvas);
   canvas.classList.add("painted");
-  window.addEventListener("pointermove", pointer);
+  if (hero) {
+    window.addEventListener("pointermove", pointer, { passive: true });
+    canvas.addEventListener("pointerdown", pointer);
+    canvas.addEventListener("pointerleave", leave);
+    canvas.addEventListener("pointercancel", leave);
+  }
   document.addEventListener("visibilitychange", refresh);
   motion.addEventListener("change", refresh);
   refresh();
@@ -162,6 +189,9 @@ function drawOrb(canvas: HTMLCanvasElement) {
     cancelAnimationFrame(frame);
     motion.removeEventListener("change", refresh);
     window.removeEventListener("pointermove", pointer);
+    canvas.removeEventListener("pointerdown", pointer);
+    canvas.removeEventListener("pointerleave", leave);
+    canvas.removeEventListener("pointercancel", leave);
     document.removeEventListener("visibilitychange", refresh);
     gl.deleteBuffer(buffer);
     gl.deleteProgram(program);

@@ -1,6 +1,5 @@
-import {neural,narrate} from "./Speech";
 import { useEffect, useRef, useState } from "react";
-import { CirclePlay, Pause, Play, X, RotateCcw, Volume2 } from "lucide-react";
+import { CirclePlay, Pause, Play, X, RotateCcw } from "lucide-react";
 import { Artwork } from "./Artwork";
 import { Orb } from "./Orb";
 import type { Profile } from "./Recruiter";
@@ -27,9 +26,7 @@ export function Tour({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [seconds, seek] = useState(0),
-    [running, run] = useState(false),
-    [audio, sound] = useState(false);
-  const [message,warn]=useState("");
+    [running, run] = useState(false);
   const index = stops.filter((s) => s <= seconds).length - 1;
   const work = cards.filter((c) => c.featured)[index - 2];
   const facts =
@@ -46,18 +43,16 @@ export function Tour({
       "Problem solving",
       "Continue exploring",
     ][index];
-  const caption =
-    work?.value.split(". ")[0] ||
-    [
-      "Explore Saurabh’s work in applied AI, data analysis and full-stack engineering.",
-      "B.Tech at NSUT, Delhi · 2024–2028, with graduation expected in 2028.",
-      "",
-      "",
-      "",
-      "Follow a technology from the portfolio to the projects where it appears.",
-      facts.map((f) => f.value.split(". ")[0]).join(". "),
-      "Open the recruiter brief or ask ECHO a question about a project.",
-    ][index];
+  const caption = [
+    "Saurabh is a computer science and data science student in Delhi. His work connects applied AI with browser tools for analysing data and checking sources.",
+    "He is pursuing a B.Tech at Netaji Subhas University of Technology in Delhi, from 2024 to 2028. Graduation is expected in 2028.",
+    "Ask a question about a CSV. DuckDB runs SQL and Pyodide runs Python locally in the browser.",
+    "The assistant searches by meaning and exact words, then checks its answer against citations.",
+    "Short tokens share files. Optional browser encryption also protects filenames and file types.",
+    "Python and SQL power data analysis in the browser. React and TypeScript bring the results to the screen. His portfolio also lists C++, Git and Playwright.",
+    facts.map((f) => f.value).join(" "),
+    "Review how Saurabh’s work fits a role, check the source code or ask ECHO to compare his data analysis and retrieval projects.",
+  ][index];
   useEffect(() => {
     if (!running) return;
     const timer = setInterval(() => seek((t) => Math.min(60, t + 1)), 1000);
@@ -73,14 +68,9 @@ export function Tour({
   useEffect(() => {
     if (seconds === 60) run(false);
   }, [seconds]);
-  useEffect(() => {
-    if (!running || !audio || !(neural("en-IN") || "speechSynthesis" in window)) return;
-    warn("");
-    return narrate(title+". "+caption,"en-IN",()=>{},error=>{warn(error);sound(false)});
-  }, [index, running, audio, title, caption]);
   function close() {
     run(false);
-    sound(false);
+
     ref.current?.close();
   }
   return (
@@ -103,7 +93,6 @@ export function Tour({
         ref={ref}
         onClose={() => {
           run(false);
-          sound(false);
         }}
       >
         <div className="bar">
@@ -137,10 +126,37 @@ export function Tour({
               ))}
             </div>
           ) : (
-            <Orb state={running ? "speaking" : "idle"} />
+            <Orb state={running ? "responding" : "idle"} />
           )}
           <h2>{title}</h2>
           <p>{caption}</p>
+          {index === 0 && <small>NSUT · Class of 2028 · Delhi</small>}
+          {index === 1 && (
+            <small>{facts.find((f) => f.id === "cgpa")?.value}</small>
+          )}
+          {work && (
+            <>
+              <small>{work.skills.slice(0, 5).join(" · ")}</small>
+              <details
+                onToggle={(e) => {
+                  if (e.currentTarget.open) run(false);
+                }}
+              >
+                <summary>Technical details</summary>
+                <p>{work.value}</p>
+              </details>
+            </>
+          )}
+          {index === 5 && (
+            <button
+              onClick={() => {
+                close();
+                navigate(1);
+              }}
+            >
+              Explore project evidence
+            </button>
+          )}
           {work && (
             <div className="tourSteps">
               {work.flow?.slice(0, 4).map((step, i) => (
@@ -192,7 +208,7 @@ export function Tour({
             </div>
           )}
         </div>
-        {message&&<small role="status">{message}</small>}<div className="chapters">
+        <div className="chapters">
           {stops.map((s, i) => (
             <button
               key={s}
@@ -233,16 +249,6 @@ export function Tour({
             {running ? <Pause /> : seconds === 60 ? <RotateCcw /> : <Play />}
           </button>
           <small>{seconds}s / 60s</small>
-          {(neural("en-IN") || "speechSynthesis" in window) && (
-            <button
-              aria-label="Narration"
-              aria-pressed={audio}
-              onClick={() => sound(!audio)}
-            >
-              <Volume2 size={17} />
-              {neural("en-IN")?"Ishita · Sarvam AI · ":""}{audio ? "On" : "Off"}
-            </button>
-          )}
           <button disabled={!index} onClick={() => seek(stops[index - 1])}>
             Back
           </button>

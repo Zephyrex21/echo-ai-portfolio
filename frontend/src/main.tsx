@@ -60,6 +60,7 @@ import "./identity.css";
 import "./lab.css";
 import "./dawn.css";
 import "./workspace.css";
+import "./refine.css";
 
 type Link = { label: string; url: string };
 export type Turn = {
@@ -686,7 +687,7 @@ function App() {
               </div>
               <Headline typing={!!input} />
               <div className="intro">
-                <span>I’m ECHO, Saurabh’s AI representative.</span>
+                <span>I’m ECHO. Ask me to explain Saurabh’s projects, trace a skill to the code or check a role against his work.</span>
                 <Tour cards={cards} profile={profile} navigate={page} />
               </div>
             </section>
