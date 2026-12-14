@@ -12,7 +12,7 @@ def answer(q):
 
 def test_bank_matches_chat_without_provider():
     rows = main.practice_questions()
-    assert len(rows) == 50
+    assert len(rows) == 74
     assert sum(item["group"] == "Aptitude" for item in rows) == 12
     for item in rows:
         result = answer(item["question"])

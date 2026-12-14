@@ -5,9 +5,10 @@
     "refs": [
       "candidate",
       "ai-data-analyst-agent",
-      "agentic-rag-assistant"
+      "agentic-rag-assistant",
+      "cryptex-file-sharing"
     ],
-    "answer": "Saurabh Raj Shekhar is studying Computer Science and Data Science at NSUT in Delhi, with graduation expected in 2028. His AI Data Analyst Agent computes answers from CSV files. His Agentic RAG Assistant checks answers against retrieved passages.",
+    "answer": "Saurabh Raj Shekhar is studying Computer Science and Data Science at NSUT in Delhi, with graduation expected in 2028. His AI Data Analyst Agent computes answers from CSV files. His Agentic RAG Assistant checks answers against retrieved passages. Cryptex demonstrates full-stack work through token-based sharing and optional browser encryption.",
     "pattern": "tell (?:me|us) about (?:yourself|himself)|introduce yourself|walk (?:me|us) through (?:your|his) (?:resume|cv|background)"
   },
   {
@@ -27,9 +28,10 @@
     "refs": [
       "candidate",
       "ai-data-analyst-agent",
-      "vision-interpretability-studio"
+      "agentic-rag-assistant",
+      "cryptex-file-sharing"
     ],
-    "answer": "The clearest evidence is in applied AI and browser engineering. He lists Python, SQL and TypeScript. Two projects demonstrate browser-side computation, one for analysing CSV data and one for exploring a vision model.",
+    "answer": "Saurabh’s strongest documented areas are applied AI, data analysis and full-stack development. His résumé lists Python, C++, SQL and TypeScript. The projects below show how those skills translate into query validation, retrieval and file sharing.",
     "pattern": "strengths?|strongest skills?|what (?:are you|is he) good at"
   },
   {
@@ -56,11 +58,12 @@
     "question": "What are his career goals?",
     "refs": [
       "candidate",
+      "ai-data-analyst-agent",
       "agentic-rag-assistant",
-      "urban-heat-mitigation"
+      "cryptex-file-sharing"
     ],
-    "answer": "Applied AI and data science are the strongest themes in the portfolio. Agentic retrieval and heat modelling are good examples. A specific five-year plan is not documented.",
-    "pattern": "career (?:goals?|objectives?|aspirations?)|five years|5 years|long.term goals?|short.term goals?|target roles?"
+    "answer": "Saurabh’s portfolio focuses on applied AI and data science, with full-stack projects that put those ideas into usable applications. The analyst and retrieval projects are useful starting points for an AI engineering conversation. His specific five-year plan is unconfirmed.",
+    "pattern": "career (?:goals?|objectives?|aspirations?)|five years|5 years|long.term goals?|short.term goals?|target roles?|preferred roles?|roles? (?:does he want|is he targeting)"
   },
   {
     "group": "Profile",
@@ -263,7 +266,7 @@
     "question": "What experience does he have outside projects?",
     "refs": [],
     "answer": "This profile documents academic and portfolio work. It does not establish a verified employment history or a number of professional years.",
-    "pattern": "work experience|previous (?:job|employer)|internship experience|professional experience"
+    "pattern": "work experience|previous (?:job|employer)|internship experience|professional experience|work history|previous experience|(?:does he have|his) (?:any )?experience"
   },
   {
     "group": "Role fit",

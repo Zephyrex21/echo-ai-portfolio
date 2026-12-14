@@ -39,7 +39,7 @@ def test_generated_stream(monkeypatch):
     rows = [
         json.loads(line)
         for line in client.post(
-            "/api/chat", json={"question": "Introduce Saurabh"}
+            "/api/chat", json={"question": "What does his profile say about him?"}
         ).text.splitlines()
     ]
     assert (

@@ -1,20 +1,20 @@
 {
   "ai-data-analyst-agent": {
     "title": "Browser execution",
-    "text": "DuckDB-WASM handles SQL and statistics. Python runs with Pyodide and pandas inside a web worker.",
-    "lines": "25-33",
+    "text": "A schema question can use a template without calling a model. The validation loop allows up to three attempts, feeding an error back into the next attempt.",
+    "lines": "25-35",
     "blob": "7e69247b0c719dd5a5b0c4b4096d07155c42d7fc"
   },
   "agentic-rag-assistant": {
     "title": "Hybrid retrieval",
-    "text": "Pinecone vectors and PostgreSQL keyword results are fused by rank. A batched model call reranks the candidates.",
-    "lines": "46-51",
+    "text": "The system can search alternate phrasings of a question. A separate verification step checks citation support and can request one corrected answer.",
+    "lines": "46-54",
     "blob": "4f00396d1082516356ffa1991415c423cfa0c3a3"
   },
   "cryptex-file-sharing": {
     "title": "File privacy",
-    "text": "Optional browser encryption uses AES-256-GCM and distinct initialization vectors for the file, name and MIME type.",
-    "lines": "60-65",
+    "text": "A sender can set expiry or view limits and rotate the share token. With encryption enabled, the decryption key travels in the URL fragment, outside the HTTP request.",
+    "lines": "56-69",
     "blob": "75b36087f63b62f8b3db6b96c85206512f30c0ca"
   },
   "vision-interpretability-studio": {

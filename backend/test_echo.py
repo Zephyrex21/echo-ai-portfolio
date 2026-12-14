@@ -108,7 +108,7 @@ def test_stream(monkeypatch, code, body, kind):
     monkeypatch.setattr(
         httpx, "AsyncClient", lambda **kw: real(transport=transport, **kw)
     )
-    events = ask("Candidate overview")
+    events = ask("What does his profile say about him?")
     assert events[-1]["type"] == "done"
     assert (events[0]["type"] == "fallback") == (kind == "error")
     assert "evil" not in str(events)
@@ -237,3 +237,29 @@ def test_activity():
     assert res.json()["counts"]["roles"] == before + 1
     assert "no-personal-data" not in res.text
     assert "no-store" in res.headers["cache-control"]
+
+
+@pytest.mark.parametrize("q", ["hi", "Give me a candidate overview", "Who is Saurabh?", "What are his skills?"])
+def test_recruiter_introduction(q):
+    events = ask(q)
+    links = events[-2]["data"]
+    assert len({r["url"] for r in links}) == len(links)
+    assert set(r["label"] for r in links) >= {
+        "AI Data Analyst Agent", "Agentic RAG Assistant", "Cryptex"
+    }
+    assert "HeatWatch India" not in str(events)
+    assert len(events[0]["data"].split()) >= 50
+
+
+def test_request_specific_project_after_overview():
+    events = ask("Explain HeatWatch India and its stack", [{"role": "user", "content": "Hi"}])
+    assert events[-2]["data"][0]["label"] == "HeatWatch India"
+    assert "Cryptex" not in str(events)
+    text = "".join(event["data"] for event in events if event["type"] == "text")
+    assert "How it works" in text and "Engineering trade-off" in text
+
+
+def test_third_project_follow_up():
+    events = ask("How does the third one work?", [{"role":"user", "content":"hi"}])
+    assert events[-2]["data"][0]["label"] == "Cryptex"
+    assert "URL fragment" in "".join(e["data"] for e in events if e["type"] == "text")
