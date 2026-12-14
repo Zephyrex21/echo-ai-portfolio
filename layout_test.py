@@ -34,11 +34,38 @@ with sync_playwright() as pw:
         check_widths(layout)
 
     page.set_viewport_size({"width": 1440, "height": 810})
+    art = page.locator(".miniPreview .artwork")
+    assert art.count() == 24
+    # Check SVG descendants only, excluding the existing hover and card transitions.
+    def art_state(index, state):
+        page.wait_for_function("""([index,state]) => {
+            const svg = document.querySelectorAll('.miniPreview .artwork')[index];
+            const effects = svg.querySelector('g').getAnimations({subtree:true});
+            return state === 'off' ? !effects.length :
+                effects.length && effects.every(a=>a.playState===state);
+        }""", arg=[index, state], timeout=5000)
+
+    for index in range(24):
+        if index % 3 == 0:
+            art.nth(index).evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+        art_state(index, "running")
+    art_state(0, "off")
+    click("Pause art")
+    art.first.scroll_into_view_if_needed()
+    art_state(0, "paused")
+    click("Play art")
+    art_state(0, "running")
+    click("Preview workflow for AI Data Analyst Agent")
+    art_state(0, "paused")
+    art_state(1, "running")
+    click("Close preview")
+    art_state(0, "running")
     card.scroll_into_view_if_needed()
     for motion in ("no-preference", "reduce"):
         page.mouse.move(2, 2)
         page.emulate_media(reduced_motion=motion)
         if motion == "reduce":
+            art_state(0, "off")
             click("Toggle theme")
         page.wait_for_timeout(700)
         style = "e => [getComputedStyle(e).boxShadow, e.offsetWidth, getComputedStyle(e).translate]"

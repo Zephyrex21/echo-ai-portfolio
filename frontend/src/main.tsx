@@ -8,7 +8,13 @@ import { configureVoice, silence } from "./Speech";
 import { Tour } from "./Tour";
 import { flushSync } from "react-dom";
 import { Views, MiniPreview, Steps, Tray } from "./Five";
-import { LayoutGrid, List, GalleryHorizontalEnd } from "lucide-react";
+import {
+  LayoutGrid,
+  List,
+  GalleryHorizontalEnd,
+  Pause,
+  Play,
+} from "lucide-react";
 import { Visual } from "./Visual";
 import { Focus, rank } from "./Focus";
 import { ProjectLinks } from "./Preview";
@@ -528,6 +534,7 @@ function App() {
       .catch(() => {});
   }
   const [layout, display] = useState("Grid");
+  const [paused, pauseArt] = useState(false);
   const [view, openView] = useState("Catalog");
   const [category, selectCategory] = useState("All");
   function group(c: Card) {
@@ -1147,6 +1154,13 @@ function App() {
                   <small>{filtered.length} projects</small>
                 </div>
                 <div className="chips layouts">
+                  <button
+                    className="artToggle"
+                    onClick={() => pauseArt(!paused)}
+                  >
+                    {paused ? <Play size={14} /> : <Pause size={14} />}{" "}
+                    {paused ? "Play art" : "Pause art"}
+                  </button>
                   {[LayoutGrid, List, GalleryHorizontalEnd].map((Icon, i) => {
                     const name = ["Grid", "List", "Showcase"][i];
                     return (
@@ -1195,7 +1209,7 @@ function App() {
                         <span className="featuredTag">Featured</span>
                       )}
                     </div>
-                    <MiniPreview project={c} />
+                    <MiniPreview project={c} paused={paused} />
                     <label>
                       <input
                         type="checkbox"

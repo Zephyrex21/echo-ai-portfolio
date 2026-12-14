@@ -452,3 +452,12 @@ body,
     max-width: calc(100vw - 36px);
   }
 }
+.miniPreview .artwork .motionPart {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .layouts .artToggle {
+    display: none;
+  }
+}

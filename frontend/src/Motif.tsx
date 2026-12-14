@@ -9,16 +9,18 @@ function dots(pts: number[][]) {
 function flower(x: number, y: number, r: number, n: number) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      {seq(n, (i) => (
-        <ellipse
-          cy={-r * 0.46}
-          rx={r * 0.27}
-          ry={r * 0.53}
-          transform={`rotate(${(360 * i) / n})`}
-          fillOpacity=".22"
-        />
-      ))}
-      <circle r={r * 0.22} />
+      <g>
+        {seq(n, (i) => (
+          <ellipse
+            cy={-r * 0.46}
+            rx={r * 0.27}
+            ry={r * 0.53}
+            transform={`rotate(${(360 * i) / n})`}
+            fillOpacity=".22"
+          />
+        ))}
+        <circle r={r * 0.22} />
+      </g>
     </g>
   );
 }

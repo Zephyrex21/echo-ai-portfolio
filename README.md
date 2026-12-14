@@ -10,7 +10,7 @@ A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, com
 
 ## What's new in 5.0
 
-- **Projects** has a workflow preview on every card. The three featured projects include illustrative examples. Use a skill to filter the catalog, select two projects in the floating tray or open **More** for Playgrounds, Decisions, Benchmarks, Timeline and Skill graph.
+- **Projects** animates each of the 24 illustrations while it is in view. Choose **Pause art** to freeze the gallery. Reduced motion keeps the illustrations static. Open **Preview** on a card to step through its workflow. The three featured projects include illustrative examples. Use a skill to filter the catalog, select two projects in the floating tray or open **More** for Playgrounds, Decisions, Benchmarks, Timeline and Skill graph.
 - **Answer depth** switches locally. Detailed shows the original reply, Concise offers an excerpt when it can shorten the answer and Technical adds project flows and sources for linked work. Copy and narration use the full reply.
 - **Job Intelligence and Studio** offer sticky step navigation on mobile. Scroll vertically with touch, wheel or keyboard. Scrollbar tracks are hidden across the site.
 - **Recruiter** has a viewport-filling deck with direct slide selection. Save printable brief downloads a standalone HTML report with selected projects and evidence links. Open it in a browser to print or save as PDF. Requirements are opt-in and private notes stay out of the file.

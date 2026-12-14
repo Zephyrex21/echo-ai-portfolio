@@ -1,3 +1,4 @@
+import { useCardMotion } from "./cardMotion";
 import { useState, useRef, useEffect } from "react";
 import {
   ChevronDown,
@@ -109,8 +110,15 @@ const samples: Record<string, string[]> = {
     "Check recipient access",
   ],
 };
-export function MiniPreview({ project: p }: { project: Project }) {
+export function MiniPreview({
+  project: p,
+  paused,
+}: {
+  project: Project;
+  paused: boolean;
+}) {
   const [step, go] = useState(-1);
+  const frame = useCardMotion(p.id, paused || step >= 0);
   const steps = p.flow || [];
   const first = useRef<HTMLButtonElement>(null);
   const close = () => {
@@ -121,6 +129,7 @@ export function MiniPreview({ project: p }: { project: Project }) {
   return (
     <div
       className="miniPreview"
+      ref={frame}
       onKeyDown={(e) => {
         if (e.key === "Escape") close();
       }}

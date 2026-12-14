@@ -59,16 +59,17 @@ export function Artwork({ id }: { id: string }) {
               );
             if (id === "cryptex-file-sharing")
               return (
-                <rect
-                  key={i}
-                  x={60 + i * 7}
-                  y={13}
-                  width={48}
-                  height={59}
-                  rx={10}
-                  fill="none"
-                  transform={`rotate(${i * 4 - 38} ${84 + i * 7} 44)`}
-                />
+                <g key={i}>
+                  <rect
+                    x={60 + i * 7}
+                    y={13}
+                    width={48}
+                    height={59}
+                    rx={10}
+                    fill="none"
+                    transform={`rotate(${i * 4 - 38} ${84 + i * 7} 44)`}
+                  />
+                </g>
               );
             return null;
           })
