@@ -1,6 +1,7 @@
-import {QuestionBank} from "./QuestionBank";
-import {Heading,type Drill} from "./Workspace";
-import {VoiceSettings} from "./Speech";
+import { Story } from "./Story";
+import { QuestionBank } from "./QuestionBank";
+import { Heading, type Drill } from "./Workspace";
+import { VoiceSettings } from "./Speech";
 import { Interview } from "./Interview";
 import { Choice } from "./Choice";
 import { useState } from "react";
@@ -40,7 +41,7 @@ export function Studio({
   ask: (q: string) => void;
 }) {
   const [skill, select] = useState(drill?.skill || initial || "Python"),
-    [chosen, pick] = useState(drill?.project||""),
+    [chosen, pick] = useState(drill?.project || ""),
     [role, setRole] = useState(0);
   const matches = cards.filter((p) => p.skills.includes(skill));
   const project = matches.find((p) => p.id === chosen) || matches[0];
@@ -53,18 +54,36 @@ export function Studio({
       "Which part of " + project.name + " would you test first under load?",
       "What problem does " + project.name + " solve for its users?",
     ]);
-  const linked=drill && drill.project===project?.id && drill.skill===skill && role===0;
-  const question=linked?drill.question:questions?.[role];
+  const linked =
+    drill &&
+    drill.project === project?.id &&
+    drill.skill === skill &&
+    role === 0;
+  const question = linked ? drill.question : questions?.[role];
   return (
     <main className="studio">
-      <Heading studio/>
-      <QuestionBank request={request} ask={ask} disabled={disabled}/>
+      <Heading studio />
+      <QuestionBank request={request} ask={ask} disabled={disabled} />
       <div className="workbench">
         <div>
-          <VoiceSettings/>
+          <VoiceSettings />
           <strong className="stepLabel">Choose a topic</strong>
-          <div className="chips">{["Python","SQL","RAG","React","TypeScript"].filter(s=>skills.includes(s)).map(s=>
-            <button key={s} aria-pressed={skill===s} onClick={()=>{select(s);pick("")}}>{s}</button>)}</div>
+          <div className="chips">
+            {["Python", "SQL", "RAG", "React", "TypeScript"]
+              .filter((s) => skills.includes(s))
+              .map((s) => (
+                <button
+                  key={s}
+                  aria-pressed={skill === s}
+                  onClick={() => {
+                    select(s);
+                    pick("");
+                  }}
+                >
+                  {s}
+                </button>
+              ))}
+          </div>
           <div className="picker">
             Skill
             <Choice
@@ -77,7 +96,9 @@ export function Studio({
               }}
             />
           </div>
-          <small>{matches.length} linked projects · Select one to practise</small>
+          <small>
+            {matches.length} linked projects · Select one to practise
+          </small>
           <div className="network" aria-label="Skill to project connections">
             <strong>{skill}</strong>
             <div>
@@ -109,7 +130,7 @@ export function Studio({
                 </button>
               ))}
             </div>
-            {linked&&<small>From your role map</small>}
+            {linked && <small>From your role map</small>}
             <h3 className="promptCard">{question}</h3>
             <details>
               <summary>Review the evidence</summary>
@@ -138,6 +159,7 @@ export function Studio({
           </section>
         )}
       </div>
+      <Story />
     </main>
   );
 }

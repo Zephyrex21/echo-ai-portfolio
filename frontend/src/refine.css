@@ -155,3 +155,28 @@ header nav button:not([aria-current]):hover {
 .tour .scene details[open] p {
   font-size: 14px;
 }
+.story {
+  margin: 20px 0;
+  padding: 18px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.story summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.story label,
+.story textarea {
+  display: block;
+  width: 100%;
+  margin: 14px 0;
+}
+.story textarea {
+  min-height: 140px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: inherit;
+}
