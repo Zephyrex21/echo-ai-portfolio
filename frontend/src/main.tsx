@@ -449,6 +449,8 @@ function App() {
     return () => window.removeEventListener("keydown", shortcut);
   }, []);
   const [focus, choose] = useState("General");
+  const [pins, pin] = useState<string[]>([]),
+    [notes, note] = useState("");
   function switchTheme(e?: React.MouseEvent) {
     const x = e?.clientX || innerWidth / 2,
       y = e?.clientY || innerHeight / 2;
@@ -1152,6 +1154,10 @@ function App() {
       ) : tab === 4 ? (
         profile ? (
           <Recruiter
+            pins={pins}
+            pin={pin}
+            notes={notes}
+            note={note}
             ask={(q) => send(q, "Technical")}
             disabled={!ready || busy}
             focus={focus}

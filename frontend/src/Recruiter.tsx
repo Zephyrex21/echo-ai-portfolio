@@ -6,6 +6,10 @@ import type { Project } from "./Project";
 import type { Requirement } from "./Report";
 export type Profile = Project & { facts: Project[] };
 export function Recruiter({
+  pins,
+  pin,
+  notes,
+  note,
   ask,
   disabled,
   focus,
@@ -15,6 +19,10 @@ export function Recruiter({
   rows,
   navigate,
 }: FocusProps & {
+  pins: string[];
+  pin: (ids: string[]) => void;
+  notes: string;
+  note: (s: string) => void;
   ask: (q: string) => void;
   disabled: boolean;
   profile: Profile;
@@ -24,10 +32,16 @@ export function Recruiter({
 }) {
   const [resume, view] = useState(false);
   const [include, toggle] = useState(false);
-  const portfolio =
-    focus === "General"
-      ? cards.filter((c) => c.featured)
-      : rank(cards, focus).slice(0, 3);
+  const supported = (c: Project) =>
+    rows.filter((r) => r.evidence.some((e) => e.name === c.name)).length;
+  const ranked = rank(cards, focus).sort((a, b) => supported(b) - supported(a));
+  const portfolio = pins.length
+    ? pins.flatMap((id) => cards.filter((c) => c.id === id))
+    : rows.length
+      ? ranked.slice(0, 3)
+      : focus === "General"
+        ? cards.filter((c) => c.featured)
+        : rank(cards, focus).slice(0, 3);
   const coverage = rows.filter((r) => r.status === "Documented").length;
   const sections = [profile, ...profile.facts, ...portfolio];
   function download() {
@@ -109,6 +123,48 @@ export function Recruiter({
       ) : (
         <>
           <Focus focus={focus} choose={choose} />
+          <details className="curate labPanel">
+            <summary>
+              Customise brief ·{" "}
+              {pins.length ? pins.length + " selected" : "Automatic selection"}
+            </summary>
+            <p>
+              Choose up to five projects in presentation order. Automatic
+              selection prioritises the number of mapped requirements with
+              evidence, then role tags.
+            </p>
+            <div className="chips">
+              {ranked.map((c) => (
+                <button
+                  key={c.id}
+                  aria-pressed={pins.includes(c.id)}
+                  disabled={pins.length >= 5 && !pins.includes(c.id)}
+                  onClick={() =>
+                    pin(
+                      pins.includes(c.id)
+                        ? pins.filter((id) => id !== c.id)
+                        : [...pins, c.id],
+                    )
+                  }
+                >
+                  {pins.includes(c.id) ? pins.indexOf(c.id) + 1 + " · " : ""}
+                  {c.name}
+                  {rows.length ? " (" + supported(c) + ")" : ""}
+                </button>
+              ))}
+            </div>
+            <button onClick={() => pin([])}>Reset selection</button>
+            <label>
+              Private notes · This tab only
+              <textarea
+                value={notes}
+                maxLength={1800}
+                onChange={(e) => note(e.target.value)}
+                placeholder="Questions to ask in the interview…"
+              />
+            </label>
+            <button onClick={() => note("")}>Clear notes</button>
+          </details>
           <div className="briefLayout">
             <div>
               <p>{profile.value}</p>
@@ -121,9 +177,13 @@ export function Recruiter({
                 ))}
               </div>
               <h3>
-                {focus === "General"
-                  ? "Featured work"
-                  : focus + " · Selected work"}
+                {pins.length
+                  ? "Selected work"
+                  : rows.length
+                    ? "Role evidence"
+                    : focus === "General"
+                      ? "Featured work"
+                      : focus + " · Selected work"}
               </h3>
               {portfolio.map((c) => (
                 <article key={c.id}>

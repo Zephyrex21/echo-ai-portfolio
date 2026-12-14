@@ -81,3 +81,30 @@
 .folio a {
   color: var(--accent);
 }
+.curate {
+  margin: 14px 0;
+}
+.curate summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.curate label {
+  display: block;
+  margin: 14px 0;
+}
+.curate textarea,
+.parseBox textarea {
+  display: block;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  min-height: 95px;
+  margin-top: 8px;
+  border-radius: 14px;
+  padding: 12px;
+  width: 100%;
+}
+@media print {
+  .app .curate {
+    display: none !important;
+  }
+}
