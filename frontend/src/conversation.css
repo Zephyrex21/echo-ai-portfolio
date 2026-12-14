@@ -1,6 +1,7 @@
 /* Only the transcript scrolls while a conversation is open. */
 .app.chatting {
-  height: var(--visible-height, 100dvh);
+  /* Resize events can lag a frame behind a smaller viewport. */
+  height: min(100dvh, var(--visible-height, 100dvh));
   min-height: 0;
   overflow: hidden;
 }

@@ -53,6 +53,18 @@ with sync_playwright() as pw:
     for width in (320,390,768,1366):
         p.set_viewport_size({"width":width,"height":780})
         assert p.evaluate("""()=>{const bot=document.querySelector('.botTrigger').getBoundingClientRect(),send=document.querySelector('.send').getBoundingClientRect();return (bot.top>=send.bottom||bot.left>=send.right)&&document.documentElement.scrollWidth<=innerWidth}"""),width
+    # Simulate a delayed visualViewport callback after a height reduction.
+    p.set_viewport_size({"width":320,"height":640})
+    assert p.evaluate("""() => {
+        const root = document.documentElement;
+        root.style.setProperty('--visible-height', '812px');
+        const fits = document.querySelector('.app').offsetHeight <= innerHeight &&
+          document.querySelector('.botTrigger').getBoundingClientRect().top >=
+          document.querySelector('.send').getBoundingClientRect().bottom;
+        root.style.removeProperty('--visible-height');
+        return fits;
+    }""")
+    p.set_viewport_size({"width":1366,"height":780})
     p.wait_for_function("Math.abs(document.querySelector('.app').offsetHeight-innerHeight)<2")
     ask("Explain HeatWatch India",1)
     expect(p.locator(".insights").last.locator("summary")).to_have_text("HeatWatch India")
