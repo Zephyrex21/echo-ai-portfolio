@@ -34,6 +34,11 @@ export function Choice({
   const [open, setOpen] = useState(false);
   const [index, highlight] = useState(0);
   const query = useRef({ text: "", time: 0 });
+  useLayoutEffect(() => {
+    if (!open) return;
+    if (disabled || !options.length) setOpen(false);
+    else if (index >= options.length) highlight(0);
+  }, [open, disabled, options.length, index]);
   const title = (v: string) => names?.[v] ?? v;
   function show() {
     highlight(Math.max(0, options.indexOf(value)));
@@ -55,8 +60,9 @@ export function Choice({
     function position() {
       if (!box || !button) return;
       const rect = button.getBoundingClientRect();
-      const above = rect.top,
-        below = innerHeight - rect.bottom;
+      const view = window.visualViewport;
+      const above = rect.top - (view?.offsetTop || 0),
+        below = (view?.height || innerHeight) - above - rect.height;
       const up = below < Math.min(310, box.scrollHeight + 24) && above > below;
       box.style.bottom = up ? "calc(100% + 8px)" : "auto";
       box.style.top = up ? "auto" : "calc(100% + 8px)";
@@ -72,11 +78,20 @@ export function Choice({
     };
     document.addEventListener("pointerdown", outside);
     window.addEventListener("resize", position);
+    window.visualViewport?.addEventListener("resize", position);
+    window.visualViewport?.addEventListener("scroll", position);
+    const reposition = (event: Event) => {
+      if (event.target !== box) position();
+    };
+    document.addEventListener("scroll", reposition, true);
     return () => {
       document.removeEventListener("pointerdown", outside);
       window.removeEventListener("resize", position);
+      window.visualViewport?.removeEventListener("resize", position);
+      window.visualViewport?.removeEventListener("scroll", position);
+      document.removeEventListener("scroll", reposition, true);
     };
-  }, [open]);
+  }, [open, options.length]);
   useLayoutEffect(() => {
     const box = list.current,
       item = box?.children[index] as HTMLElement | undefined;
@@ -130,11 +145,12 @@ export function Choice({
             const n = options.length;
             switch (e.key) {
               case "Escape":
+                e.stopPropagation();
                 close();
                 break;
               case "Enter":
               case " ":
-                choose(options[index]);
+                if (index < n) choose(options[index]);
                 break;
               case "ArrowDown":
                 highlight((index + 1) % n);

@@ -5,7 +5,7 @@ export function Palette({ actions }: { actions: Record<string, () => void> }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [term, search] = useState("");
   const matches = Object.keys(actions).filter((title) =>
-    title.toLowerCase().includes(term.toLowerCase()),
+    title.toLowerCase().includes(term.trim().toLowerCase()),
   );
   function run(title: string) {
     dialog.current?.close();
@@ -51,7 +51,7 @@ export function Palette({ actions }: { actions: Record<string, () => void> }) {
             value={term}
             onChange={(e) => search(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && matches.length) run(matches[0]);
+              if (!e.nativeEvent.isComposing && e.key === "Enter" && matches.length) run(matches[0]);
             }}
           />
           <button aria-label="Close" onClick={() => dialog.current?.close()}>

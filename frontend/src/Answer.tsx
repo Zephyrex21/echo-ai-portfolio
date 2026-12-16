@@ -1,10 +1,10 @@
 import Markdown from "react-markdown";
-import highlight from "rehype-highlight";
+import type highlight from "rehype-highlight";
 import "highlight.js/styles/github-dark.css";
-import { useState } from "react";
+import { memo, useEffect, useState } from "react";
 import type { Project } from "./Project";
 
-export default function Answer({
+function Answer({
   text,
   cards,
   links,
@@ -14,6 +14,17 @@ export default function Answer({
   links: { url: string }[];
 }) {
   const [depth, set] = useState("Detailed");
+  const [syntax, setSyntax] = useState<typeof highlight>();
+  useEffect(() => {
+    if (!/^(?: {0,3}(?:```|~~~)| {4}\S)/m.test(text)) return;
+    let active = true;
+    import("rehype-highlight")
+      .then(({ default: plugin }) => {
+        if (active) setSyntax(() => plugin);
+      })
+      .catch(() => {}); // Markdown remains readable if the optional chunk fails.
+    return () => { active = false; };
+  }, [text]);
   const related = cards
     .filter(
       (p) =>
@@ -35,7 +46,7 @@ export default function Answer({
         skipHtml
         disallowedElements={["a", "img"]}
         unwrapDisallowed
-        rehypePlugins={[highlight]}
+        rehypePlugins={syntax ? [syntax] : []}
       >
         {depth === "Concise" ? lead : text}
       </Markdown>
@@ -70,3 +81,5 @@ export default function Answer({
     </>
   );
 }
+
+export default memo(Answer);

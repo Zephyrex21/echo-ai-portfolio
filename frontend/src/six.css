@@ -508,6 +508,7 @@ html[data-lite] .app button.primary:hover {
     display: none !important;
   }
 }
+html[data-lite] .app .headlineToggle,
 html[data-lite] .app .artToggle {
   display: none;
 }

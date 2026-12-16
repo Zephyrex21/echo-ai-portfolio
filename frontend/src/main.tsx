@@ -24,15 +24,17 @@ import { ProjectLinks } from "./Preview";
 import { Headline, ProjectIcon } from "./Identity";
 import { snapshot, cached, forgetSnapshot } from "./offline";
 import { EchoBot } from "./EchoBot";
-import { Recruiter, type Profile } from "./Recruiter";
+import type { Profile } from "./Recruiter";
 import { Tailor } from "./Tailor";
 import { Library, useChats } from "./Library";
 import { Choice } from "./Choice";
 import { Voice, ReadAloud, Talk } from "./Voice";
-import { Studio } from "./Studio";
+
 import { Report, type Requirement as Row } from "./Report";
 import { Comparison, ProjectDetails, type Project as Card } from "./Project";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useMemo } from "react";
+const Studio = lazy(() => import("./Studio").then((m) => ({ default: m.Studio })));
+const Recruiter = lazy(() => import("./Recruiter").then((m) => ({ default: m.Recruiter })));
 const Discover = lazy(() => import("./Discover"));
 const Lab = lazy(() => import("./Lab"));
 const Answer = lazy(() => import("./Answer"));
@@ -193,7 +195,12 @@ function App() {
   const [messages, set] = useState<Turn[]>([]),
     [input, type] = useState(""),
     [busy, loading] = useState(false),
-    [copied, copy] = useState(-1);
+    [copied, copy] = useState<{ turn: Turn; ok: boolean } | null>(null);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => copy(null), 1600);
+    return () => clearTimeout(timer);
+  }, [copied]);
   const [filter, search] = useState(""),
     [pair, pick] = useState<string[]>([]);
   const [jd, edit] = useState(""),
@@ -605,7 +612,9 @@ function App() {
     return "Web & tools";
   }
   const [skillFilter, skillPick] = useState("");
-  const filtered = rank(cards, focus)
+  const ranked = useMemo(() => rank(cards, focus), [cards, focus]);
+  const query = filter.trim().toLowerCase();
+  const filtered = useMemo(() => ranked
     .filter((c) => !skillFilter || c.skills.includes(skillFilter))
     .filter(
       (c) =>
@@ -616,25 +625,34 @@ function App() {
       [c.name, c.value, ...c.skills]
         .join(" ")
         .toLowerCase()
-        .includes(filter.toLowerCase()),
-    );
+        .includes(query),
+    ), [ranked, skillFilter, category, query]);
+  const aura = useRef<HTMLDivElement>(null);
+  const frame = useRef(0);
+  const pointer = useRef<React.PointerEvent | null>(null);
+  useEffect(() => () => {
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
+    pointer.current = null;
+  }, [tab, experience.lite]);
+  function move(e: React.PointerEvent) {
+    if (experience.lite || e.pointerType !== "mouse") return;
+    pointer.current = e;
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const event = pointer.current;
+      pointer.current = null;
+      if (!event || !aura.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      tilt(event);
+      aura.current.style.translate = event.clientX - 175 + "px " + (event.clientY - 175) + "px";
+    });
+  }
   return (
     <div
       data-room={tab}
       data-energy={energy}
-      onPointerMove={(e) => {
-        tilt(e);
-        if (experience.lite) return;
-        if (
-          e.pointerType === "mouse" &&
-          !matchMedia("(prefers-reduced-motion: reduce)").matches
-        ) {
-          const a = e.currentTarget.querySelector<HTMLElement>(".aura");
-          if (a)
-            a.style.translate =
-              e.clientX - 175 + "px " + (e.clientY - 175) + "px";
-        }
-      }}
+      onPointerMove={move}
       className={
         "app" +
         (dark ? " night" : "") +
@@ -672,7 +690,7 @@ function App() {
           </div>
         )}
       <div className="ambientLight" aria-hidden="true" />
-      <div className="aura" aria-hidden="true" />
+      <div ref={aura} className="aura" aria-hidden="true" />
       <button
         className="skipWorkspace"
         onClick={() => {
@@ -981,21 +999,20 @@ function App() {
                           onClick={async () => {
                             try {
                               await navigator.clipboard.writeText(m.content);
-                              copy(i);
-                              setTimeout(() => copy(-1), 1600);
+                              copy({ turn: m, ok: true });
                             } catch {
-                              copy(-2);
+                              copy({ turn: m, ok: false });
                             }
                           }}
                         >
-                          {copied === i ? (
+                          {copied?.turn === m && copied.ok ? (
                             <Check size={15} />
                           ) : (
                             <Copy size={15} />
                           )}
-                          {copied === i
+                          {copied?.turn === m && copied.ok
                             ? "Copied"
-                            : copied === -2
+                            : copied?.turn === m && !copied.ok
                               ? "Select text to copy"
                               : "Copy"}
                         </button>
@@ -1266,7 +1283,7 @@ function App() {
                       {k}
                     </button>
                   ))}
-                  <small>{filtered.length} projects</small>
+                  <small>{filtered.length} {filtered.length === 1 ? "project" : "projects"}</small>
                 </div>
                 <div className="chips layouts">
                   <button
@@ -1309,7 +1326,7 @@ function App() {
               {skillFilter && (
                 <div className="skillResult">
                   <strong>
-                    {skillFilter} · {filtered.length} projects
+                    {skillFilter} · {filtered.length} {filtered.length === 1 ? "project" : "projects"}
                   </strong>
                   <button onClick={() => skillPick("")}>Clear skill ×</button>
                 </div>
@@ -1431,20 +1448,22 @@ function App() {
         </main>
       ) : tab === 4 ? (
         profile ? (
-          <Recruiter
-            pins={pins}
-            pin={pin}
-            notes={notes}
-            note={note}
-            ask={(q) => send(q, "Technical")}
-            disabled={!ready || busy}
-            focus={focus}
-            choose={choose}
-            profile={profile}
-            cards={cards}
-            rows={report}
-            navigate={page}
-          />
+          <Suspense fallback={<main role="status">Loading recruiter brief…</main>}>
+            <Recruiter
+              pins={pins}
+              pin={pin}
+              notes={notes}
+              note={note}
+              ask={(q) => send(q, "Technical")}
+              disabled={!ready || busy}
+              focus={focus}
+              choose={choose}
+              profile={profile}
+              cards={cards}
+              rows={report}
+              navigate={page}
+            />
+          </Suspense>
         ) : (
           <main role="status">
             {!online ? (
@@ -1457,16 +1476,18 @@ function App() {
           </main>
         )
       ) : tab === 3 ? (
-        <Studio
-          drill={drill}
-          request={get}
-          disabled={!ready || busy}
-          cards={rank(cards, focus)}
-          initial={
-            focus === "General" ? "Python" : rank(cards, focus)[0]?.skills[0]
-          }
-          ask={(text) => send(text, "Technical")}
-        />
+        <Suspense fallback={<main role="status">Loading Studio…</main>}>
+          <Studio
+            drill={drill}
+            request={get}
+            disabled={!ready || busy}
+            cards={ranked}
+            initial={
+              focus === "General" ? "Python" : ranked[0]?.skills[0]
+            }
+            ask={(text) => send(text, "Technical")}
+          />
+        </Suspense>
       ) : (
         <main key={tab} className="jobs">
           <Heading />

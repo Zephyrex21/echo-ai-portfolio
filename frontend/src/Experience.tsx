@@ -115,18 +115,14 @@ export function useExperience(tab: number, navigate: (n: number) => void) {
 }
 
 export function tilt(e: React.PointerEvent) {
-  if (
-    e.pointerType !== "mouse" ||
-    document.documentElement.hasAttribute("data-lite") ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches
-  )
-    return;
+  if (!(e.target instanceof Element) || !e.target.isConnected) return;
   const el = (e.target as Element).closest<HTMLElement>(
     ".grid>section,button.primary",
   );
   if (!el || (e.target as Element).closest("dialog")) return;
-  const r = el.getBoundingClientRect(),
-    x = (e.clientX - r.left) / r.width,
+  const r = el.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const x = (e.clientX - r.left) / r.width,
     y = (e.clientY - r.top) / r.height;
   el.style.setProperty("--px", x * 100 + "%");
   el.style.setProperty("--py", y * 100 + "%");

@@ -39,7 +39,7 @@ export function Headline({ typing }: { typing: boolean }) {
     let timer: number;
     function refresh() {
       window.clearInterval(timer);
-      if (less.matches) choose(0);
+      if (less.matches || document.documentElement.hasAttribute("data-lite")) choose(0);
       else if (!paused && !typing && !document.hidden)
         timer = window.setInterval(
           () => choose((i) => (i + 1) % topics.length),
@@ -47,10 +47,12 @@ export function Headline({ typing }: { typing: boolean }) {
         );
     }
     refresh();
+    window.addEventListener("echo-motion", refresh);
     less.addEventListener("change", refresh);
     document.addEventListener("visibilitychange", refresh);
     return () => {
       clearInterval(timer);
+      window.removeEventListener("echo-motion", refresh);
       less.removeEventListener("change", refresh);
       document.removeEventListener("visibilitychange", refresh);
     };
