@@ -1,3 +1,6 @@
+import { RoleDesk } from "./RoleDesk";
+import { ComposerHints, Footnotes } from "./ConversationTools";
+import { useExperience, tilt } from "./Experience";
 import { publicText } from "./publicText";
 import { readPrefs, Preferences } from "./Preferences";
 import { shared } from "./Presentation";
@@ -69,9 +72,11 @@ import "./dawn.css";
 import "./workspace.css";
 import "./refine.css";
 import "./five.css";
+import "./six.css";
 
 type Link = { label: string; url: string };
 export type Turn = {
+  bookmarked?: boolean;
   role: "assistant" | "user";
   content: string;
   links?: Link[];
@@ -206,6 +211,43 @@ function App() {
       toggleSpeech(false);
     }
   }, [tab, messages.length]);
+  const experience = useExperience(tab, page);
+  const [finished, finish] = useState(false);
+  useEffect(() => {
+    if (busy || !messages.length) return;
+    finish(true);
+    const timer = setTimeout(() => finish(false), 950);
+    return () => {
+      clearTimeout(timer);
+      finish(false);
+    };
+  }, [busy, messages.length]);
+  const [thinking, think] = useState(false);
+  useEffect(() => {
+    if (!busy) {
+      think(false);
+      return;
+    }
+    const timer = setTimeout(() => think(true), 850);
+    return () => clearTimeout(timer);
+  }, [busy]);
+  const energy = !online
+    ? "offline"
+    : listening
+      ? "listening"
+      : speaking
+        ? "speaking"
+        : busy
+          ? messages.at(-1)?.content
+            ? "responding"
+            : thinking
+              ? "thinking"
+              : "searching"
+          : finished
+            ? "complete"
+            : input
+              ? "typing"
+              : "idle";
   const chats = useChats();
   useEffect(() => {
     if (!busy && messages.length) chats.record(messages);
@@ -403,6 +445,7 @@ function App() {
         buf = lines.pop()!;
         for (const line of lines) {
           const e = JSON.parse(line);
+          if (ctrl.signal.aborted) throw new Error("Stopped");
           if (e.type === "text" && typeof e.data === "string")
             reply.content += e.data;
           else if (e.type === "fallback") reply.fallback = e.data;
@@ -564,7 +607,10 @@ function App() {
   return (
     <div
       data-room={tab}
+      data-energy={energy}
       onPointerMove={(e) => {
+        tilt(e);
+        if (experience.lite) return;
         if (
           e.pointerType === "mouse" &&
           !matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -607,10 +653,11 @@ function App() {
                 </button>
               </>
             ) : (
-              "Loading projects…"
+              <span className="loading6">Loading projects…</span>
             )}
           </div>
         )}
+      <div className="ambientLight" aria-hidden="true" />
       <div className="aura" aria-hidden="true" />
       <button
         className="skipWorkspace"
@@ -647,7 +694,7 @@ function App() {
                 aria-label={t}
                 title={t + " · Alt+" + (i + 1)}
                 aria-current={tab === i ? "page" : undefined}
-                onClick={() => page(i)}
+                onClick={() => experience.visit(i)}
               >
                 <Icon size={16} />
                 <span>{t}</span>
@@ -661,14 +708,18 @@ function App() {
         <aside>
           <Library
             preferences={
-              <Preferences
-                prefs={prefs}
-                update={updatePrefs}
-                mode={mode}
-                language={language}
-                focus={focus}
-                cards={cards}
-              />
+              <>
+                {" "}
+                {experience.options}
+                <Preferences
+                  prefs={prefs}
+                  update={updatePrefs}
+                  mode={mode}
+                  language={language}
+                  focus={focus}
+                  cards={cards}
+                />
+              </>
             }
             busy={busy || listening}
             chats={chats}
@@ -691,6 +742,10 @@ function App() {
               ...Object.fromEntries(
                 tabs.map((name, i) => [name, () => page(i)]),
               ),
+              "Inside ECHO": () => {
+                openView("Inside ECHO");
+                page(1);
+              },
               "Toggle theme": () => switchTheme(),
               ...Object.fromEntries(
                 cards.map((c) => [
@@ -752,22 +807,7 @@ function App() {
             <>
               <div className="bar">
                 <strong>
-                  <Orb
-                    small
-                    state={
-                      listening
-                        ? "listening"
-                        : speaking
-                          ? "speaking"
-                          : busy
-                            ? messages.at(-1)?.content
-                              ? "responding"
-                              : "thinking"
-                            : !online
-                              ? "offline"
-                              : "idle"
-                    }
-                  />
+                  <Orb small state={energy} />
                   Conversation
                 </strong>
                 <button
@@ -794,6 +834,10 @@ function App() {
               </div>
               {historyOpen && (
                 <div className="history">
+                  <small>
+                    Conversation outline · Bookmarks follow your history
+                    settings.
+                  </small>
                   {messages.map(
                     (m, i) =>
                       m.role === "user" && (
@@ -807,7 +851,8 @@ function App() {
                               ?.scrollIntoView({ block: "center" });
                           }}
                         >
-                          {m.content}
+                          {messages[i + 1]?.bookmarked ? "★ " : ""}
+                          {i / 2 + 1} · {m.content}
                         </button>
                       ),
                   )}
@@ -855,7 +900,14 @@ function App() {
                             />
                           </Suspense>
                         ) : (
-                          m.content || (!m.error ? "Searching evidence…" : "")
+                          m.content ||
+                          (!m.error ? (
+                            <span className="searchLight">
+                              Searching evidence…
+                            </span>
+                          ) : (
+                            ""
+                          ))
                         )}
                       </div>
                       {m.fallback && (
@@ -872,6 +924,24 @@ function App() {
                         />
                       ) : null}
                       {m.links && <Sources links={m.links} />}
+                      {m.links && !busy && (
+                        <Footnotes
+                          key={m.content}
+                          cards={cards}
+                          profile={profile}
+                          links={m.links}
+                          saved={!!m.bookmarked}
+                          toggle={() =>
+                            set((old) =>
+                              old.map((item, k) =>
+                                k === i
+                                  ? { ...item, bookmarked: !item.bookmarked }
+                                  : item,
+                              ),
+                            )
+                          }
+                        />
+                      )}
 
                       {m.links && !busy && i < messages.length - 1 && (
                         <button
@@ -938,6 +1008,21 @@ function App() {
                             </button>
                           )}
                           {m.links?.some((l) => l.label === "Résumé") && (
+                            <button
+                              onClick={() =>
+                                send(
+                                  /education|degree|university/i.test(
+                                    messages[i - 1]?.content || "",
+                                  )
+                                    ? "Which projects apply Saurabh’s data science skills?"
+                                    : "What are Saurabh’s strongest technical skills?",
+                                )
+                              }
+                            >
+                              Explore related skills
+                            </button>
+                          )}
+                          {m.links?.some((l) => l.label === "Résumé") && (
                             <button onClick={() => page(4)}>
                               Open recruiter brief
                             </button>
@@ -994,6 +1079,16 @@ function App() {
               >
                 <ArrowDown size={17} />
               </button>
+            )}
+            {!busy && !listening && (
+              <ComposerHints
+                cards={cards}
+                value={input}
+                fill={(v) => {
+                  type(v);
+                  editor.current?.focus();
+                }}
+              />
             )}
             <textarea
               ref={editor}
@@ -1103,7 +1198,7 @@ function App() {
           <h2>Projects</h2>
           <Views view={view} change={openView} />
           {view !== "Catalog" ? (
-            <Suspense fallback={<p>Loading tools…</p>}>
+            <Suspense fallback={<p className="searchLight">Loading tools…</p>}>
               {view === "Discover" ? (
                 <Discover
                   cards={cards}
@@ -1201,7 +1296,27 @@ function App() {
               )}
               <div className={"grid " + layout}>
                 {filtered.map((c) => (
-                  <section key={c.id} className={c.featured ? "spotlight" : ""}>
+                  <section
+                    key={c.id}
+                    className={c.featured ? "spotlight" : ""}
+                    style={
+                      {
+                        "--tint":
+                          "hsl(" +
+                          (c.featured
+                            ? c.id.startsWith("ai-")
+                              ? 265
+                              : c.id.startsWith("cryptex")
+                                ? 15
+                                : 205
+                            : [...c.id].reduce(
+                                (a, b) => a + b.charCodeAt(0),
+                                0,
+                              ) % 360) +
+                          " 78% 56%)",
+                      } as React.CSSProperties
+                    }
+                  >
                     <div className="featureMark">
                       <ProjectIcon id={c.id} />
                       <span>{group(c)}</span>
@@ -1209,7 +1324,10 @@ function App() {
                         <span className="featuredTag">Featured</span>
                       )}
                     </div>
-                    <MiniPreview project={c} paused={paused} />
+                    <MiniPreview
+                      project={c}
+                      paused={paused || experience.lite}
+                    />
                     <label>
                       <input
                         type="checkbox"
@@ -1274,7 +1392,20 @@ function App() {
                   </section>
                 ))}
               </div>
-              {!filtered.length && <p>No matching projects.</p>}
+              {!filtered.length && (
+                <div className="note6">
+                  <h3>No projects match these filters</h3>
+                  <button
+                    onClick={() => {
+                      search("");
+                      skillPick("");
+                      selectCategory("All");
+                    }}
+                  >
+                    Show all projects
+                  </button>
+                </div>
+              )}
             </>
           )}
         </main>
@@ -1296,11 +1427,13 @@ function App() {
           />
         ) : (
           <main role="status">
-            {!online
-              ? "No profile saved on this device."
-              : profileError
-                ? "Profile unavailable. Reopen this tab to retry."
-                : "Loading profile…"}
+            {!online ? (
+              "No profile saved on this device."
+            ) : profileError ? (
+              "Profile unavailable. Reopen this tab to retry."
+            ) : (
+              <span className="loading6">Loading profile…</span>
+            )}
           </main>
         )
       ) : tab === 3 ? (
@@ -1386,6 +1519,20 @@ function App() {
               <p role="status">{jobState}</p>
             </div>
             <div className="roleResults">
+              <RoleDesk
+                rows={report}
+                raw={jd}
+                reset={() => {
+                  show([]);
+                  edit("");
+                  notice("");
+                  document
+                    .querySelector<HTMLTextAreaElement>(
+                      'textarea[aria-label="Requirements"]',
+                    )
+                    ?.focus();
+                }}
+              />
               {!report.length && (
                 <section className="emptyRole">
                   <BriefcaseBusiness size={24} />
@@ -1442,7 +1589,7 @@ function App() {
       )}
       <EchoBot />
       <footer>
-        <span>Saurabh Raj Shekhar · NSUT{tab !== 0 ? " · ECHO 5.0" : ""}</span>
+        <span>Saurabh Raj Shekhar · NSUT{tab !== 0 ? " · ECHO 6.0" : ""}</span>
 
         <a
           href="https://github.com/Zephyrex21"

@@ -47,7 +47,14 @@ export function Studio({
   const matches = cards.filter((p) => p.skills.includes(skill));
   const project = matches.find((p) => p.id === chosen) || matches[0];
   const skills = Array.from(new Set(cards.flatMap((c) => c.skills))).sort();
-  const labels = ["Technical", "Systems", "Recruiter"];
+  const labels = [
+    "Technical",
+    "Systems",
+    "Recruiter",
+    "Behavioural",
+    "System design",
+    "HR",
+  ];
   const questions =
     project &&
     (prompts[project.id] || [
@@ -60,7 +67,21 @@ export function Studio({
     drill.project === project?.id &&
     drill.skill === skill &&
     role === 0;
-  const question = linked ? drill.question : questions?.[role];
+  const question = linked
+    ? drill.question
+    : questions?.[role] ||
+      (project &&
+        [
+          "Tell me about a time you had to change your approach on " +
+            project.name +
+            ". What happened?",
+          "Design a version of " +
+            project.name +
+            " that handles ten times the load. Start with the constraints.",
+          "Why did you choose " +
+            project.name +
+            " and what did you learn about how you work?",
+        ][role - 3]);
   return (
     <main className="studio">
       <Heading studio />

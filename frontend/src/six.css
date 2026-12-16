@@ -1,0 +1,546 @@
+.app {
+  --frost: color-mix(in srgb, var(--panel) 78%, transparent);
+  --rim: inset 0 1px 1px #ffffff55;
+  --glow: #ab75ec23;
+}
+.app.night {
+  --bg: #100f20;
+  --panel: #1d1a30;
+  --ink: #f7f4ff;
+  --muted: #c6bfdc;
+  --accent: #cca3ff;
+  --wash: #362b50;
+  --line: #e4d4ff26;
+  --rim: inset 0 1px 1px #ffffff14;
+}
+.app header nav,
+.app .choice [role="listbox"] {
+  background: var(--frost);
+  backdrop-filter: blur(28px) saturate(156%);
+  box-shadow:
+    var(--rim),
+    0 6px 24px #3b175514;
+  border: 1px solid var(--line);
+}
+.app header nav .rail {
+  box-shadow:
+    inset 0 1px 2px #ffffff47,
+    0 3px 10px #51228726;
+}
+.app.night header nav .rail {
+  background: linear-gradient(116deg, #b4acff, #fcc2ea);
+}
+.app.night header nav [aria-current="page"] {
+  color: #201438;
+}
+.app[data-energy="listening"] {
+  --glow: #41dfff30;
+}
+.app[data-energy="thinking"],
+.app[data-energy="searching"] {
+  --glow: #7a68ff38;
+}
+.app[data-energy="speaking"],
+.app[data-energy="responding"],
+.app:has(.botTrigger[aria-pressed="true"]) {
+  --glow: #ff7e9842;
+}
+.app[data-energy="offline"] {
+  --glow: #a09cb41f;
+}
+.ambientLight {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--glow);
+  mask-image: radial-gradient(ellipse 58% 56% at 50% 38%, black, transparent);
+  transition: background 0.8s;
+}
+.app .pearl[data-mood="offline"] {
+  filter: grayscale(0.74);
+}
+.app .pearl[data-mood="listening"] canvas {
+  filter: hue-rotate(-48deg) saturate(1.28);
+}
+.app .pearl[data-mood="responding"] canvas {
+  filter: hue-rotate(24deg);
+}
+.orbitSpecks {
+  position: absolute;
+  inset: 3%;
+  pointer-events: none;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 15% 18%, #b877ff 1.7px, transparent 2px),
+    radial-gradient(circle at 96% 60%, #ff9871 1.8px, transparent 2px),
+    radial-gradient(circle at 28% 92%, #ff8bc8 1.5px, transparent 2px),
+    radial-gradient(circle at 4% 55%, #9ba8ff 1px, transparent 2px);
+}
+.pearl.compact .orbitSpecks {
+  inset: -7%;
+}
+@keyframes halo6 {
+  from {
+    scale: 0.64;
+    opacity: 0.95;
+  }
+  to {
+    scale: 1.45;
+    opacity: 0;
+  }
+}
+@keyframes shimmer6 {
+  to {
+    background-position: -180% 0;
+  }
+}
+@keyframes reply6 {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbitSpecks {
+    animation: orbit 18s linear infinite;
+  }
+  .pearl[data-mood="thinking"] .orbitSpecks {
+    animation-duration: 2.5s;
+  }
+  .pearl[data-mood="complete"] .pulseRing,
+  .pearl[data-mood="searching"] .pulseRing {
+    border: 2px solid var(--accent);
+    animation: halo6 0.95s ease-out both;
+  }
+  .pearl[data-mood="searching"] .pulseRing {
+    animation-iteration-count: infinite;
+  }
+  .app .retry[role="status"],
+  .searchLight {
+    background: linear-gradient(105deg, var(--wash), var(--panel), var(--wash));
+    background-size: 220% 100%;
+    animation: shimmer6 2.5s linear infinite;
+  }
+  .app .answer > p,
+  .app .answer > ul,
+  .app .answer > ol,
+  .app .answer > h3,
+  .app .answer > div.technicalNote {
+    animation: reply6 0.35s var(--curve) backwards;
+  }
+  .app .answer > :nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .app .answer > :nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .app .answer > :nth-child(n + 4) {
+    animation-delay: 0.18s;
+  }
+  .app .grid > section {
+    transition:
+      transform 0.28s var(--curve),
+      translate 0.25s var(--curve),
+      box-shadow 0.3s,
+      border-color 0.3s;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .app button.primary:not(:disabled):hover {
+      translate: var(--pull, 0 0);
+    }
+    .app .explore .grid > section:hover:not(:has(dialog[open])) {
+      transform: var(--tilt);
+      box-shadow:
+        var(--lift-shadow),
+        0 6px 22px -14px currentColor;
+    }
+    .app .explore .grid > section:hover:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(
+        230px circle at var(--px) var(--py),
+        #ca84ff20,
+        transparent
+      );
+    }
+  }
+}
+html[data-lite] .app *,
+html[data-lite] .app *:before,
+html[data-lite] .app *:after,
+html[data-lite] .app:before,
+html[data-lite] .app:after {
+  transition: none !important;
+  animation: none !important;
+  backdrop-filter: none !important;
+}
+html[data-lite] .app .aura,
+html[data-lite] .orbitSpecks {
+  display: none;
+}
+html[data-lite] .app .grid > section:hover,
+html[data-lite] .app button.primary:hover {
+  transform: none !important;
+  translate: none !important;
+}
+.app :is(.labPanel, .reportCard, .roleInput, .grid > section, .practice) {
+  box-sizing: border-box;
+}
+@media print {
+  .ambientLight,
+  .aura,
+  .experienceOptions {
+    display: none;
+  }
+}
+.sixActions,
+.hints6,
+.tech6 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.app .sixActions button,
+.app .hints6 button,
+.app .tech6 span {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  font-size: 12px;
+  padding: 6px 10px;
+  color: var(--accent);
+  background: var(--frost);
+}
+.app .sixActions [aria-pressed="true"],
+.app .sixActions [aria-expanded="true"] {
+  background: var(--wash);
+}
+.note6,
+.voiceLog,
+.hints6 {
+  border: 1px solid var(--line);
+  padding: 14px;
+  background: var(--panel);
+  border-radius: 17px;
+  margin: 12px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.note6 small {
+  display: block;
+}
+.hints6 {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  box-shadow: var(--shadow);
+  max-height: 24dvh;
+  overflow: auto;
+  z-index: 7;
+}
+.hints6 button:last-child {
+  margin-left: auto;
+}
+.tools6 {
+  margin: 10px 0;
+}
+.voiceLog {
+  max-height: 25dvh;
+  overflow: auto;
+  text-align: left;
+}
+.app .explore .grid > section:hover {
+  border-color: color-mix(in srgb, var(--tint) 52%, var(--line));
+}
+.app .explore .grid > section:hover:before {
+  background: radial-gradient(
+    circle 230px at var(--px) var(--py),
+    color-mix(in srgb, var(--tint) 16%, transparent),
+    transparent
+  );
+}
+.app .grid > section:hover .projectIcon {
+  box-shadow: 0 6px 19px -5px var(--tint);
+}
+.app .skillLinks button:hover {
+  box-shadow: inset 0 -2px var(--tint);
+}
+.graph [data-node] {
+  cursor: pointer;
+}
+.graph [data-node]:hover circle {
+  fill: var(--accent);
+}
+.app .graph svg {
+  background:
+    radial-gradient(circle at 50% 50%, #b86fff25, transparent 72%),
+    radial-gradient(#a370df46 0.7px, transparent 0.9px);
+  background-size:
+    auto,
+    18px 18px;
+  border-radius: 24px;
+}
+.app .blueprint .tech6 span {
+  animation: reply6 0.3s var(--curve) both;
+}
+@media (min-width: 1180px) {
+  .app .chat .history {
+    position: fixed;
+    left: 14px;
+    top: 18vh;
+    width: calc(50% - 444px);
+    max-height: 60vh;
+    z-index: 4;
+  }
+}
+@media (max-width: 600px) {
+  .app .constellation:not(.enlarged) .graph svg {
+    max-height: 250px;
+  }
+}
+.app .desk6,
+.paths6,
+.engine6 .labPanel {
+  background: var(--frost);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  padding: clamp(14px, 2vw, 24px);
+  margin: 14px 0;
+  box-shadow: var(--shadow);
+}
+.compare6,
+.pathList,
+.pipeline6 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.pathList {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pipeline6 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.compare6 > div,
+.app .pathList button,
+.app .pipeline6 button {
+  display: grid;
+  align-content: start;
+  justify-content: stretch;
+  text-align: left;
+  background: linear-gradient(120deg, var(--wash), var(--frost));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  gap: 7px;
+  padding: 14px;
+  font-weight: 560;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pathList small,
+.pipeline6 small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+}
+.app .pathList button:hover,
+.app .pipeline6 button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+.app .pathList button:hover {
+  translate: 0 -2px;
+}
+.app .guided6 {
+  width: min(700px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+}
+.guided6 h2 {
+  font-size: clamp(26px, 4vw, 36px);
+}
+.guided6 progress {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 6px;
+  margin: 18px 0;
+}
+.app .guided6 article,
+.engine6 .note6 {
+  animation: reply6 0.35s var(--curve);
+}
+.app .compare6 p {
+  font-size: 14px;
+  font-weight: 450;
+  margin: 4px 0;
+}
+.app .marked6 {
+  max-height: 310px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.app .marked6 button {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  margin: 4px 0;
+  white-space: normal;
+  text-align: left;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--match) 13%, var(--panel));
+  border-left: 4px solid var(--match);
+}
+.marked6 [data-match="Documented"] {
+  --match: #20b188;
+}
+.marked6 [data-match="Partial"] {
+  --match: #ef9b3a;
+}
+.marked6 [data-match="Not documented"] {
+  --match: #a18aa6;
+}
+.app .marked6 button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.app .marked6 small {
+  font-size: 11px;
+}
+.app .round6 {
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--wash);
+}
+.round6 > div {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.round6 meter {
+  display: block;
+  width: 100%;
+  accent-color: var(--accent);
+}
+.app .mic6 {
+  color: var(--accent);
+  max-width: 100%;
+  height: 55px;
+}
+.app .practice:has(.interview[data-focus="true"]) {
+  background:
+    radial-gradient(ellipse at top, #b779fa30, transparent 60%), var(--bg);
+  max-width: 100%;
+  border-radius: 0;
+  z-index: 95;
+}
+.interview[data-focus="true"] .pearl {
+  width: 128px;
+  height: 128px;
+  margin: 0 auto;
+  flex-basis: 100%;
+}
+.app:has(.interview[data-focus="true"]) :is(.mobileSteps, .echoBot) {
+  display: none;
+}
+.engine6 details {
+  margin-top: 10px;
+  padding: 12px;
+}
+.engine6 summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+@media (max-width: 750px) {
+  .pathList,
+  .pipeline6 {
+    grid-template-columns: 1fr;
+  }
+  .app .pathList button,
+  .app .pipeline6 button {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    padding: 12px;
+  }
+  .pathList small {
+    min-width: 64px;
+  }
+}
+@media (max-width: 480px) {
+  .compare6 {
+    grid-template-columns: 1fr;
+  }
+  .app .sixActions button {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .guided6 article,
+  .app .blueprint .tech6 span,
+  .engine6 .note6 {
+    animation: none;
+  }
+}
+@media print {
+  .paths6,
+  .desk6,
+  .experienceOptions,
+  .briefLayout button {
+    display: none !important;
+  }
+}
+html[data-lite] .app .artToggle {
+  display: none;
+}
+.app .blueprint .tech6 span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.app .explore .grid > section {
+  animation-fill-mode: backwards;
+}
+.loading6 {
+  display: block;
+  margin: 12px auto;
+  width: min(90%, 360px);
+  text-align: center;
+}
+.loading6:after {
+  content: "";
+  display: block;
+  height: 8px;
+  border-radius: 6px;
+  margin-top: 10px;
+  background: linear-gradient(100deg, var(--line), #b26dff44, var(--line));
+  background-size: 200% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loading6:after {
+    animation: load6 1.5s ease infinite;
+  }
+}
+@keyframes load6 {
+  to {
+    background-position: -200% 0;
+  }
+}

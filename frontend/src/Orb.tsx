@@ -101,6 +101,7 @@ function drawOrb(canvas: HTMLCanvasElement) {
   const clock = gl.getUniformLocation(program, "time"),
     gaze = gl.getUniformLocation(program, "gaze"),
     energy = gl.getUniformLocation(program, "energy");
+  const limited = () => document.documentElement.hasAttribute("data-lite");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let frame = 0,
     last = 0,
@@ -146,7 +147,7 @@ function drawOrb(canvas: HTMLCanvasElement) {
       const power =
         state === "listening"
           ? 0.25 + audioLevel.current * 1.25
-          : state === "thinking"
+          : state === "thinking" || state === "searching"
             ? 1
             : state === "typing"
               ? 0.52
@@ -165,7 +166,7 @@ function drawOrb(canvas: HTMLCanvasElement) {
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    if (!motion.matches) frame = requestAnimationFrame(paint);
+    if (!motion.matches && !limited()) frame = requestAnimationFrame(paint);
   }
   function refresh() {
     cancelAnimationFrame(frame);
@@ -185,11 +186,13 @@ function drawOrb(canvas: HTMLCanvasElement) {
   }
   document.addEventListener("visibilitychange", refresh);
   motion.addEventListener("change", refresh);
+  window.addEventListener("echo-motion", refresh);
   refresh();
   return () => {
     observer.disconnect();
     cancelAnimationFrame(frame);
     motion.removeEventListener("change", refresh);
+    window.removeEventListener("echo-motion", refresh);
     window.removeEventListener("pointermove", pointer);
     canvas.removeEventListener("pointerdown", pointer);
     canvas.removeEventListener("pointerleave", leave);
@@ -217,6 +220,7 @@ export const Orb = memo(function Orb({
     >
       <i className="pulseRing" />
       <i className="orbitDust" />
+      <i className="orbitSpecks" />
       <canvas ref={ref} width={size} height={size} data-state={state} />
     </span>
   );

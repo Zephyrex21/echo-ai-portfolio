@@ -28,7 +28,7 @@ export function saveRoleBrief(
       </head>
       <body>
         <small>
-          ECHO 5.0 · {focus} · {new Date().toISOString().slice(0, 10)}
+          ECHO 6.0 · {focus} · {new Date().toISOString().slice(0, 10)}
         </small>
         <h1>{profile.name}</h1>
         <p>{profile.value}</p>
@@ -37,6 +37,26 @@ export function saveRoleBrief(
             {l.label} ↗
           </a>
         ))}
+        {!!rows.length && (
+          <aside>
+            <strong>Executive summary</strong>
+            <p>
+              {rows.filter((r) => r.status === "Documented").length} of{" "}
+              {rows.length} requirements have documented terms.{" "}
+              {rows.filter((r) => r.status === "Partial").length} are partial.{" "}
+              {rows.filter((r) => r.status === "Not documented").length} need
+              new evidence.
+            </p>
+            <p>Discuss first · {portfolio.map((p) => p.name).join(" · ")}</p>
+            <p>
+              Verify ·{" "}
+              {rows
+                .filter((r) => r.status !== "Documented")
+                .map((r) => r.unresolved || r.requirement)
+                .join(", ") || "Confirm scope and ownership"}
+            </p>
+          </aside>
+        )}
         <h2>Selected work</h2>
         {portfolio.map((p) => {
           const terms = [

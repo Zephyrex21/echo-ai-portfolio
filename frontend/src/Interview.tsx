@@ -1,3 +1,4 @@
+import { Timeline6, MicMeter, pacing } from "./Rounds";
 import type { Project } from "./Project";
 import { Review, follow, cues } from "./Review";
 import { Listen } from "./Speech";
@@ -42,6 +43,20 @@ export function Interview({
     const timer = setInterval(() => tick((t) => t + 1), 1000);
     return () => clearInterval(timer);
   }, [running, busy, log.length]);
+  const [limit, setLimit] = useState(0);
+  const spent = time - log.reduce((s, r) => s + r.seconds, 0);
+  const over = limit > 0 && spent >= limit;
+  useEffect(() => {
+    if (over) run(false);
+  }, [over]);
+  useEffect(() => {
+    if (!focus) return;
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFocus(false);
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [focus]);
   const [guide, help] = useState(false);
   const words = answer.trim().split(/\s+/).filter(Boolean).length;
   const [difficulty, level] = useState("Adaptive");
@@ -50,8 +65,10 @@ export function Interview({
   const quality = log.length
     ? cues(log[log.length - 1].response).filter((c) => c.hit).length
     : 0;
-  const depth =
-    difficulty === "Adaptive"
+  const customRound = ["HR", "Behavioural", "System design"].includes(role);
+  const depth = customRound
+    ? role
+    : difficulty === "Adaptive"
       ? log.length === 0
         ? "Core"
         : quality >= 3
@@ -62,7 +79,7 @@ export function Interview({
       : difficulty;
   const step =
     card.flow?.[Math.min(log.length + 1, (card.flow?.length || 1) - 1)] || last;
-  const question =
+  const technical =
     depth === "Foundation"
       ? [
           "Who would use " + card.name + " and what problem would it solve?",
@@ -86,6 +103,27 @@ export function Interview({
               " would you evaluate, and what would make you reverse the decision?",
           ][log.length]
         : log.at(-1)?.followup || start;
+  const behavioural = role === "Behavioural" || role === "HR";
+  const previous = log.at(-1)?.response || "";
+  const question = behavioural
+    ? [
+        start,
+        /\bI\b/i.test(previous)
+          ? "What feedback did you receive, and what changed?"
+          : "Which specific action was yours? Explain your responsibility.",
+        /\d|result|outcome/i.test(previous)
+          ? "What would you do differently on your next team?"
+          : "How would you demonstrate the outcome with an example?",
+      ][log.length]
+    : role === "System design"
+      ? [
+          start,
+          /cache|queue|worker/i.test(previous)
+            ? "How would you handle stale data and retries?"
+            : "Where is the bottleneck, and how would you isolate it?",
+          "Describe your failure recovery plan and a test for it.",
+        ][log.length]
+      : technical;
   async function submit() {
     wait(true);
     const evidence = /test|measure|benchmark|metric|latency|\d/i.test(answer),
@@ -97,13 +135,17 @@ export function Interview({
       depth,
       engine: ai ? "Local guide · Online coaching unavailable" : "Local guide",
       feedback:
-        answer.trim().length < 60
-          ? "Describe one specific action and the outcome."
-          : !evidence
-            ? "Add a reproducible check or a measurement."
-            : !trade
-              ? "Explain what you gave up in exchange."
-              : "Check that a teammate could reproduce your result.",
+        behavioural && !/\bI\b/i.test(answer)
+          ? "Identify your own action in the story."
+          : behavioural && !/result|outcome|learn|improv|\d/i.test(answer)
+            ? "Finish with a result or lesson you can substantiate."
+            : answer.trim().length < 60
+              ? "Describe one specific action and the outcome."
+              : !evidence
+                ? "Add a reproducible check or a measurement."
+                : !trade
+                  ? "Explain what you gave up in exchange."
+                  : "Check that a teammate could reproduce your result.",
       followup: follow(answer, role, log.length),
     };
     if (ai)
@@ -115,6 +157,7 @@ export function Interview({
       } catch {
         /* keep local prompts */
       }
+    if (limit) run(false);
     save([...log, round]);
     type("");
     wait(false);
@@ -123,36 +166,67 @@ export function Interview({
     <div className="interview" data-focus={focus}>
       <div className="chips">
         <Orb
-          small
+          small={!focus}
           state={listening ? "listening" : busy ? "thinking" : "idle"}
         />
         <button aria-pressed={focus} onClick={() => setFocus(!focus)}>
           {focus ? "Exit focus" : "Focus mode"}
         </button>
-        <button onClick={() => run(!running)} disabled={log.length === 3}>
+        <button
+          onClick={() => run(!running)}
+          disabled={log.length === 3 || over}
+        >
           {running ? "Pause timer" : "Start timer"} · {Math.floor(time / 60)}:
           {String(time % 60).padStart(2, "0")}
         </button>
       </div>
-      <div className="chips" aria-label="Interview difficulty">
-        {["Adaptive", "Foundation", "Core", "Advanced"].map((d) => (
-          <button
-            key={d}
-            disabled={busy || !!log.length || !!answer || listening}
-            aria-pressed={d === difficulty}
-            onClick={() => level(d)}
-          >
-            {d}
-          </button>
-        ))}
-      </div>
       {log.length < 3 && (
-        <small>
-          Depth · {depth}{" "}
-          {difficulty === "Adaptive"
-            ? "· Adjusts to ownership, evidence, decisions and risks in the last answer. Keyword cues only."
-            : ""}
-        </small>
+        <>
+          <div className="chips" aria-label="Round target">
+            {[0, 60, 120, 180].map((n) => (
+              <button
+                key={n}
+                disabled={running}
+                aria-pressed={limit === n}
+                onClick={() => setLimit(n)}
+              >
+                {n ? n + "s" : "Untimed"}
+              </button>
+            ))}
+          </div>
+          {limit > 0 && (
+            <small role="status">
+              {over
+                ? "Time reached · Finish your answer when ready"
+                : limit - spent + "s left · Start the timer for each round"}
+            </small>
+          )}
+        </>
+      )}
+      {!!log.length && <Timeline6 log={log} />}
+      {!customRound && (
+        <>
+          <div className="chips" aria-label="Interview difficulty">
+            {["Adaptive", "Foundation", "Core", "Advanced"].map((d) => (
+              <button
+                key={d}
+                disabled={busy || !!log.length || !!answer || listening}
+                aria-pressed={d === difficulty}
+                onClick={() => level(d)}
+              >
+                {d}
+              </button>
+            ))}
+          </div>
+          {log.length < 3 && (
+            <small>
+              Depth · {depth}{" "}
+              {difficulty === "Adaptive"
+                ? "· Adjusts to ownership, evidence, decisions and risks in the last answer. Keyword cues only."
+                : ""}
+            </small>
+          )}
+        </>
       )}
       <progress max={3} value={log.length} aria-label="Practice progress" />
       <h3>Practice interview · {Math.min(3, log.length + 1)}/3</h3>
@@ -200,23 +274,30 @@ export function Interview({
           </div>
           {guide && (
             <ol className="answerGuide">
-              {(role === "Systems"
+              {(behavioural
                 ? [
-                    "Define the constraint",
-                    "Compare two designs",
-                    "Explain how to measure the trade-off",
+                    "Situation · Set the scene",
+                    "Task · State your responsibility",
+                    "Action · Describe what you did",
+                    "Result · Explain the verified outcome",
                   ]
-                : role === "Recruiter"
+                : role === "Systems" || role === "System design"
                   ? [
-                      "Explain the problem",
-                      "Describe your own contribution",
-                      "Give an outcome you can verify",
+                      "Define the constraint",
+                      "Compare two designs",
+                      "Explain how to measure the trade-off",
                     ]
-                  : [
-                      "Name the approach",
-                      "Explain one decision",
-                      "Show a test or edge case",
-                    ]
+                  : role === "Recruiter"
+                    ? [
+                        "Explain the problem",
+                        "Describe your own contribution",
+                        "Give an outcome you can verify",
+                      ]
+                    : [
+                        "Name the approach",
+                        "Explain one decision",
+                        "Show a test or edge case",
+                      ]
               ).map((t) => (
                 <li key={t}>{t}</li>
               ))}
@@ -231,6 +312,7 @@ export function Interview({
               append={(s) => type((a) => (a + " " + s).trim().slice(0, 1400))}
             />
           )}
+          {listening && <MicMeter />}
           <textarea
             maxLength={1400}
             disabled={busy}
@@ -243,6 +325,12 @@ export function Interview({
             {words} words · {Math.ceil((words * 60) / 130)}s at 130 words/min ·{" "}
             {answer.length}/1400
           </small>
+          {!!words && (
+            <small>
+              {pacing(answer, spent)} · Pace uses all timed words, including
+              edits. Dictation may omit fillers.
+            </small>
+          )}
           <label>
             <input
               type="checkbox"
@@ -292,6 +380,7 @@ export function Interview({
                       r.depth,
                       r.question,
                       r.response,
+                      pacing(r.response, r.seconds),
                       r.engine,
                       r.feedback,
                       ...cues(r.response)

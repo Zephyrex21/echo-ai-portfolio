@@ -1,4 +1,4 @@
-# ECHO 5.0
+# ECHO 6.0
 
 [Open ECHO](https://echo-ai-portfolio.vercel.app) · [API health](https://echo-portfolio-api.onrender.com/health) · [Build and test history](https://github.com/Zephyrex21/echo-ai-portfolio/actions/workflows/verify.yml)
 
@@ -8,7 +8,16 @@ A conversational portfolio for **Saurabh Raj Shekhar**. Explore 24 projects, com
 
 ![ECHO on desktop](screenshots/home.png)
 
-## What's new in 5.0
+## What's new in 6.0
+
+- **Ask ECHO** suggests projects as you type. Bookmark replies in History, inspect source notes or step through a linked project diagram. Voice mode shows up to 20 messages and clears the transcript when the dialog closes.
+- **Projects** adds technical case studies, a role filter in Skill graph and an Inside ECHO walkthrough with retrieval checks. Open More to explore.
+- **Job Intelligence** links mapped requirements to interview prompts. Keep one role while mapping another to compare evidence and shared skills. Leave the section to discard the comparison.
+- **Studio** adds HR, behavioural and system design rounds with optional time targets. Pace and filler estimates depend on the transcript and timer. The microphone visualizer uses local audio during dictation. Browser dictation may use remote services.
+- **Recruiter** offers 30-second, two-minute and five-minute reading paths, with optional auto-advance. Shortlist up to five projects to tailor a brief.
+- **Saved conversations** includes session controls for lightweight motion and optional interface sounds. On small screens, swipe horizontally on open space to switch sections.
+
+## Other features
 
 - **Projects** animates each of the 24 illustrations while it is in view. Choose **Pause art** to freeze the gallery. Reduced motion keeps the illustrations static. Open **Preview** on a card to step through its workflow. The three featured projects include illustrative examples. Use a skill to filter the catalog, select two projects in the floating tray or open **More** for Playgrounds, Decisions, Benchmarks, Timeline and Skill graph.
 - **Answer depth** switches locally. Detailed shows the original reply, Concise offers an excerpt when it can shorten the answer and Technical adds project flows and sources for linked work. Copy and narration use the full reply.
@@ -156,7 +165,7 @@ With online answers enabled, questions and relevant evidence may reach the provi
 
 ## Verification
 
-The [verification workflow](.github/workflows/verify.yml) runs the API suite, TypeScript build and ten Chromium scripts. Run the same commands locally with the API on port 8000, Vite development server on 5173 and production preview on 4173. The release script, `uv run --with playwright python final_test.py`, covers source ranking, keyboard access, private drafts, adaptive prompts and guided briefs. Run `uv run --with playwright python guide_test.py` to test the bot, featured project selection and external links.
+The [verification workflow](.github/workflows/verify.yml) runs the API suite, TypeScript build and eleven Chromium scripts. Run the same commands locally with the API on port 8000, Vite development server on 5173 and production preview on 4173. The release script, `uv run --with playwright python final_test.py`, covers source ranking, keyboard access, private drafts, adaptive prompts and guided briefs. Run `uv run --with playwright python guide_test.py` to test the bot, featured project selection and external links.
 
 
 Run `uv run --locked python -m pytest -q` in backend and `npm run build` in frontend. The API tests use simulated provider responses. For a browser smoke test, start both local services without a key, then run these commands from the repository root.

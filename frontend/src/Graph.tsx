@@ -1,3 +1,4 @@
+import { tracks, rank } from "./Focus";
 import { useState, useRef } from "react";
 import type { Project } from "./Project";
 import { Choice } from "./Choice";
@@ -8,12 +9,19 @@ export function Graph({ cards }: { cards: Project[] }) {
   const [expanded, expand] = useState(false),
     [flat, flatten] = useState(false),
     [search, find] = useState("");
+
   const drag = useRef<number[] | null>(null);
+  const [role, choose] = useState("General");
   const skills = [...new Set(cards.flatMap((c) => c.skills))].sort();
   const project = cards.find((c) => c.name === node);
   const edges = project
-    ? project.skills
-    : cards.filter((c) => c.skills.includes(node)).map((c) => c.name);
+    ? [...project.skills].sort(
+        (a, b) =>
+          Number(tracks[role].includes(b)) - Number(tracks[role].includes(a)),
+      )
+    : rank(cards, role)
+        .filter((c) => c.skills.includes(node))
+        .map((c) => c.name);
   const points = edges
     .map((name, i) => {
       const y = 1 - (2 * (i + 0.5)) / edges.length,
@@ -79,6 +87,16 @@ export function Graph({ cards }: { cards: Project[] }) {
         </div>
       )}
       <h3>Skill graph</h3>
+      <Choice
+        label="Graph role"
+        value={role}
+        options={Object.keys(tracks)}
+        onChange={(r) => {
+          choose(r);
+          pick(tracks[r].find((s) => skills.includes(s)) || "Python");
+        }}
+      />
+      <small>Role focus orders related work by skill overlap.</small>
       <p>
         Drag or use arrow keys to rotate. Select a numbered connection to follow
         a skill or project.
@@ -196,7 +214,9 @@ export function Graph({ cards }: { cards: Project[] }) {
           </strong>
           {project && (
             <p>
-              {project.value}{" "}
+              {project.value} <br />
+              {project.flow?.join(" → ")} <br />
+              {project.analysis}{" "}
               <a href={project.links[0].url} target="_blank" rel="noreferrer">
                 Source ↗
               </a>

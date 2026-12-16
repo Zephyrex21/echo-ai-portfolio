@@ -1,0 +1,93 @@
+"""Check ECHO 6.0 workflows on a built frontend and the local API."""
+import os
+from playwright.sync_api import sync_playwright, expect
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROME"), args=["--no-sandbox"])
+    p = browser.new_page(viewport={"width": 1366, "height": 860}, reduced_motion="reduce")
+    errors = []
+    p.on("pageerror", lambda e: errors.append(str(e)))
+    p.set_default_timeout(18000)
+    p.goto("http://127.0.0.1:4173/")
+    p.wait_for_selector("text=Local search")
+
+    def click(name):
+        scope = p.locator("nav") if name in ["Projects", "Recruiter", "Job Intelligence", "Studio", "Ask ECHO"] else p
+        scope.get_by_role("button", name=name, exact=True).click()
+
+    def fit():
+        for width in [320, 390, 768, 1366]:
+            p.set_viewport_size({"width": width, "height": 812})
+            assert p.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), width
+            assert p.locator("main").evaluate("e=>e.scrollWidth<=e.clientWidth+2"), width
+
+    click("Saved conversations")
+    click("Lightweight mode")
+    click("Interface sounds")
+    click("Interface sounds")
+    click("Close conversations")
+    assert p.evaluate("document.documentElement.hasAttribute('data-lite')")
+    p.get_by_role("textbox", name="Ask ECHO", exact=True).fill("cryp")
+    click("How does Cryptex work?")
+    click("Send")
+    click("Bookmark")
+    click("History")
+    expect(p.locator(".history")).to_contain_text("★")
+    click("History")
+    click("Source notes")
+    expect(p.locator(".tools6 article").first).to_contain_text("github.com")
+    click("Diagram")
+    expect(p.locator(".tools6 .mapView")).to_be_visible()
+    click("Projects")
+    p.get_by_role("button", name="Architecture", exact=True).first.click()
+    expect(p.locator("dialog.blueprint[open]")).to_contain_text("How can an analyst")
+    click("Close details")
+    click("Project tools")
+    click("Inside ECHO")
+    p.get_by_text("Retrieval benchmarks", exact=True).wait_for()
+    click("Next stage →")
+    expect(p.locator(".engine6 .note6")).to_contain_text("topic")
+    p.get_by_text("Inspect a knowledge record", exact=True).click()
+    click("Knowledge record")
+    p.get_by_role("option", name="Cryptex", exact=True).click()
+    expect(p.locator(".engine6 details").first).to_contain_text("Cryptex")
+    fit()
+    click("Project tools")
+    click("Skill graph")
+    click("Graph role")
+    p.get_by_role("option",name="AI engineering",exact=True).click()
+    expect(p.locator(".graph strong").first).to_contain_text("RAG")
+    click("Job Intelligence")
+    click("AI engineer")
+    click("Map requirements")
+    click("Keep this role and map another")
+    click("Data analyst")
+    click("Map requirements")
+    expect(p.locator(".desk6")).to_contain_text("Shared skills")
+    p.locator(".marked6 button").last.click()
+    fit()
+    click("Forget saved role")
+    click("Studio")
+    click("Behavioural")
+    click("Answer guide")
+    expect(p.locator(".answerGuide")).to_contain_text("Situation")
+    click("60s")
+    p.get_by_label("Practice answer", exact=True).fill("Um I chose this because it improved the result.")
+    click("Review answer")
+    expect(p.locator(".round6")).to_contain_text("1 possible")
+    click("System design")
+    expect(p.locator(".promptCard")).to_contain_text("ten times")
+    click("HR")
+    expect(p.locator(".promptCard")).to_contain_text("Why did you choose")
+    fit()
+    click("Recruiter")
+    for button in p.locator(".pathList button").all():
+        button.click()
+        expect(p.locator(".guided6")).to_be_visible()
+        click("Auto advance")
+        click("Pause journey")
+        click("Close journey")
+    fit()
+    assert not errors, errors
+    print("6.0 chat tools, evidence map, role comparison, practice and recruiter paths passed")
+    browser.close()

@@ -1,3 +1,4 @@
+import Engine from "./Engine";
 import { Research } from "./Research";
 import { Graph } from "./Graph";
 import { Timeline } from "./Timeline";
@@ -15,6 +16,7 @@ export default function Lab({
   cards: Project[];
 }) {
   if (!cards.length) return <p>Waiting for the portfolio…</p>;
+  if (view === "Inside ECHO") return <Engine cards={cards} request={request} />;
   if (view === "Library") return <Research request={request} />;
   if (view === "Benchmarks") return <Bench request={request} />;
   if (view === "Timeline") return <Timeline cards={cards} request={request} />;

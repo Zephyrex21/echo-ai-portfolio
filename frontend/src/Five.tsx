@@ -12,6 +12,7 @@ import type { Project } from "./Project";
 import { Artwork } from "./Artwork";
 
 const tools = [
+  "Inside ECHO",
   "Playgrounds",
   "Decisions",
   "Benchmarks",

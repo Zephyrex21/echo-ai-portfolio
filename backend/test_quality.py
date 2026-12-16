@@ -88,6 +88,16 @@ def test_evaluation():
     assert result["p95"] >= result["median"]
 
 
+@pytest.mark.parametrize(
+    "role", ["Technical", "Systems", "Recruiter", "Behavioural", "System design", "HR"]
+)
+def test_round_schema(role):
+    payload = main.Practice(
+        project="agentic-rag-assistant", role=role, question="Why?", answer="Test retrieval"
+    )
+    assert payload.role == role
+
+
 def test_practice(monkeypatch):
     monkeypatch.setattr(main, "key", None)
     data = dict(

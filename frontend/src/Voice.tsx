@@ -163,6 +163,7 @@ export function Talk({
   disabled: boolean;
 }) {
   const [status, show] = useState("Ready");
+  const [transcript, record] = useState<string[]>([]);
   const [caption, display] = useState("");
   const [questionText, questionCaption] = useState(""),
     [wide, expand] = useState(true);
@@ -292,6 +293,7 @@ export function Talk({
             if (!question) return finish();
             received = true;
             rec.abort();
+            record((t) => [...t.slice(-19), "You · " + question]);
             questionCaption(question);
             display(question);
             show("Thinking");
@@ -312,6 +314,7 @@ export function Talk({
               return;
             }
             if (!text) return finish("Answer interrupted. Try again.");
+            record((t) => [...t.slice(-19), "ECHO · " + text]);
             display(text);
             show("Speaking");
             canInterrupt = true;
@@ -368,7 +371,12 @@ export function Talk({
       <dialog
         ref={popup}
         className={"sheet talk" + (wide ? " immersive" : "")}
-        onClose={() => end.current()}
+        onClose={() => {
+          record([]);
+          questionCaption("");
+          display("");
+          end.current();
+        }}
         aria-label="Voice conversation"
       >
         <div className="bar">
@@ -416,6 +424,15 @@ export function Talk({
           <button className="cutIn" onClick={() => interrupt.current()}>
             Interrupt and listen
           </button>
+        )}
+        {!!transcript.length && (
+          <details className="voiceLog">
+            <summary>Session transcript · Last 20 messages</summary>
+            {transcript.map((t, i) => (
+              <p key={i}>{t}</p>
+            ))}
+            <button onClick={() => record([])}>Clear transcript</button>
+          </details>
         )}
         <p>
           {caption ||

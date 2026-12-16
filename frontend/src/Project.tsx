@@ -1,8 +1,17 @@
+import { ProjectLinks } from "./Preview";
 import { Preview } from "./Preview";
 import { Flow } from "./Flow";
 import { Artwork } from "./Artwork";
 import { useState, useRef, useEffect, lazy, Suspense } from "react";
-import { ArrowRight, ExternalLink, X } from "lucide-react";
+import {
+  CodeXml,
+  Database,
+  BrainCircuit,
+  Globe,
+  ArrowRight,
+  ExternalLink,
+  X,
+} from "lucide-react";
 export type Project = {
   id: string;
   name: string;
@@ -39,7 +48,33 @@ export function ProjectDetails({
   const dialog = useRef<HTMLDialogElement>(null);
   const [opened, open] = useState(false);
   useEffect(() => {
-    if (opened) dialog.current?.showModal();
+    if (opened && dialog.current) {
+      const el = dialog.current,
+        from = el.closest("section")?.getBoundingClientRect();
+      el.showModal();
+      if (
+        from &&
+        !document.documentElement.hasAttribute("data-lite") &&
+        matchMedia("(prefers-reduced-motion:no-preference)").matches
+      ) {
+        const to = el.getBoundingClientRect();
+        el.animate(
+          [
+            {
+              opacity: 0,
+              transform:
+                "translate(" +
+                (from.x + from.width / 2 - to.x - to.width / 2) +
+                "px," +
+                (from.y + from.height / 2 - to.y - to.height / 2) +
+                "px) scale(.62)",
+            },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: 300, easing: "cubic-bezier(.18,.8,.2,1)" },
+        );
+      }
+    }
   }, [opened]);
   const [stage, setStage] = useState(0);
   const [project, show] = useState(initial),
@@ -129,9 +164,35 @@ export function ProjectDetails({
               <button onClick={() => move(1)}>Next →</button>
             </div>
             <Artwork key={project.id} id={project.id} />
+            <small>
+              Case study · {project.featured ? "Featured work" : "Portfolio"}
+            </small>
+            <h3>Problem</h3>
+            <p>{problems[project.id]}</p>
+            <h3>Approach</h3>
             <p>{project.value}</p>
+            <ProjectLinks project={project} />
             <Preview project={project} />
-            <small>{project.skills.join(" · ")}</small>
+            <div className="chips tech6">
+              {project.skills.map((s, i) => {
+                const Icon = /sql|data|redis|mongo|supabase/i.test(s)
+                  ? Database
+                  : /rag|torch|llm|neural|learning|model|ai\b/i.test(s)
+                    ? BrainCircuit
+                    : /react|web|html|css|vite|next/i.test(s)
+                      ? Globe
+                      : CodeXml;
+                return (
+                  <span
+                    key={s}
+                    style={{ animationDelay: Math.min(i, 6) * 45 + "ms" }}
+                  >
+                    <Icon aria-hidden size={14} />
+                    {s}
+                  </span>
+                );
+              })}
+            </div>
             <div className="deep">
               {project.flow?.length ? (
                 <>
@@ -161,6 +222,11 @@ export function ProjectDetails({
                   <p>{project.analysis}</p>
                 </>
               ) : null}
+              <h3>Output and verification</h3>
+              <p>
+                {project.flow?.at(-1)} · Check the linked implementation for
+                assumptions and reproducible results.
+              </p>
               <h3>Scope and evidence</h3>
               {project.links
                 .filter((l) => l.url.includes("#L"))
@@ -285,3 +351,52 @@ export function Comparison({ projects }: { projects: Project[] }) {
     </section>
   );
 }
+
+const problems: Record<string, string> = {
+  "ai-data-analyst-agent":
+    "How can an analyst check an answer against the rows of a CSV?",
+  "agentic-rag-assistant":
+    "How can a search assistant find exact terms and similar passages, then check its citations?",
+  "cryptex-file-sharing":
+    "How can senders control access to a shared file independently of encryption?",
+  "vision-interpretability-studio":
+    "Which parts of an image influence a classifier’s prediction?",
+  "urban-heat-mitigation":
+    "How do city features contribute to a model’s heat estimates?",
+  "context-engineering-toolkit":
+    "Which context can be shortened without losing useful information?",
+  "kaira-ai-agent":
+    "How can a Windows voice assistant remember context between requests?",
+  "pulselab-rough-fuzzy-ecg":
+    "How can signal analysis be evaluated on people held out of training?",
+  "mind-forge":
+    "How can a journal surface recurring themes in personal entries?",
+  "chatsite-ai":
+    "How can visitors ask questions about the content of a specific web page?",
+  "github-contribution-radar":
+    "Which open issues are a good match for a contributor’s skills?",
+  "smart-city-fuzzy-platform":
+    "How do different inference methods change an urban decision?",
+  "routelab-network-routing-simulator":
+    "How does the same topology yield routes under two different routing algorithms?",
+  "cadence-hospital-scheduling":
+    "How do priorities affect waiting when hospital resources are limited?",
+  "dev-tools-suite":
+    "How can a developer inspect common data formats in one place?",
+  "git-scope": "What can a visitor learn from a public GitHub profile?",
+  "cors-toolkit":
+    "How can a developer interpret a cross-origin request error in a specific framework?",
+  "rbt-visualizer":
+    "Why does a tree rotate or change colour after an insertion?",
+  "task-scheduler-visualizer":
+    "How do scheduling policies change waiting time for the same workload?",
+  "automata-visualizer":
+    "What happens at each step as an automaton reads a string?",
+  "cfg-studio": "How can a student test whether a grammar accepts an input?",
+  "csp-playground":
+    "How do constraints narrow the search for a puzzle solution?",
+  "rosea-product-landing":
+    "How can scroll position control a product animation?",
+  "aethera-sanctuary":
+    "How can visitors explore a collection of unusual flowers?",
+};

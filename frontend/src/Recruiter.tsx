@@ -1,3 +1,4 @@
+import { Guided } from "./Guided";
 import { Journeys } from "./Journeys";
 import { Presentation } from "./Presentation";
 import { Resume } from "./Resume";
@@ -133,6 +134,7 @@ export function Recruiter({
       ) : (
         <>
           <Focus focus={focus} choose={choose} />
+          <Guided portfolio={portfolio} profile={profile} focus={focus} />
           <Journeys
             cards={cards}
             apply={(track, ids) => {
@@ -147,7 +149,7 @@ export function Recruiter({
               {pins.length ? pins.length + " selected" : "Automatic selection"}
             </summary>
             <p>
-              Choose up to five projects in presentation order. Automatic
+              Shortlist up to five projects in presentation order. Automatic
               selection prioritises the number of mapped requirements with
               evidence, then role tags.
             </p>
@@ -205,6 +207,22 @@ export function Recruiter({
               </h3>
               {portfolio.map((c) => (
                 <article key={c.id}>
+                  <button
+                    aria-pressed={pins.includes(c.id)}
+                    disabled={!pins.includes(c.id) && pins.length >= 5}
+                    onClick={() =>
+                      pin(
+                        pins.includes(c.id)
+                          ? pins.filter((id) => id !== c.id)
+                          : [...pins, c.id],
+                      )
+                    }
+                  >
+                    {pins.includes(c.id)
+                      ? "Remove from shortlist"
+                      : "Shortlist"}{" "}
+                    · {c.name}
+                  </button>
                   <a href={c.links[0].url} target="_blank" rel="noreferrer">
                     {c.name}
                     <ArrowUpRight size={15} />

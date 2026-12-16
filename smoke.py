@@ -51,9 +51,15 @@ with sync_playwright() as pw:
     click("Candidate overview")
     p.wait_for_selector("text=Résumé")
     click("Clear chat")
-    click("Compare projects")
+    # Hold the response until Stop is pressed, even on a fast local server.
+    pending = []
+    p.route("**/api/chat", lambda route: pending.append(route), times=1)
+    with p.expect_request("**/api/chat"):
+        click("Compare projects")
     click("Stop")
     p.wait_for_selector("text=incomplete")
+    if pending:
+        pending[0].abort()
     click("Clear chat")
     click("Projects")
     p.wait_for_timeout(650)

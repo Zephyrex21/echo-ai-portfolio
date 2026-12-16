@@ -1059,7 +1059,7 @@ def evaluate():
 
 class Practice(Strict):
     project: str = Field(max_length=100)
-    role: Literal["Technical", "Systems", "Recruiter"]
+    role: Literal["Technical", "Systems", "Recruiter", "Behavioural", "System design", "HR"]
     question: str = Field(min_length=1, max_length=400)
     answer: str = Field(min_length=1, max_length=1400)
 
