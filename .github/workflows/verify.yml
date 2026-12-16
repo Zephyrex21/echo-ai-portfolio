@@ -45,3 +45,4 @@ jobs:
           uv run --with playwright python six_test.py
           uv run --with playwright python form_test.py
           uv run --with playwright python audit_test.py
+          uv run --with playwright python recovery_test.py

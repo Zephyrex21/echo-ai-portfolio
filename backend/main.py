@@ -33,12 +33,6 @@ key = os.getenv("GROQ_API_KEY")
 model = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 app = FastAPI(title="ECHO", docs_url=None, redoc_url=None)
 app.post("/api/speech")(speech.synthesize)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[os.getenv("ECHO_ORIGIN", "http://localhost:5173")],
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
-)
 hits = defaultdict(deque)
 started = time.monotonic()
 counts = {
@@ -135,6 +129,15 @@ async def limit(request: Request, call_next):
                 del hourly[old]
         counts[metric if response.status_code < 400 else "failures"] += 1
     return response
+
+
+# Register CORS last so early 413 and 429 responses reach the allowed frontend.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[os.getenv("ECHO_ORIGIN", "http://localhost:5173")],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 
 
 class Strict(BaseModel):
@@ -327,6 +330,24 @@ def normalize(text):
 index = Index(cards.values())
 
 
+def named_projects(q):
+    aliases = {
+        "agentic-rag-assistant": ["RAG assistant", "RAG"],
+        "ai-data-analyst-agent": ["Data Analyst Agent"],
+        "context-engineering-toolkit": ["Context Toolkit"],
+        "urban-heat-mitigation": ["HeatWatch", "Heat Watch"],
+    }
+    mentions = {}
+    for record in cards.values():
+        for term in [record.name, record.id, *aliases.get(record.id, [])]:
+            match = re.search(r"(?<![\w+])" + re.escape(term) + r"(?![\w+])", q, re.I)
+            if match:
+                mentions[record.id] = min(
+                    mentions.get(record.id, len(q)), match.start()
+                )
+    return [cards[record_id] for record_id in sorted(mentions, key=mentions.get)]
+
+
 def lookup(q, trace=None):
     if trace is None:
         trace = {}
@@ -353,21 +374,7 @@ def lookup(q, trace=None):
     if facts:
         trace["method"] = "Reviewed fact"
         return facts
-    aliases = {
-        "agentic-rag-assistant": ["RAG assistant", "RAG"],
-        "ai-data-analyst-agent": ["Data Analyst Agent"],
-        "context-engineering-toolkit": ["Context Toolkit"],
-        "urban-heat-mitigation": ["HeatWatch", "Heat Watch"],
-    }
-    mentions = {}
-    for record in cards.values():
-        for term in [record.name, record.id, *aliases.get(record.id, [])]:
-            match = re.search(r"(?<![\w+])" + re.escape(term) + r"(?![\w+])", q, re.I)
-            if match:
-                mentions[record.id] = min(
-                    mentions.get(record.id, len(q)), match.start()
-                )
-    direct = [cards[record_id] for record_id in sorted(mentions, key=mentions.get)]
+    direct = named_projects(q)
     if re.search(r"\b(ci|tests?|github actions|ci workflow)\b", q, re.I):
         if not direct and has(q, "CI"):
             return [
@@ -673,24 +680,35 @@ def practice_questions():
     ]
 
 
+follow_up = re.compile(
+    r"\b(it|those|them|its|these|that one|first one|second one|third one|tell me more|"
+    r"go deeper|what about the stack|how does that work)\b|इसके|उसकी|इसकी|और बताओ|más detalles|sus tecnologías",
+    re.I,
+)
+
+
+def project_number(text):
+    match = re.search(r"\b(first|second|third) one\b", text, re.I)
+    return ("first", "second", "third").index(match[1].lower()) if match else None
+
+
 async def stream(query):
     q = query.question
     language = detect(q) if query.language == "auto" else query.language
     local = translations.get(language, {})
     entry = interview_match(q)
-    follow_up = re.search(
-        r"\b(it|those|them|its|these|that one|first one|second one|third one|tell me more|go deeper|what about the stack|how does that work)\b",
-        q,
-        re.I,
-    )
-    if not entry and (
-        follow_up
-        or re.search(r"इसके|उसकी|इसकी|और बताओ|más detalles|sus tecnologías", q, re.I)
-    ):
+    if not entry and follow_up.search(q) and not named_projects(normalize(q)):
+        # Walk past generic follow-ups to the last actual topic. The latest
+        # ordinal applies to the original list, even across multiple questions.
+        ordinal = project_number(q)
         for turn in reversed(query.history):
             if turn.role != "user":
                 continue
             earlier = interview_match(turn.content)
+            if not earlier and follow_up.search(turn.content) and not named_projects(normalize(turn.content)):
+                if ordinal is None:
+                    ordinal = project_number(turn.content)
+                continue
             previous = (
                 [cards[k] for k in earlier["refs"] if k in cards and k != "candidate"]
                 if earlier
@@ -698,19 +716,10 @@ async def stream(query):
             )
             if not previous:
                 continue
-            if "third one" in q.lower():
-                previous = previous[2:3]
-            elif "first one" in q.lower():
-                previous = previous[:1]
-            elif "second one" in q.lower():
-                previous = previous[1:2]
+            if ordinal is not None:
+                previous = previous[ordinal : ordinal + 1]
             if previous:
-                if not any(
-                    has(q, c.name) or has(q, c.id) or has(q, c.name.split()[0])
-                    for c in cards.values()
-                    if c.flow
-                ):
-                    q = " and ".join(r.name for r in previous) + "\n" + q
+                q = " and ".join(r.name for r in previous) + "\n" + q
             break
     start = time.perf_counter()
     trace = {"language": language, "engine": "Local", "scores": {}, "fallback": False}

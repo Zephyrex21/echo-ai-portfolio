@@ -45,7 +45,7 @@ export function parse(text: string) {
     return [{ line, tag, keep: tag !== "Context" }];
   });
 }
-export function Description({ apply }: { apply: (value: string) => void }) {
+export function Description({ apply, disabled }: { disabled: boolean; apply: (value: string) => void }) {
   const [raw, write] = useState(""),
     [items, update] = useState<ReturnType<typeof parse>>([]);
   const chosen = items.filter((x) => x.keep);
@@ -134,7 +134,7 @@ export function Description({ apply }: { apply: (value: string) => void }) {
           </small>
           <button
             className="primary"
-            disabled={!result || chosen.length > 60 || result.length > 10000}
+            disabled={disabled || !result || chosen.length > 60 || result.length > 10000}
             onClick={() => {
               apply(result);
               update([]);

@@ -1,4 +1,4 @@
-import { neural, narrate, silence, selected, missing } from "./Speech";
+import { neural, narrate, narrateAnswer, silence, selected, missing } from "./Speech";
 import { Choice } from "./Choice";
 import { useRef, useState, useEffect } from "react";
 import { Mic, MicOff, Volume2, Square } from "lucide-react";
@@ -34,21 +34,26 @@ export function Voice({
 }) {
   const current = useRef<Recognizer | null>(null);
   const [error, show] = useState("");
-  useEffect(
-    () => () => {
-      const old = current.current;
-      current.current = null;
-      old?.abort();
-      setListening(false);
-    },
-    [setListening],
-  );
+  function stopCapture() {
+    const old = current.current;
+    if (!old) return;
+    current.current = null;
+    setListening(false);
+    old.abort();
+  }
+  useEffect(() => {
+    function pause() {
+      if (document.hidden) stopCapture();
+    }
+    document.addEventListener("visibilitychange", pause);
+    return () => {
+      document.removeEventListener("visibilitychange", pause);
+      stopCapture();
+    };
+  }, [setListening]);
   function capture() {
     if (!Recognition) return;
-    if (current.current) {
-      current.current.abort();
-      return;
-    }
+    if (current.current) return stopCapture();
     show("");
     const recognizer = new Recognition();
     current.current = recognizer;
@@ -57,12 +62,13 @@ export function Voice({
       if (current.current === recognizer) append(e.results[0][0].transcript);
     };
     recognizer.onerror = (e) => {
-      if (e.error !== "aborted")
+      if (current.current === recognizer && e.error !== "aborted")
         show(
           "Voice input unavailable. Check microphone access or type your question.",
         );
     };
     recognizer.onend = () => {
+      if (current.current !== recognizer) return;
       current.current = null;
       setListening(false);
     };
@@ -115,7 +121,10 @@ export function ReadAloud({
 }) {
   const [error, warn] = useState("");
   const stop = useRef<() => void>(() => {});
-  useEffect(() => () => stop.current(), []);
+  useEffect(() => () => {
+    stop.current();
+    toggle(false);
+  }, [text, language, toggle]);
   if (!window.speechSynthesis && !neural(language)) return null;
   function speak() {
     stop.current();
@@ -125,7 +134,7 @@ export function ReadAloud({
       return;
     }
     toggle(true);
-    stop.current = narrate(
+    stop.current = narrateAnswer(
       text,
       language,
       () => toggle(false),

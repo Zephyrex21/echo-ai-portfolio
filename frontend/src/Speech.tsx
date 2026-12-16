@@ -242,6 +242,28 @@ export function narrate(
   return stop;
 }
 
+// A different playback control may take over before the answer ends.
+export function narrateAnswer(
+  text: string,
+  language: string,
+  done: () => void,
+  failed: (why: string) => void,
+) {
+  function finish() {
+    if (resetButton === finish) resetButton = undefined;
+    done();
+  }
+  const stop = narrate(text, language, finish, (reason) => {
+    finish();
+    failed(reason);
+  });
+  if (stopActive === stop) resetButton = finish;
+  return () => {
+    if (resetButton === finish) resetButton = undefined;
+    stop();
+  };
+}
+
 export function Listen({
   bot = false,
   text,

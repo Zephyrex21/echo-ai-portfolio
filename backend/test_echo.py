@@ -278,3 +278,31 @@ def test_public_identity(monkeypatch):
             main.grounded_response(json.dumps({"passages": [
                 {"id": "candidate", "text": f"Powered by {name}."}
             ]}), [main.cards["candidate"]])
+
+
+def test_frontend_can_read_early_errors(monkeypatch):
+    origin = os.getenv("ECHO_ORIGIN", "http://localhost:5173")
+    headers = {"Origin": origin}
+    response = client.post("/api/chat", content=b"x" * 65537, headers=headers)
+    assert response.status_code == 413
+    assert response.headers["access-control-allow-origin"] == origin
+    blocked = client.post("/api/chat", content=b"x" * 65537,
+                          headers={"Origin": "https://invalid.example"})
+    assert "access-control-allow-origin" not in blocked.headers
+    full = main.deque([main.time.monotonic()] * 30)
+    monkeypatch.setattr(main, "hits", main.defaultdict(lambda: full))
+    response = client.post("/api/chat", json={"question": "hello"}, headers=headers)
+    assert response.status_code == 429
+    assert response.headers["access-control-allow-origin"] == origin
+
+
+@pytest.mark.parametrize("questions, expected", [
+    (["Featured projects", "How does the third one work?"], "Cryptex"),
+    (["Tell me about Cryptex", "What is its tech stack?"], "Cryptex"),
+    (["Featured projects", "Explain the second one", "What is its tech stack?"], "Agentic RAG Assistant"),
+    (["Tell me about Cryptex", "Explain Agentic RAG Assistant"], "Agentic RAG Assistant"),
+])
+def test_chained_project_followup(questions, expected):
+    history = [{"role": "user", "content": text} for text in questions]
+    answer = ask("Tell me more", history)
+    assert answer[-2]["data"][0]["label"] == expected

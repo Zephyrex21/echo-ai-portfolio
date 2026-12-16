@@ -22,8 +22,11 @@ export function Templates({set,disabled}:{set:(v:string)=>void;disabled:boolean}
     <button key={name} disabled={disabled} onClick={()=>set(text)}>{name}</button>
   )}</div>
 }
+export function requirementLines(text: string) {
+  return text.split(/[\n;,•]+/).map(s=>s.replace(/^[\s•*-]+|[\s•*-]+$/g,"")).filter(Boolean);
+}
 export function Lines({text}:{text:string}){
-  const all=text.split(/[\n;,•]+/).map(s=>s.replace(/^[\s•*-]+|[\s•*-]+$/g,"")).filter(Boolean);
+  const all = requirementLines(text);
   const n=new Set(all).size;
   return <small className="lineCount">{n} / 60 requirements {all.length>n?"· Duplicates grouped":""} {n>60?"· Split into smaller batches":""}</small>
 }

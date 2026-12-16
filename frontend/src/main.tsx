@@ -6,7 +6,7 @@ import { readPrefs, Preferences } from "./Preferences";
 import { shared } from "./Presentation";
 import { Description } from "./Description";
 import "./v3.css";
-import { Heading, Templates, Lines, Matches, type Drill } from "./Workspace";
+import { Heading, Templates, Lines, requirementLines, Matches, type Drill } from "./Workspace";
 import { configureVoice, silence } from "./Speech";
 import { Tour } from "./Tour";
 import { flushSync } from "react-dom";
@@ -204,6 +204,8 @@ function App() {
     if (tab !== 3) prepare(undefined);
   }, [tab]);
   const [language, changeLanguage] = useState(prefs?.language || "en-IN");
+  const [retryError, setRetryError] = useState("");
+  const count = new Set(requirementLines(jd)).size;
   const [listening, setListening] = useState(false);
   const [speaking, toggleSpeech] = useState(false);
   useEffect(() => {
@@ -211,7 +213,7 @@ function App() {
       silence();
       toggleSpeech(false);
     }
-  }, [tab, messages.length]);
+  }, [tab, messages.length, busy]);
   const experience = useExperience(tab, page);
   const [finished, finish] = useState(false);
   useEffect(() => {
@@ -391,6 +393,8 @@ function App() {
   const remembered = cards.find((c) => c.id === prefs?.project);
   async function send(question: string, view = mode, prior = messages) {
     if (!question.trim() || busy || controller.current || !ready) return;
+    const regenerating = prior !== messages;
+    setRetryError("");
     const ctrl = new AbortController();
     controller.current = ctrl;
     latest();
@@ -423,7 +427,7 @@ function App() {
       if (controller.current === ctrl) set([...turns, { ...reply }]);
     }
     loading(true);
-    type("");
+    if (question === input && !regenerating) type("");
     page(0);
     update();
     try {
@@ -470,7 +474,13 @@ function App() {
         : e instanceof SyntaxError
           ? "Invalid response."
           : (e as Error).message;
-      update();
+      if (controller.current === ctrl && regenerating && !messages.at(-1)?.error) {
+        // Keep the last complete response and its sources on a failed retry.
+        set(messages);
+        setRetryError(ctrl.signal.aborted
+          ? "Regeneration stopped. Previous answer retained."
+          : "Previous answer retained. " + reply.error);
+      } else update();
     } finally {
       if (controller.current === ctrl) {
         controller.current = null;
@@ -479,7 +489,6 @@ function App() {
     }
   }
   async function analyze() {
-    show([]);
     notice("Reading requirements…");
     try {
       show(await (await get("/api/job-match", { description: jd })).json());
@@ -729,6 +738,7 @@ function App() {
             busy={busy || listening}
             chats={chats}
             load={(turns) => {
+              setRetryError("");
               toggleHistory(false);
               latest();
               page(0);
@@ -828,6 +838,7 @@ function App() {
                     controller.current?.abort();
                     controller.current = null;
                     loading(false);
+                    setRetryError("");
                     chats.record([]);
                     set([]);
                     type("");
@@ -918,6 +929,9 @@ function App() {
                       {m.fallback && (
                         <small>{m.fallback} Showing local evidence.</small>
                       )}
+                      {retryError && i === messages.length - 1 && (
+                        <p role="alert">{retryError}</p>
+                      )}
                       {m.error && <p role="alert">{m.error}</p>}
                       {m.links?.length ? (
                         <Visual
@@ -951,6 +965,7 @@ function App() {
                       {m.links && !busy && i < messages.length - 1 && (
                         <button
                           onClick={() => {
+                            setRetryError("");
                             chats.choose(crypto.randomUUID());
                             set(messages.slice(0, i + 1));
                             type("");
@@ -1469,15 +1484,14 @@ function App() {
                   Try example
                 </button>
               </div>
-              {!jobState.startsWith("Reading") && (
-                <Description
-                  apply={(value) => {
-                    edit(value);
-                    show([]);
-                    notice("");
-                  }}
-                />
-              )}
+              <Description
+                disabled={jobState.startsWith("Reading")}
+                apply={(value) => {
+                  edit(value);
+                  show([]);
+                  notice("");
+                }}
+              />
               <Templates
                 disabled={!!jd || jobState.startsWith("Reading")}
                 set={edit}
@@ -1496,6 +1510,7 @@ function App() {
                 disabled={jobState.startsWith("Reading")}
                 onChange={(e) => {
                   edit(e.target.value);
+                  notice("");
                   show([]);
                 }}
               />
@@ -1513,7 +1528,7 @@ function App() {
                 <button
                   className="primary"
                   disabled={
-                    !ready || !jd.trim() || jobState.startsWith("Reading")
+                    !ready || !count || count > 60 || jobState.startsWith("Reading")
                   }
                   onClick={analyze}
                 >
