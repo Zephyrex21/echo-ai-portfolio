@@ -1448,7 +1448,7 @@ function App() {
         </main>
       ) : tab === 4 ? (
         profile ? (
-          <Suspense fallback={<main role="status">Loading recruiter brief…</main>}>
+          <Suspense key="recruiter" fallback={<main role="status">Loading recruiter brief…</main>}>
             <Recruiter
               pins={pins}
               pin={pin}
@@ -1476,7 +1476,7 @@ function App() {
           </main>
         )
       ) : tab === 3 ? (
-        <Suspense fallback={<main role="status">Loading Studio…</main>}>
+        <Suspense key="studio" fallback={<main role="status">Loading Studio…</main>}>
           <Studio
             drill={drill}
             request={get}

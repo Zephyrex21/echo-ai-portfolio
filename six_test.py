@@ -81,6 +81,8 @@ with sync_playwright() as pw:
     expect(p.locator(".promptCard")).to_contain_text("Why did you choose")
     fit()
     click("Recruiter")
+    expect(p.locator(".pathList button").first).to_be_visible()
+    expect(p.locator("main")).to_have_count(1)
     for button in p.locator(".pathList button").all():
         button.click()
         expect(p.locator(".guided6")).to_be_visible()
