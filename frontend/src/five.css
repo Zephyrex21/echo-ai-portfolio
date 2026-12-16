@@ -61,9 +61,6 @@ body,
   ) {
   max-width: 100%;
 }
-.app main textarea {
-  resize: vertical;
-}
 .app .talk.immersive[open] {
   width: 100%;
 }

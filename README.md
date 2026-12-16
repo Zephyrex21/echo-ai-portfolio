@@ -165,7 +165,7 @@ With online answers enabled, questions and relevant evidence may reach the provi
 
 ## Verification
 
-The [verification workflow](.github/workflows/verify.yml) runs the API suite, TypeScript build and eleven Chromium scripts. Run the same commands locally with the API on port 8000, Vite development server on 5173 and production preview on 4173. The release script, `uv run --with playwright python final_test.py`, covers source ranking, keyboard access, private drafts, adaptive prompts and guided briefs. Run `uv run --with playwright python guide_test.py` to test the bot, featured project selection and external links.
+The [verification workflow](.github/workflows/verify.yml) runs the API suite, TypeScript build and twelve Chromium scripts. Run the same commands locally with the API on port 8000, Vite development server on 5173 and production preview on 4173. The release script, `uv run --with playwright python final_test.py`, covers source ranking, keyboard access, private drafts, adaptive prompts and guided briefs. Run `uv run --with playwright python guide_test.py` to test the bot, featured project selection and external links. Run `uv run --with playwright python form_test.py` to verify rounded focus indicators, hidden resize grips and scrolling across themes and viewport sizes.
 
 
 Run `uv run --locked python -m pytest -q` in backend and `npm run build` in frontend. The API tests use simulated provider responses. For a browser smoke test, start both local services without a key, then run these commands from the repository root.

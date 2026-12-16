@@ -62,11 +62,12 @@ with sync_playwright() as pw:
     art_state(0, "running")
     card.scroll_into_view_if_needed()
     for motion in ("no-preference", "reduce"):
-        page.mouse.move(2, 2)
+        page.locator("header nav").first.hover()
         page.emulate_media(reduced_motion=motion)
         if motion == "reduce":
             art_state(0, "off")
             click("Toggle theme")
+        page.wait_for_function("!document.querySelector('.grid section').matches(':hover')")
         page.wait_for_timeout(700)
         style = "e => [getComputedStyle(e).boxShadow, e.offsetWidth, getComputedStyle(e).translate]"
         shadow, width, offset = card.evaluate(style)

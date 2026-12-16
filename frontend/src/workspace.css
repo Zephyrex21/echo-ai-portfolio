@@ -8,7 +8,7 @@
 .roleInput .bar,.matchList .bar,.studio .follow{flex-wrap:wrap}
 .roleInput .templates{margin:10px 0}
 .roleInput .templates button{font-size:12px}
-.app .roleInput textarea,.app .interview textarea{resize:vertical;line-height:1.6;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px}
+.app .roleInput textarea,.app .interview textarea{line-height:1.6;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px}
 .lineCount{display:block;font-variant-numeric:tabular-nums;margin:10px 0}
 .jobs .emptyRole{background:linear-gradient(135deg,var(--surface),var(--wash));padding:28px}
 .emptyRole .key span{padding:6px 10px;background:var(--glass);border-radius:12px}
