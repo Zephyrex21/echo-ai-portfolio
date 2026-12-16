@@ -6,11 +6,11 @@
   "rewrites": [
     {
       "source": "/health",
-      "destination": "https://echo-portfolio-api.onrender.com/health"
+      "destination": "https://echo-ai-backend-uxog.onrender.com/health"
     },
     {
       "source": "/api/:path*",
-      "destination": "https://echo-portfolio-api.onrender.com/api/:path*"
+      "destination": "https://echo-ai-backend-uxog.onrender.com/api/:path*"
     }
   ],
   "headers": [
@@ -31,7 +31,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; media-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://echo-portfolio-api.onrender.com; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'"
+          "value": "default-src 'self'; media-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://echo-ai-backend-uxog.onrender.com; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'"
         },
         {
           "key": "X-Frame-Options",
