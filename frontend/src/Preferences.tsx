@@ -12,12 +12,12 @@ export function readPrefs(): Prefs | null {
       ["General", "Recruiter", "Technical", "Project Expert"].includes(
         p.mode,
       ) &&
-      ["en-IN", "hi-IN", "es-ES"].includes(p.language) &&
+      typeof p.language === "string" &&
       typeof p.focus === "string" &&
       Object.hasOwn(tracks, p.focus) &&
       typeof p.project === "string"
     )
-      return p;
+      return { ...p, language: p.language === "hi-IN" ? "hi-IN" : "en-IN" };
   } catch {}
   return null;
 }

@@ -21,7 +21,13 @@ const demos: Record<string, string> = {
   "vision-interpretability-studio":
     "https://vision-interpretability-studio.vercel.app/",
 };
-export function ProjectLinks({ project }: { project: Project }) {
+export function ProjectLinks({
+  project,
+  showDemo = true,
+}: {
+  project: Project;
+  showDemo?: boolean;
+}) {
   const repo = project.links
     .find((l) =>
       l.url.startsWith("https://github.com/Zephyrex21/" + project.id + "/"),
@@ -41,14 +47,14 @@ export function ProjectLinks({ project }: { project: Project }) {
           GitHub
         </a>
       )}
-      {live && (
+      {showDemo && live && (
         <a
           href={live}
-          aria-label={"Live preview of " + project.name}
+          aria-label={"Live demo of " + project.name}
           target="_blank"
           rel="noreferrer"
         >
-          Live preview <ArrowUpRight size={14} />
+          Live demo <ArrowUpRight size={14} />
         </a>
       )}
     </div>

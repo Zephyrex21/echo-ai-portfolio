@@ -19,7 +19,7 @@ const names: Record<string, string[]> = {
     "female",
   ],
   "hi-IN": ["swara", "kalpana", "lekha", "aditi", "female"],
-  "es-ES": ["elvira", "helena", "monica", "mónica", "lucia", "lucía", "female"],
+
 };
 
 function read(key: string) {

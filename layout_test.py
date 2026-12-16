@@ -34,12 +34,12 @@ with sync_playwright() as pw:
         check_widths(layout)
 
     page.set_viewport_size({"width": 1440, "height": 810})
-    art = page.locator(".miniPreview .artwork")
+    art = page.locator(".cardArt .artwork")
     assert art.count() == 24
     # Check SVG descendants only, excluding the existing hover and card transitions.
     def art_state(index, state):
         page.wait_for_function("""([index,state]) => {
-            const svg = document.querySelectorAll('.miniPreview .artwork')[index];
+            const svg = document.querySelectorAll('.cardArt .artwork')[index];
             const effects = svg.querySelector('g').getAnimations({subtree:true});
             return state === 'off' ? !effects.length :
                 effects.length && effects.every(a=>a.playState===state);
@@ -55,11 +55,7 @@ with sync_playwright() as pw:
     art_state(0, "paused")
     click("Play art")
     art_state(0, "running")
-    click("Preview workflow for AI Data Analyst Agent")
-    art_state(0, "paused")
-    art_state(1, "running")
-    click("Close preview")
-    art_state(0, "running")
+    assert page.get_by_role("button", name="Preview workflow", exact=False).count() == 0
     card.scroll_into_view_if_needed()
     for motion in ("no-preference", "reduce"):
         page.locator("header nav").first.hover()

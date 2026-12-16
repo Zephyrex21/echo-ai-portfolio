@@ -10,7 +10,7 @@ import { Heading, Templates, Lines, Matches, type Drill } from "./Workspace";
 import { configureVoice, silence } from "./Speech";
 import { Tour } from "./Tour";
 import { flushSync } from "react-dom";
-import { Views, MiniPreview, Steps, Tray } from "./Five";
+import { Views, CardArt, Steps, Tray } from "./Five";
 import {
   LayoutGrid,
   List,
@@ -422,8 +422,7 @@ function App() {
         "/api/chat",
         {
           question: question.trim(),
-          language:
-            language === "hi-IN" ? "hi" : language === "es-ES" ? "es" : "auto",
+          language: language === "hi-IN" ? "hi" : "en",
           history,
           mode:
             view === "Project Expert"
@@ -1324,7 +1323,7 @@ function App() {
                         <span className="featuredTag">Featured</span>
                       )}
                     </div>
-                    <MiniPreview
+                    <CardArt
                       project={c}
                       paused={paused || experience.lite}
                     />
@@ -1370,7 +1369,7 @@ function App() {
                         </button>
                       ))}
                     </div>
-                    <ProjectLinks project={c} />
+                    <ProjectLinks project={c} showDemo={false} />
                     <div className="projectActions">
                       <ProjectDetails
                         cards={cards}

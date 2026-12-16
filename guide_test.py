@@ -73,8 +73,10 @@ with sync_playwright() as pw:
     expect(links).to_have_count(24)
     repos=links.locator("a[href^='https://github.com/Zephyrex21/']").evaluate_all("a=>a.map(e=>e.href)")
     assert len(set(repos))==24 and not any("/blob/" in url for url in repos)
-    assert links.locator("a[aria-label^='Live preview']").count()==16
-    expect(links.nth(2).locator("a").last).to_have_attribute("href","https://cryptex-file-sharing-9243.onrender.com/")
+    expect(links.locator("a")).to_have_count(24)
+    p.get_by_role("button", name="Architecture", exact=True).nth(2).click()
+    expect(p.locator("dialog.blueprint[open] a[href='https://cryptex-file-sharing-9243.onrender.com/']")).to_have_count(1)
+    click("Close details")
     assert not p.get_by_text("Groq", exact=False).count()
     click("Studio")
     expect(p.get_by_role("button",name="ECHO Voice",exact=True)).to_have_attribute("aria-pressed","true")

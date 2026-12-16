@@ -2,9 +2,6 @@ import { useCardMotion } from "./cardMotion";
 import { useState, useRef, useEffect } from "react";
 import {
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Play,
   X,
   GitCompareArrows,
 } from "lucide-react";
@@ -87,96 +84,17 @@ export function Views({
   );
 }
 
-// Illustrative inputs only. Never present samples as deployment telemetry.
-const samples: Record<string, string[]> = {
-  "ai-data-analyst-agent": [
-    "Units sold · 12, 18, 30",
-    "Find the total units sold",
-    "Check the units column",
-    "SUM(units)",
-    "60 units",
-  ],
-  "agentic-rag-assistant": [
-    "Find a refund deadline",
-    "Match “refund” and “return”",
-    "Merge both result lists",
-    "Prioritise the policy text",
-    "Verify against the policy",
-  ],
-  "cryptex-file-sharing": [
-    "Choose a private PDF",
-    "Encrypt before upload",
-    "Store the protected file",
-    "Share a token link",
-    "Check recipient access",
-  ],
-};
-export function MiniPreview({
-  project: p,
+export function CardArt({
+  project,
   paused,
 }: {
   project: Project;
   paused: boolean;
 }) {
-  const [step, go] = useState(-1);
-  const frame = useCardMotion(p.id, paused || step >= 0);
-  const steps = p.flow || [];
-  const first = useRef<HTMLButtonElement>(null);
-  const close = () => {
-    go(-1);
-    requestAnimationFrame(() => first.current?.focus({ preventScroll: true }));
-  };
-  if (!steps.length) return <Artwork id={p.id} />;
+  const frame = useCardMotion(project.id, paused);
   return (
-    <div
-      className="miniPreview"
-      ref={frame}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") close();
-      }}
-    >
-      <Artwork id={p.id} />
-      <button
-        ref={first}
-        aria-label={"Preview workflow for " + p.name}
-        hidden={step >= 0}
-        className="previewStart"
-        onClick={() => go(0)}
-      >
-        <Play size={13} /> Preview
-      </button>
-      {step >= 0 && (
-        <div className="steps">
-          <button
-            aria-label="Previous stage"
-            onClick={() => go((step + steps.length - 1) % steps.length)}
-          >
-            <ChevronLeft size={16} />
-          </button>
-          <div aria-live="polite">
-            <small>
-              Workflow · {step + 1} / {steps.length}
-            </small>
-            <strong key={step}>{steps[step]}</strong>
-            {samples[p.id] && (
-              <span className="sampleStage">
-                Example · {samples[p.id][step]}
-              </span>
-            )}
-            <progress value={step + 1} max={steps.length} />
-          </div>
-          <button
-            autoFocus
-            aria-label="Next stage"
-            onClick={() => go((step + 1) % steps.length)}
-          >
-            <ChevronRight size={16} />
-          </button>
-          <button aria-label="Close preview" onClick={close}>
-            <X size={14} />
-          </button>
-        </div>
-      )}
+    <div className="cardArt" ref={frame}>
+      <Artwork id={project.id} />
     </div>
   );
 }

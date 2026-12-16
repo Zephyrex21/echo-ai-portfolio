@@ -171,7 +171,7 @@ export function ProjectDetails({
             <p>{problems[project.id]}</p>
             <h3>Approach</h3>
             <p>{project.value}</p>
-            <ProjectLinks project={project} />
+            <ProjectLinks project={project} showDemo={false} />
             <Preview project={project} />
             <div className="chips tech6">
               {project.skills.map((s, i) => {

@@ -83,12 +83,13 @@ with sync_playwright() as pw:
     click("Restart practice")
     click("Ask ECHO")
     click("Voice language")
-    p.get_by_role("option", name="Español").click()
+    assert p.get_by_role("option").all_inner_texts() == ["English", "हिन्दी"]
+    p.get_by_role("option", name="हिन्दी").click()
     p.locator("textarea").first.fill("CGPA")
     click("Send")
-    p.locator(".answer").last.get_by_text("promedio", exact=False).wait_for()
+    p.locator(".answer").last.get_by_text("सीजीपीए", exact=False).wait_for()
     assert not p.locator(".inspector").count()
-    assert "promedio" in p.locator(".answer").last.inner_text()
+    assert "सीजीपीए" in p.locator(".answer").last.inner_text()
     assert not errors, errors
     print(
         "benchmarks, timeline, graph, role brief, practice, language and clean chat passed"

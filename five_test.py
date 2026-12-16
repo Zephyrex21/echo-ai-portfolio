@@ -25,11 +25,8 @@ with sync_playwright() as pw:
         }""")
 
     click("Projects")
-    expect(p.locator(".previewStart")).to_have_count(24)
-    click("Preview workflow for AI Data Analyst Agent")
-    click("Next stage")
-    expect(p.locator(".steps")).to_contain_text("Query planning")
-    click("Close preview")
+    expect(p.locator(".grid .cardArt .artwork")).to_have_count(24)
+    expect(p.locator(".grid .previewStart, .grid .steps")).to_have_count(0)
     p.locator(".skillLinks button").first.click()
     expect(p.locator(".skillResult")).to_contain_text("React")
     assert 0 < p.locator(".grid section").count() < 24
@@ -80,5 +77,5 @@ with sync_playwright() as pw:
     expect(p.locator(".technicalNote")).to_have_count(0)
     click("Detailed")
     assert not errors, errors
-    print("5.0 previews, filters, tray, mobile workspaces, private brief, deck and depth passed")
+    print("Project artwork, filters, tray, mobile workspaces, private brief, deck and depth passed")
     b.close()
