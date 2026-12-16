@@ -22,7 +22,7 @@ import { Visual } from "./Visual";
 import { Focus, rank } from "./Focus";
 import { ProjectLinks } from "./Preview";
 import { Headline, ProjectIcon } from "./Identity";
-import { snapshot, cached } from "./offline";
+import { snapshot, cached, forgetSnapshot } from "./offline";
 import { EchoBot } from "./EchoBot";
 import { Recruiter, type Profile } from "./Recruiter";
 import { Tailor } from "./Tailor";
@@ -132,14 +132,15 @@ async function get(path: string, body?: unknown, signal?: AbortSignal) {
         }
       : { signal, cache: "no-store" },
   );
-  if (!res.ok)
+  if (res.status === 429) throw Error("Please wait a minute before trying again.");
+  if (res.status === 413) throw Error("Request too large. Shorten the input and try again.");
+  if (res.status === 422)
     throw Error(
-      res.status === 429
-        ? "Please wait a minute before trying again."
-        : res.status === 422
-          ? "Check the input length and use up to 60 requirements."
-          : "ECHO is unavailable. Check the API and review settings.",
+      path === "/api/job-match"
+        ? "Check the input length and use up to 60 requirements."
+        : "Check the length and format of your input.",
     );
+  if (!res.ok) throw Error("ECHO is unavailable. Check the API and review settings.");
   return res;
 }
 function App() {
@@ -290,9 +291,11 @@ function App() {
   const controller = useRef<AbortController | null>(null);
   const [catalogError, catalogFailed] = useState(false);
   useEffect(() => {
+    setReady(false);
+    publish(false);
+    setCards([]);
+    setProfile(undefined);
     if (!online) {
-      setReady(false);
-      publish(false);
       setStatus("Offline");
       const stored = cached();
       if (stored) {
@@ -301,7 +304,6 @@ function App() {
       }
       return;
     }
-    setProfile(undefined);
     let active = true;
     let timer: number;
     let connection = new AbortController();
@@ -323,6 +325,7 @@ function App() {
             await get("/health", undefined, connection.signal)
           ).json();
           if (!active) return;
+          if (health.review === true || health.ready === false) forgetSnapshot();
           if (
             !health.ready ||
             typeof health.engine !== "string" ||
@@ -392,10 +395,16 @@ function App() {
     controller.current = ctrl;
     latest();
     toggleHistory(false);
-    const history = prior
-      .filter((m) => !m.error)
-      .slice(-8)
-      .map(({ role, content }) => ({ role, content: content.slice(0, 4000) }));
+    // Keep only complete exchanges. A stopped request must not steer a follow-up.
+    const history: Turn[] = [];
+    for (let i = prior.length - 2; i >= 0 && history.length < 8; i -= 2) {
+      const pair = prior.slice(i, i + 2);
+      if (pair.some((turn) => turn.error || !turn.content.trim())) continue;
+      history.unshift(...pair.map(({ role, content }) => ({
+        role,
+        content: Array.from(content).slice(0, 4000).join(""),
+      })));
+    }
     if (
       !history.length &&
       remembered &&
@@ -418,21 +427,17 @@ function App() {
     page(0);
     update();
     try {
-      const r = await get(
-        "/api/chat",
-        {
-          question: question.trim(),
-          language: language === "hi-IN" ? "hi" : "en",
-          history,
-          mode:
-            view === "Project Expert"
-              ? "Technical"
-              : view === "General"
-                ? "Recruiter"
-                : view,
-        },
-        ctrl.signal,
-      );
+      const payload = {
+        question: question.trim(),
+        language: language === "hi-IN" ? "hi" : "en",
+        history,
+        mode: view === "Project Expert" ? "Technical" : view === "General" ? "Recruiter" : view,
+      };
+      // The API counts UTF-8 bytes, including JSON escapes and metadata.
+      const encoder = new TextEncoder();
+      while (history.length && encoder.encode(JSON.stringify(payload)).length > 65536)
+        history.splice(0, 2);
+      const r = await get("/api/chat", payload, ctrl.signal);
       const reader = r.body!.pipeThrough(new TextDecoderStream()).getReader();
       let buf = "",
         complete = false;
@@ -530,6 +535,7 @@ function App() {
   }, [chatting]);
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
+      if (document.querySelector("dialog[open]") || e.isComposing) return;
       if (e.altKey && /^[1-5]$/.test(e.key)) {
         e.preventDefault();
         page(Number(e.key) - 1);

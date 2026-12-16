@@ -14,16 +14,22 @@ function read(): Chat[] | null {
         (c) =>
           typeof c?.id === "string" &&
           Array.isArray(c.turns) &&
-          c.turns.length &&
+          c.turns.length > 0 &&
+          c.turns.length <= 60 &&
+          c.turns.length % 2 === 0 &&
           c.turns.every(
-            (t: Turn) =>
-              ["user", "assistant"].includes(t?.role) &&
+            (t: Turn, i: number) =>
+              t?.role === (i % 2 ? "assistant" : "user") &&
+              (t.error === undefined || typeof t.error === "string") &&
+              (t.fallback === undefined || typeof t.fallback === "string") &&
               typeof t.content === "string" &&
               (!t.links ||
                 (Array.isArray(t.links) &&
                   t.links.every(
                     (l) =>
-                      typeof l?.label === "string" && /^https:\/\//.test(l.url),
+                      typeof l?.label === "string" &&
+                      typeof l.url === "string" &&
+                      /^https:\/\//.test(l.url),
                   ))),
           ),
       )
@@ -34,28 +40,61 @@ function read(): Chat[] | null {
 }
 export function useChats() {
   const [saved, save] = useState(read);
-  const [id, choose] = useState<string>(() => crypto.randomUUID());
+  const [id, setId] = useState<string>(() => crypto.randomUUID());
   const [error, warn] = useState("");
+  const baseline = useRef<string | undefined>(undefined);
+  function choose(next: string, turns?: Turn[]) {
+    baseline.current = JSON.stringify(turns);
+    setId(next);
+  }
+  useEffect(() => {
+    function sync(event: StorageEvent) {
+      if (event.key !== key && event.key !== null) return;
+      const latest = event.newValue === null ? null : read();
+      // Another tab can revoke consent, but cannot opt this session in.
+      save((current) => current === null ? null : latest);
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
   function persist(next: Chat[] | null) {
     try {
       if (next === null) localStorage.removeItem(key);
       else localStorage.setItem(key, JSON.stringify(next));
       save(next);
       warn("");
+      return true;
     } catch {
       warn("Storage unavailable. Check site storage or remove older chats.");
     }
   }
+  function remove(target: string) {
+    const latest = read();
+    if (!latest) return save(null);
+    persist(latest.filter((chat) => chat.id !== target));
+  }
   function record(turns: Turn[]) {
     if (saved === null) return;
-    const rest = saved.filter((c) => c.id !== id);
-    persist(
-      turns.length
-        ? [{ id, turns: turns.slice(-60) }, ...rest].slice(0, 20)
-        : rest,
-    );
+    const latest = read();
+    if (!latest) return save(null);
+    const previous = latest.find((c) => c.id === id);
+    if (JSON.stringify(previous?.turns) !== baseline.current) {
+      save(latest);
+      warn("This chat changed in another tab. Open the saved version or start a new chat. Your current changes are unsaved.");
+      return;
+    }
+    const recent = turns.slice(-60);
+    const serialized = recent.length ? JSON.stringify(recent) : undefined;
+    if (serialized === baseline.current) return;
+    const rest = latest.filter((c) => c.id !== id);
+    const next = recent.length ? [{ id, turns: recent }, ...rest].slice(0, 20) : rest;
+    if (persist(next)) baseline.current = serialized;
   }
-  return { id, choose, saved, persist, record, error };
+  function enable() {
+    choose(crypto.randomUUID());
+    persist(read() ?? []);
+  }
+  return { id, choose, saved, persist, enable, remove, record, error };
 }
 export function Library({
   preferences,
@@ -72,7 +111,7 @@ export function Library({
   const [confirm, request] = useState(false);
   const { saved, persist, choose, id, error } = chats;
   function open(c?: Chat) {
-    choose(c?.id || crypto.randomUUID());
+    choose(c?.id || crypto.randomUUID(), c?.turns);
     load(c?.turns || []);
     dialog.current?.close();
   }
@@ -112,7 +151,7 @@ export function Library({
           <input
             type="checkbox"
             checked={saved !== null}
-            onChange={() => (saved === null ? persist([]) : request(true))}
+            onChange={() => (saved === null ? chats.enable() : request(true))}
           />
           Remember chats on this device
         </label>
@@ -143,7 +182,7 @@ export function Library({
             <button
               aria-label={"Delete " + c.turns[0].content.slice(0, 30)}
               onClick={() => {
-                persist(saved.filter((x) => x.id !== c.id));
+                chats.remove(c.id);
                 if (id === c.id) open();
               }}
             >

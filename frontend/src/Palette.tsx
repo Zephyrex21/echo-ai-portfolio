@@ -17,6 +17,7 @@ export function Palette({ actions }: { actions: Record<string, () => void> }) {
   }
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
+      if (document.querySelector("dialog[open]") || event.isComposing) return;
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         open();
